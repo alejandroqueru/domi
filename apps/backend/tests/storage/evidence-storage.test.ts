@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
-import { type FileUploader, sha256Hex, storeFile } from "../../src/lib/supabase/evidence-storage";
+import { type FileUploader, planFile, sha256Hex, storeFile } from "../../src/lib/supabase/evidence-storage";
 
 const bytes = new TextEncoder().encode("foto de la cocina");
 const expectedHash = createHash("sha256").update(bytes).digest("hex");
@@ -26,7 +26,7 @@ describe("storeFile", () => {
     const { uploads, upload } = recordingUploader();
 
     const stored = await storeFile(
-      { kind: "inventory", leaseId: "lease-1", bytes, contentType: "image/jpeg" },
+      { kind: "inventory", folderId: "lease-1", bytes, contentType: "image/jpeg" },
       { upload, now: () => now },
     );
 
@@ -45,7 +45,7 @@ describe("storeFile", () => {
     const { upload } = recordingUploader();
 
     const stored = await storeFile(
-      { kind: "property-photo", leaseId: "property-1", bytes, contentType: "image/png" },
+      { kind: "property-photo", folderId: "property-1", bytes, contentType: "image/png" },
       { upload, now: () => now },
     );
 
@@ -57,7 +57,7 @@ describe("storeFile", () => {
     const { upload } = recordingUploader();
 
     const stored = await storeFile(
-      { kind: "receipt", leaseId: "lease-1", bytes, contentType: "application/pdf" },
+      { kind: "receipt", folderId: "lease-1", bytes, contentType: "application/pdf" },
       { upload, now: () => now },
     );
 
@@ -68,7 +68,7 @@ describe("storeFile", () => {
     const { upload } = recordingUploader();
 
     await expect(
-      storeFile({ kind: "claim", leaseId: "lease-1", bytes, contentType: "application/zip" }, { upload, now: () => now }),
+      storeFile({ kind: "claim", folderId: "lease-1", bytes, contentType: "application/zip" }, { upload, now: () => now }),
     ).rejects.toThrow("Unsupported file type: application/zip");
   });
 
@@ -77,9 +77,21 @@ describe("storeFile", () => {
 
     await expect(
       storeFile(
-        { kind: "claim", leaseId: "lease-1", bytes: new Uint8Array(), contentType: "image/jpeg" },
+        { kind: "claim", folderId: "lease-1", bytes: new Uint8Array(), contentType: "image/jpeg" },
         { upload, now: () => now },
       ),
     ).rejects.toThrow("Empty file");
+  });
+});
+
+describe("planFile", () => {
+  test("tells where a file will be stored without uploading it", () => {
+    const planned = planFile({ kind: "property-photo", folderId: "property-1", bytes, contentType: "image/webp" });
+
+    expect(planned).toEqual({
+      bucket: "property-photos",
+      storagePath: `property-1/property-photo/${expectedHash}.webp`,
+      sha256: expectedHash,
+    });
   });
 });

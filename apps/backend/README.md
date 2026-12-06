@@ -20,10 +20,14 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 | `src/lib/supabase` | Solo Storage con `supabase-js` (archivos con SHA-256 y fecha del servidor). |
 | `src/lib/ramps` | MoonPay y MoneyGram. |
 | `src/lib/exchange-rate` | Tipo de cambio de venta del BCCR (o valor fijo configurable en testnet). |
-| `tests/` | Pruebas unitarias (`npm test`): rutas y librerías, sin red ni base de datos. |
-| `tests/integration` | Pruebas contra la base y el Storage locales y contra Horizon de testnet (`npm run test:integration`). Necesitan `npx supabase start`. |
+| `tests/` | Pruebas unitarias (`npm test`): librerías y rutas de sesión, sin red ni base de datos. |
+| `tests/integration` | Pruebas contra la base y el Storage locales y contra Horizon de testnet (`npm run test:integration`), incluidas las rutas que usan la base. Necesitan `npx supabase start`. |
 
 Las reglas del negocio no se escriben aquí: vienen de `packages/domain`.
+
+## Variables de entorno
+
+`DATABASE_URL`, `SESSION_SECRET`, `STELLAR_HORIZON_URL`, `NEXT_PUBLIC_APP_URL` (para armar el enlace de invitación), `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (para fotos y evidencia), en el `.env.local` de la raíz.
 
 ## Sesión
 
@@ -31,6 +35,28 @@ Las reglas del negocio no se escriben aquí: vienen de `packages/domain`.
 2. El usuario firma el mensaje con su billetera: Freighter con `signMessage` (SEP-53, `scheme: "sep53"`) o Cavos con `wallet.signMessage` (`scheme: "cavos"`; firma la llave de control, que es firmante de la cuenta).
 3. La app envía `POST /auth/verify` con el mensaje, el token, la firma en base64, el firmante y el esquema. El backend verifica la firma y, si el firmante no es la cuenta misma, que sea firmante de la cuenta en Horizon con peso suficiente.
 4. La sesión queda en la cookie `domi_session` (httpOnly, 7 días). La app debe llamar al backend desde su mismo dominio (por ejemplo con un rewrite de Next.js de `/api/*` al backend) para que la cookie funcione.
+
+## Apartamentos, alquileres e invitaciones
+
+Todas piden sesión, salvo ver una invitación. Los montos van en enteros, en la unidad más pequeña de la moneda. Los errores responden `{ "error": "<código>" }`.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `POST /properties` | Cualquier usuario | Registra un apartamento: nombre, provincia, cantón, distrito y dirección opcional. |
+| `GET /properties` | Anfitrión | Lista sus apartamentos con las fotos. |
+| `GET /properties/:id`, `PATCH /properties/:id` | Anfitrión | Ver y editar un apartamento propio. |
+| `POST /properties/:id/photos` | Anfitrión | Sube una foto (`multipart`, campo `file`; JPEG, PNG, WebP o HEIC, hasta 10 MB). |
+| `PUT /properties/:id/photos/order` | Anfitrión | Ordena las fotos con la lista completa de sus ids. |
+| `POST /leases` | Anfitrión | Crea el alquiler de un apartamento propio; queda `invitado`. Depósito por defecto = 1 renta; revisión 3 días, reclamo 15 días. Si un término no sirve, responde 422 con el motivo. |
+| `GET /leases` | Cualquier usuario | "Mis alquileres": `{ asHost, asTenant }`. |
+| `GET /leases/:id` | Anfitrión o inquilino | El alquiler con su `role`. Al anfitrión le dice cuándo vence la invitación abierta. |
+| `POST /leases/:id/invitation` | Anfitrión | Genera el enlace (vence en 7 días, un solo uso) y anula el anterior. El QR lo dibuja la interfaz con el enlace. |
+| `DELETE /leases/:id/invitation` | Anfitrión | Anula la invitación abierta. |
+| `GET /invitations/:token` | Cualquiera, sin sesión | Muestra apartamento, fotos y términos. Responde 410 si fue anulada, usada o venció. |
+| `POST /invitations/:token/accept` | Inquilino | Liga al inquilino al alquiler en una sola operación; si dos la usan a la vez, solo una gana. |
+| `POST /leases/:id/accept-rules` | Inquilino | Fija las reglas (guarda su hash SHA-256) y pasa el alquiler a `aceptado`. |
+
+Las fotos son privadas: las respuestas traen direcciones firmadas que vencen en una hora.
 
 ## Base de datos
 

@@ -5,6 +5,9 @@ const validEnv = {
   DATABASE_URL: "postgresql://user:secret@pooler.supabase.com:6543/postgres",
   SESSION_SECRET: "a-session-secret-that-is-long-enough-for-tests",
   STELLAR_HORIZON_URL: "https://horizon-testnet.stellar.org",
+  NEXT_PUBLIC_APP_URL: "https://domi.test",
+  NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co",
+  SUPABASE_SERVICE_ROLE_KEY: "service-role-key",
 };
 
 describe("parseEnv", () => {
@@ -26,6 +29,18 @@ describe("parseEnv", () => {
 
   test("rejects a missing Horizon url", () => {
     expect(() => parseEnv({ ...validEnv, STELLAR_HORIZON_URL: undefined })).toThrow("STELLAR_HORIZON_URL");
+  });
+
+  test("rejects a missing app url", () => {
+    expect(() => parseEnv({ ...validEnv, NEXT_PUBLIC_APP_URL: undefined })).toThrow("NEXT_PUBLIC_APP_URL");
+  });
+
+  test("rejects a missing Supabase url", () => {
+    expect(() => parseEnv({ ...validEnv, NEXT_PUBLIC_SUPABASE_URL: "not-a-url" })).toThrow("NEXT_PUBLIC_SUPABASE_URL");
+  });
+
+  test("rejects a missing Supabase service role key", () => {
+    expect(() => parseEnv({ ...validEnv, SUPABASE_SERVICE_ROLE_KEY: "" })).toThrow("SUPABASE_SERVICE_ROLE_KEY");
   });
 
   test("ignores variables it does not use", () => {

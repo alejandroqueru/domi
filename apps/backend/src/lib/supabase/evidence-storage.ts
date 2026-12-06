@@ -2,9 +2,11 @@ import { createHash } from "node:crypto";
 
 export type FileKind = "inventory" | "claim" | "receipt" | "property-photo";
 
-export type FileToStore = { kind: FileKind; leaseId: string; bytes: Uint8Array; contentType: string };
+export type FileToStore = { kind: FileKind; folderId: string; bytes: Uint8Array; contentType: string };
 
-export type StoredFile = { bucket: string; storagePath: string; sha256: string; uploadedAt: Date };
+export type PlannedFile = { bucket: string; storagePath: string; sha256: string };
+
+export type StoredFile = PlannedFile & { uploadedAt: Date };
 
 export type FileUploader = (file: {
   bucket: string;
@@ -23,17 +25,14 @@ const EXTENSIONS: Record<string, string> = {
   "text/xml": "xml",
 };
 
-const PROPERTY_PHOTOS_BUCKET = "property-photos";
+export const PROPERTY_PHOTOS_BUCKET = "property-photos";
 const EVIDENCE_BUCKET = "evidence";
 
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-export async function storeFile(
-  file: FileToStore,
-  deps: { upload: FileUploader; now: () => Date },
-): Promise<StoredFile> {
+export function planFile(file: FileToStore): PlannedFile {
   const extension = EXTENSIONS[file.contentType];
 
   if (!extension) {
@@ -46,10 +45,18 @@ export async function storeFile(
 
   const sha256 = sha256Hex(file.bytes);
   const bucket = file.kind === "property-photo" ? PROPERTY_PHOTOS_BUCKET : EVIDENCE_BUCKET;
-  const storagePath = `${file.leaseId}/${file.kind}/${sha256}.${extension}`;
+
+  return { bucket, storagePath: `${file.folderId}/${file.kind}/${sha256}.${extension}`, sha256 };
+}
+
+export async function storeFile(
+  file: FileToStore,
+  deps: { upload: FileUploader; now: () => Date },
+): Promise<StoredFile> {
+  const planned = planFile(file);
   const uploadedAt = deps.now();
 
-  await deps.upload({ bucket, path: storagePath, bytes: file.bytes, contentType: file.contentType });
+  await deps.upload({ bucket: planned.bucket, path: planned.storagePath, bytes: file.bytes, contentType: file.contentType });
 
-  return { bucket, storagePath, sha256, uploadedAt };
+  return { ...planned, uploadedAt };
 }
