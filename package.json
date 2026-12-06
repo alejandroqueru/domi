@@ -1,11 +1,19 @@
 {
   "name": "domi",
   "private": true,
+  "type": "module",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present && npm run test:contracts",
+    "test:contracts": "cargo test --manifest-path contracts/Cargo.toml",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
   "devDependencies": {
-    "supabase": "^3.5.0"
+    "supabase": "^3.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

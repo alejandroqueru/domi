@@ -41,3 +41,6 @@ supabase/.temp/
 
 # Claude Code local settings (skills in .claude/skills are shared)
 .claude/settings.local.json
+
+# Soroban test snapshots
+contracts/**/test_snapshots/

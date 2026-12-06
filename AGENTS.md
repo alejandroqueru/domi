@@ -40,6 +40,23 @@ Use the `tdd` skill for this workflow.
 - **Simplicity over over-engineering.** Write the simplest code that meets the tests. No abstractions, layers, generics or options "for the future".
 - **No comments.** Code explains itself through names and structure. If something needs a comment, rename or extract a function instead. Documentation goes in `docs/` or in a README.
 - **Clear names** in English: functions are verbs (`calculateLateFee`), values are nouns (`depositAmount`), booleans read as questions (`isOverdue`).
+- **Blank lines between steps.** Inside a function, separate each logical step with one blank line: the setup, each `if` block, the work inside a block before its `throw` or `return`, and the final `return`. Blank lines never carry trailing spaces. Example:
+
+  ```ts
+  export function parseEnv(source: Record<string, string | undefined>): Env {
+    const result = envSchema.safeParse(source);
+
+    if (!result.success) {
+      const invalidKeys = result.error.issues.map((issue) => issue.path.join("."));
+
+      throw new Error(`Invalid environment variables: ${invalidKeys.join(", ")}`);
+    }
+
+    return result.data;
+  }
+  ```
+
+  The same applies to Rust and to tests (arrange, act and assert separated by blank lines).
 - **Small functions** that do one thing. Small files with one responsibility.
 - **No dead code**, no commented-out code, no unused exports, no `console.log` left behind.
 - **No magic values:** named constants.
