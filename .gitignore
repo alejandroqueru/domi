@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# builds
+dist/
+build/
+*.tsbuildinfo
+
+# Rust / Soroban
+contracts/**/target/
+target/
+.soroban/
+.stellar/
+
+# env and secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# testing
+coverage/
+playwright-report/
+test-results/
+
+# logs and OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Vercel / Supabase local
+.vercel
+supabase/.temp/
+
+# Claude Code local settings (skills in .claude/skills are shared)
+.claude/settings.local.json

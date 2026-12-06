@@ -1,0 +1,21 @@
+# backend — API y worker
+
+Servicio TypeScript desplegado en Vercel (framework por definir; recomendado Hono, que corre en Vercel y es liviano). Nunca tiene llaves privadas de usuarios.
+
+| Carpeta | Qué va aquí |
+|---|---|
+| `src/routes/leases` | Crear alquiler, invitación, aceptación de reglas, entrega de llaves, revisión de entrada. |
+| `src/routes/rent` | Armar el pago de renta por Domi Lease, subir y confirmar comprobantes externos. |
+| `src/routes/claims` | Reclamos (`multa_atraso`, `arreglo`, `entrega`), evidencia, respuestas y decisiones de la plataforma. |
+| `src/routes/escrow` | Arma los XDR de Trustless Work (desplegar, fondear, liberar, disputar, repartir) y envía los firmados. |
+| `src/routes/ramps` | Sesiones y webhooks de MoonPay y MoneyGram. |
+| `src/routes/worker` | Lo llama Vercel Cron cada hora: rentas vencidas, revisión de entrada, reclamos sin respuesta, cierre. |
+| `src/lib/trustless-work` | Cliente de la API de Trustless Work V2. |
+| `src/lib/stellar` | RPC/Horizon, cuenta de liquidación multifirma, patrocinio, verificación de transacciones. |
+| `src/lib/lease-contract` | Uso del cliente generado de Domi Lease (`packages/lease-client`). |
+| `src/lib/supabase` | Base de datos y Storage (archivos con SHA-256 y fecha del servidor). |
+| `src/lib/ramps` | MoonPay y MoneyGram. |
+| `src/lib/exchange-rate` | Tipo de cambio de venta del BCCR (o valor fijo configurable en testnet). |
+| `tests/` | Pruebas de las rutas: verificación de pagos de renta, reparto de mediación solo con solicitud, evidencia y motivo. |
+
+Las reglas del negocio no se escriben aquí: vienen de `packages/domain`.
