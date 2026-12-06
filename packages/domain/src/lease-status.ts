@@ -1,14 +1,17 @@
-export type LeaseStatus =
-  | "borrador"
-  | "invitado"
-  | "aceptado"
-  | "depositado"
-  | "en_revision_entrada"
-  | "activo"
-  | "finalizado"
-  | "en_reclamo"
-  | "liberado"
-  | "cancelado";
+export const LEASE_STATUSES = [
+  "borrador",
+  "invitado",
+  "aceptado",
+  "depositado",
+  "en_revision_entrada",
+  "activo",
+  "finalizado",
+  "en_reclamo",
+  "liberado",
+  "cancelado",
+] as const;
+
+export type LeaseStatus = (typeof LEASE_STATUSES)[number];
 
 const allowedTransitions: Record<LeaseStatus, readonly LeaseStatus[]> = {
   borrador: ["invitado"],

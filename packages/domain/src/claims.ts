@@ -5,7 +5,9 @@ import type { LeaseRole } from "./roles";
 
 const RESPONSE_PERIOD = 7;
 
-export type ClaimType = "multa_atraso" | "arreglo" | "entrega";
+export const CLAIM_TYPES = ["multa_atraso", "arreglo", "entrega"] as const;
+
+export type ClaimType = (typeof CLAIM_TYPES)[number];
 
 export type EntryItemReference = { space: string; isAnnex: boolean };
 

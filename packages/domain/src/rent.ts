@@ -1,7 +1,15 @@
 import { type Check, failed, passed } from "./check";
 import { addPeriods, hasPassed } from "./deadlines";
 
-export type RentMonthStatus = "pendiente" | "pagada_a_tiempo" | "pagada_con_atraso" | "pendiente_confirmacion" | "vencida";
+export const RENT_MONTH_STATUSES = [
+  "pendiente",
+  "pagada_a_tiempo",
+  "pagada_con_atraso",
+  "pendiente_confirmacion",
+  "vencida",
+] as const;
+
+export type RentMonthStatus = (typeof RENT_MONTH_STATUSES)[number];
 
 export type RentPayment = { paidAt: Date; isConfirmed: boolean };
 
