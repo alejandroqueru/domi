@@ -9,6 +9,7 @@ Domi: home rentals in Costa Rica on Stellar testnet. The deposit is protected in
 Read before working:
 - [docs/contexto.md](docs/contexto.md): product, flows, priorities.
 - [docs/arquitectura.md](docs/arquitectura.md): agreed decisions. It overrides contexto.md where they differ.
+- [docs/plan.md](docs/plan.md): build order for backend and contracts.
 
 ## Product rules
 
