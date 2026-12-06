@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { checkInvitationAcceptance, invitationExpiry } from "../src/invitations";
+import { checkInvitationAcceptance, checkInvitationUsable, invitationExpiry } from "../src/invitations";
 
 const createdAt = new Date("2026-12-01T12:00:00Z");
 const expiresAt = new Date("2026-12-08T12:00:00Z");
@@ -55,5 +55,27 @@ describe("checkInvitationAcceptance", () => {
       ok: false,
       reason: "lease_has_tenant",
     });
+  });
+});
+
+describe("checkInvitationUsable", () => {
+  test("accepts an open invitation", () => {
+    expect(checkInvitationUsable(openInvitation, now)).toEqual({ ok: true });
+  });
+
+  test("rejects a revoked invitation", () => {
+    const revoked = { ...openInvitation, revokedAt: new Date("2026-12-02T12:00:00Z") };
+
+    expect(checkInvitationUsable(revoked, now)).toEqual({ ok: false, reason: "revoked" });
+  });
+
+  test("rejects a used invitation", () => {
+    const used = { ...openInvitation, usedAt: new Date("2026-12-02T12:00:00Z") };
+
+    expect(checkInvitationUsable(used, now)).toEqual({ ok: false, reason: "used" });
+  });
+
+  test("rejects an expired invitation", () => {
+    expect(checkInvitationUsable(openInvitation, expiresAt)).toEqual({ ok: false, reason: "expired" });
   });
 });

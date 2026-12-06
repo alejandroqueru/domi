@@ -5,6 +5,7 @@ export * from "./deposit";
 export * from "./deposit-movement";
 export * from "./invitations";
 export * from "./late-fee";
+export * from "./lease-terms";
 export * from "./lease-status";
 export * from "./properties";
 export * from "./rent";

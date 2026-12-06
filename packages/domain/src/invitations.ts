@@ -6,18 +6,15 @@ const INVITATION_LIFETIME = 7;
 
 export type Invitation = { expiresAt: Date; usedAt: Date | null; revokedAt: Date | null };
 
-export type InvitationRejection = "revoked" | "used" | "expired" | "lease_has_tenant" | "host_cannot_accept";
+export type InvitationUnusable = "revoked" | "used" | "expired";
+
+export type InvitationRejection = InvitationUnusable | "lease_has_tenant" | "host_cannot_accept";
 
 export function invitationExpiry(createdAt: Date, scale: TimeScale = "days"): Date {
   return addPeriods(createdAt, INVITATION_LIFETIME, scale);
 }
 
-export function checkInvitationAcceptance(
-  invitation: Invitation,
-  lease: LeaseParties,
-  userId: string,
-  now: Date,
-): Check<InvitationRejection> {
+export function checkInvitationUsable(invitation: Invitation, now: Date): Check<InvitationUnusable> {
   if (invitation.revokedAt) {
     return failed("revoked");
   }
@@ -28,6 +25,21 @@ export function checkInvitationAcceptance(
 
   if (hasPassed(invitation.expiresAt, now)) {
     return failed("expired");
+  }
+
+  return passed;
+}
+
+export function checkInvitationAcceptance(
+  invitation: Invitation,
+  lease: LeaseParties,
+  userId: string,
+  now: Date,
+): Check<InvitationRejection> {
+  const usable = checkInvitationUsable(invitation, now);
+
+  if (!usable.ok) {
+    return usable;
   }
 
   if (lease.tenantId) {
