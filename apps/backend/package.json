@@ -5,17 +5,23 @@
   "scripts": {
     "dev": "tsx watch src/dev.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@stellar/stellar-sdk": "^16.4.1",
+    "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "postgres": "^4.2.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@domi/domain": "*"
   }
 }

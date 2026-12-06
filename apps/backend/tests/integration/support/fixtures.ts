@@ -1,0 +1,76 @@
+import { randomBytes } from "node:crypto";
+import { Keypair } from "@stellar/stellar-sdk";
+import { inventoryItems, leases, properties, users } from "../../../src/db/schema";
+import type { Transaction } from "./database";
+
+export function fakeSha256(): string {
+  return randomBytes(32).toString("hex");
+}
+
+export async function insertUser(tx: Transaction) {
+  const [user] = await tx.insert(users).values({ walletAddress: Keypair.random().publicKey() }).returning();
+
+  if (!user) {
+    throw new Error("User was not inserted");
+  }
+
+  return user;
+}
+
+export async function insertProperty(tx: Transaction, hostId: string) {
+  const [property] = await tx
+    .insert(properties)
+    .values({ hostId, name: "Apartamento Escazú", province: "San José", canton: "Escazú", district: "San Rafael" })
+    .returning();
+
+  if (!property) {
+    throw new Error("Property was not inserted");
+  }
+
+  return property;
+}
+
+export function leaseValues(propertyId: string, hostId: string) {
+  return {
+    propertyId,
+    hostId,
+    currency: "USD" as const,
+    rentAmount: 4_500_000_000,
+    depositAmount: 4_500_000_000,
+    paymentDay: 5,
+    startDate: "2027-01-01",
+    endDate: "2027-12-31",
+  };
+}
+
+export async function insertLease(tx: Transaction) {
+  const host = await insertUser(tx);
+  const property = await insertProperty(tx, host.id);
+  const [lease] = await tx.insert(leases).values(leaseValues(property.id, host.id)).returning();
+
+  if (!lease) {
+    throw new Error("Lease was not inserted");
+  }
+
+  return { host, property, lease };
+}
+
+export async function insertInventoryItem(tx: Transaction, leaseId: string, uploadedBy: string) {
+  const [item] = await tx
+    .insert(inventoryItems)
+    .values({
+      leaseId,
+      phase: "entrada",
+      space: "cocina",
+      storagePath: `${leaseId}/entrada/cocina.jpg`,
+      sha256: fakeSha256(),
+      uploadedBy,
+    })
+    .returning();
+
+  if (!item) {
+    throw new Error("Inventory item was not inserted");
+  }
+
+  return item;
+}

@@ -1,5 +1,9 @@
 import { Hono } from "hono";
+import type { AppDeps } from "./deps";
+import { createAuthRoutes } from "./routes/auth";
 
-export function createApp() {
-  return new Hono().get("/health", (context) => context.json({ status: "ok" }));
+export function createApp(deps: AppDeps) {
+  return new Hono()
+    .get("/health", (context) => context.json({ status: "ok" }))
+    .route("/auth", createAuthRoutes(deps));
 }

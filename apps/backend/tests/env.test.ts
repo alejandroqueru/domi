@@ -1,22 +1,34 @@
 import { describe, expect, test } from "vitest";
 import { parseEnv } from "../src/env";
 
-const validDatabaseUrl = "postgresql://user:secret@pooler.supabase.com:6543/postgres";
+const validEnv = {
+  DATABASE_URL: "postgresql://user:secret@pooler.supabase.com:6543/postgres",
+  SESSION_SECRET: "a-session-secret-that-is-long-enough-for-tests",
+  STELLAR_HORIZON_URL: "https://horizon-testnet.stellar.org",
+};
 
 describe("parseEnv", () => {
-  test("accepts a postgres database url", () => {
-    expect(parseEnv({ DATABASE_URL: validDatabaseUrl })).toEqual({ DATABASE_URL: validDatabaseUrl });
+  test("accepts a complete environment", () => {
+    expect(parseEnv(validEnv)).toEqual(validEnv);
   });
 
   test("rejects a missing database url", () => {
-    expect(() => parseEnv({})).toThrow("DATABASE_URL");
+    expect(() => parseEnv({ ...validEnv, DATABASE_URL: undefined })).toThrow("DATABASE_URL");
   });
 
   test("rejects a database url that is not postgres", () => {
-    expect(() => parseEnv({ DATABASE_URL: "https://example.com" })).toThrow("DATABASE_URL");
+    expect(() => parseEnv({ ...validEnv, DATABASE_URL: "https://example.com" })).toThrow("DATABASE_URL");
+  });
+
+  test("rejects a session secret shorter than 32 characters", () => {
+    expect(() => parseEnv({ ...validEnv, SESSION_SECRET: "too-short" })).toThrow("SESSION_SECRET");
+  });
+
+  test("rejects a missing Horizon url", () => {
+    expect(() => parseEnv({ ...validEnv, STELLAR_HORIZON_URL: undefined })).toThrow("STELLAR_HORIZON_URL");
   });
 
   test("ignores variables it does not use", () => {
-    expect(parseEnv({ DATABASE_URL: validDatabaseUrl, OTHER: "x" })).toEqual({ DATABASE_URL: validDatabaseUrl });
+    expect(parseEnv({ ...validEnv, OTHER: "x" })).toEqual(validEnv);
   });
 });

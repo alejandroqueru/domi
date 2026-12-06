@@ -1,7 +1,11 @@
 import { z } from "zod";
 
+const MIN_SECRET_LENGTH = 32;
+
 const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  SESSION_SECRET: z.string().min(MIN_SECRET_LENGTH),
+  STELLAR_HORIZON_URL: z.url({ protocol: /^https?$/ }),
 });
 
 export type Env = z.infer<typeof envSchema>;
