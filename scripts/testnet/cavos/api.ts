@@ -5,9 +5,13 @@ import { USDC } from "../config";
 import { buildHalfSplit, DEPOSIT_USDC, deployEscrow, fundEscrow, leaseRoles, openDispute } from "../escrow-steps";
 import { createSettlement } from "../settlement";
 import { describeAccount, signXdr, submitOperations, submitWithFeeBump } from "../stellar";
+import { leaseClientFor, requireLeaseContractId } from "../lease-client";
+import { proposeTestLease, read } from "../lease-steps";
 import { buildEscrowXdr, sendSignedXdr } from "../trustless-work";
 
 const USDC_SENT_TO_CAVOS = "2";
+const LEASE_CHECK_RENT = 1_000_000n;
+const USDC_FOR_LEASE_CHECK = "1";
 
 const accounts = loadAccounts();
 
@@ -56,6 +60,33 @@ export const api = new Hono()
     const unsignedXdr = await buildHalfSplit(accounts, contractId, settlement);
 
     return context.json({ settlement, contractId, landlordSignedXdr: signXdr(unsignedXdr, [accounts.landlord]) });
+  })
+  .post("/lease-check", async (context) => {
+    const { address } = await context.req.json<AddressBody>();
+
+    await submitOperations(accounts.tenant, [
+      Operation.payment({ destination: address, asset: USDC, amount: USDC_FOR_LEASE_CHECK }),
+    ]);
+
+    const proposed = await proposeTestLease(
+      leaseClientFor(accounts.landlord),
+      { landlord: accounts.landlord.publicKey(), tenant: address },
+      LEASE_CHECK_RENT,
+      new Date(),
+    );
+
+    return context.json({
+      contractId: requireLeaseContractId(),
+      leaseId: proposed.leaseId.toString("hex"),
+      rulesHash: proposed.rulesHash.toString("hex"),
+      month: proposed.firstMonth,
+    });
+  })
+  .get("/lease/:leaseId", async (context) => {
+    const leaseId = Buffer.from(context.req.param("leaseId"), "hex");
+    const record = await read(leaseClientFor(accounts.landlord).lease({ lease_id: leaseId }));
+
+    return context.json({ state: record.state.tag, stats: record.stats });
   })
   .post("/submit", async (context) => {
     const { signedXdr } = await context.req.json<SignedBody>();

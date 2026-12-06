@@ -1,5 +1,6 @@
 import "./polyfills";
 import { Cavos, CavosAuth } from "@cavos/kit";
+import { Buffer } from "buffer";
 import { Address, Asset, nativeToScVal, Networks } from "@stellar/stellar-sdk";
 
 const APP_SALT = "domi";
@@ -154,4 +155,34 @@ onClick("check-5", async () => {
   });
 
   log("Prueba 5, invokeContract patrocinado:", { hash, account: await api(`/account/${current.address}`) });
+});
+
+onClick("check-5b", async () => {
+  const current = requireWallet();
+  const { contractId, leaseId, rulesHash, month } = await api<{
+    contractId: string;
+    leaseId: string;
+    rulesHash: string;
+    month: number;
+  }>("/lease-check", { address: current.address });
+  const leaseIdValue = nativeToScVal(Buffer.from(leaseId, "hex"));
+
+  const acceptHash = await current.invokeContract({
+    contractId,
+    method: "accept_lease",
+    args: [leaseIdValue, nativeToScVal(Buffer.from(rulesHash, "hex"))],
+  });
+
+  const rentHash = await current.invokeContract({
+    contractId,
+    method: "pay_rent",
+    args: [leaseIdValue, nativeToScVal(month, { type: "u32" })],
+  });
+
+  log("Prueba 5b, Domi Lease con invokeContract:", {
+    acceptHash,
+    rentHash,
+    lease: await api(`/lease/${leaseId}`),
+    account: await api(`/account/${current.address}`),
+  });
 });
