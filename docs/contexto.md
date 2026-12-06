@@ -116,9 +116,9 @@ No mezclar con el camino legacy SEP-10/SEP-24.
 
 - **Proyectos:** `apps/app` (aplicación con sesión), `apps/backend` (API y worker) y `apps/landing` (sitio público), en un solo repo (ver arquitectura.md, sección 9).
 - **Cliente (`app` y `landing`):** Next.js (App Router) + TypeScript + Tailwind. Toda firma ocurre en el cliente; el backend nunca tiene llaves privadas de usuarios. (Billetera: ver arquitectura.md.)
-- **Backend:** servicio TypeScript en Vercel, organizado por módulos: `leases`, `rent`, `claims`, `escrow`, `ramps`, `worker`. Vercel Cron cada hora para plazos, atrasos y liberaciones.
+- **Backend:** Hono (TypeScript) en Vercel, con Drizzle como ORM, organizado por módulos: `leases`, `rent`, `claims`, `escrow`, `ramps`, `worker`. Vercel Cron cada hora para plazos, atrasos y liberaciones.
 - **Contratos:** escrow de Trustless Work para el depósito y contrato propio Domi Lease para acuerdo, rentas, evidencia e historial (ver arquitectura.md).
-- **Datos:** Supabase Postgres (+ RLS por rol) y Supabase Storage (fotos, comprobantes, facturas; guardar SHA-256).
+- **Datos:** Supabase Postgres (+ RLS por rol) accedido solo desde el backend con Drizzle, y Supabase Storage (fotos, comprobantes, facturas; guardar SHA-256).
 - **Externos:** Stellar testnet (Horizon/RPC), Trustless Work, Cavos, MoonPay sandbox, MoneyGram playground, tipo de cambio BCCR (o un valor fijo configurable en testnet).
 
 ### Modelo de datos sugerido

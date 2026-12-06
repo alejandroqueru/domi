@@ -1,0 +1,11 @@
+{
+  "name": "domi",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "supabase": "^3.5.0"
+  }
+}

@@ -8,6 +8,7 @@ Decisiones acordadas antes de escribir código. El contexto completo del product
 
 | Tema | Decisión |
 |---|---|
+| Backend | **Hono** en Vercel, con **Drizzle** como ORM sobre Supabase Postgres. Solo el backend toca la base de datos. |
 | Repositorio | **Un solo repo** con tres proyectos en `apps/`: `app` (frontend), `backend` (API y worker) y `landing` (sitio público), más el contrato propio en `contracts/` y código compartido en `packages/` (sección 9). |
 | Escrow | **Trustless Work V2**, escrow `single-release`, uno por alquiler (además da acceso a un premio extra). |
 | Contrato propio | **Domi Lease** (Rust, Soroban): acuerdo, rentas, pagos externos confirmados, evidencia, multas e historial (sección 5). No toca el depósito. |
@@ -368,7 +369,8 @@ domi/
 | Parte | Herramienta |
 |---|---|
 | app y landing | Next.js, TypeScript, Tailwind |
-| backend | TypeScript en Vercel (framework por definir; recomendado Hono) + Vercel Cron |
+| backend | **Hono** (TypeScript) en Vercel + Vercel Cron; validación de entrada con esquemas y cliente con tipos para la `app` |
+| Base de datos desde el backend | **Drizzle** (ORM) sobre Postgres de Supabase, por el pooler de conexiones; transacciones para escrituras que van juntas. `supabase-js` solo para Storage. |
 | Contrato | Rust con `soroban-sdk` y Stellar CLI |
 | Pruebas | Vitest (domain, backend), pruebas de navegador (app), pruebas en Rust (contrato) |
 | Base de datos | Supabase, con migraciones en el repo |

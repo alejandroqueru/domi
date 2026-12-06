@@ -1,6 +1,6 @@
 # backend — API y worker
 
-Servicio TypeScript desplegado en Vercel (framework por definir; recomendado Hono, que corre en Vercel y es liviano). Nunca tiene llaves privadas de usuarios.
+Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle**. Es el único proyecto que toca la base de datos. Nunca tiene llaves privadas de usuarios.
 
 | Carpeta | Qué va aquí |
 |---|---|
@@ -13,7 +13,8 @@ Servicio TypeScript desplegado en Vercel (framework por definir; recomendado Hon
 | `src/lib/trustless-work` | Cliente de la API de Trustless Work V2. |
 | `src/lib/stellar` | RPC/Horizon, cuenta de liquidación multifirma, patrocinio, verificación de transacciones. |
 | `src/lib/lease-contract` | Uso del cliente generado de Domi Lease (`packages/lease-client`). |
-| `src/lib/supabase` | Base de datos y Storage (archivos con SHA-256 y fecha del servidor). |
+| `src/db` | Esquema de Drizzle (tablas en TypeScript) y conexión a Postgres por el pooler de Supabase. Las migraciones generadas van a `supabase/migrations`. |
+| `src/lib/supabase` | Solo Storage con `supabase-js` (archivos con SHA-256 y fecha del servidor). |
 | `src/lib/ramps` | MoonPay y MoneyGram. |
 | `src/lib/exchange-rate` | Tipo de cambio de venta del BCCR (o valor fijo configurable en testnet). |
 | `tests/` | Pruebas de las rutas: verificación de pagos de renta, reparto de mediación solo con solicitud, evidencia y motivo. |
