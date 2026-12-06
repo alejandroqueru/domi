@@ -267,8 +267,8 @@ Un contrato es un programa publicado en Stellar; cada acción es una **función*
 
 | Función | Quién la usa | Qué hace |
 |---|---|---|
-| Registrar el acuerdo | Propietario e inquilino (los dos firman) | Guarda el resumen de las reglas: renta, depósito, día de pago, multas pactadas y plazos, más el hash del documento completo |
-| Pagar renta en la app | Inquilino | Envía los USDC directo al propietario y registra el mes, la fecha y si fue a tiempo |
+| Registrar el acuerdo | Propietario e inquilino (los dos firman, en dos pasos: el propietario propone y el inquilino acepta con el mismo hash) | Guarda el resumen de las reglas: renta, depósito, día de pago, multas pactadas y plazos, más el hash del documento completo |
+| Pagar renta en la app | Inquilino | Envía los USDC directo al propietario y registra el mes, la fecha y si fue a tiempo. Solo alquileres en dólares; los de colones se pagan por SINPE y se confirman |
 | Confirmar pago externo | Propietario | Registra "recibí la renta de este mes" por SINPE o transferencia, con el hash del comprobante |
 | Registrar decisión | Plataforma (llave de mediación, solo con solicitud y pruebas) | Registra un pago externo que el propietario no confirmó, o la decisión sobre un reclamo, con el hash del motivo |
 | Registrar evidencia | Inquilino o propietario | Guarda el hash del inventario de entrada y de salida, y de las fotos de reclamos |
@@ -388,7 +388,7 @@ Se corren con `npm run testnet:setup -w @domi/scripts` (cuentas, USDC y cuenta d
 | 2 | El `admin` no puede cambiar el `receiver` después de fondear | **Pasa en la API:** antes de fondear el admin sí puede editar; después, cambiar el receptor es rechazado (`ESCROW_PROPERTIES_MISMATCH`) y el receptor sigue siendo el inquilino. No se probó llamando al contrato del escrow directo, sin la API. | Se aplica de todos modos el plan B: el `admin` es una llave que nadie usa. |
 | 3 | `signXdr` de Cavos firma XDR de Trustless Work y de la cuenta de liquidación | **Pasa.** (a) El inquilino con Cavos firmó el fondeo de un escrow; como su cuenta tiene 0 XLM, la plataforma la envolvió en fee-bump y la envió por RPC. (b) Su firma de Cavos más la del propietario (peso 2) repartieron desde la cuenta multifirma, enviado por Trustless Work. | Se mantiene el diseño. Las transacciones de Trustless Work que firma un usuario de Cavos se envían con fee-bump de la plataforma por RPC. |
 | 4 | Cavos patrocina la trustline de USDC | **Pasa.** La cuenta queda con 0 XLM, la trustline activa y 4 reservas patrocinadas. | No hace falta el plan B. |
-| 5 | Cavos llama a un contrato (`invokeContract`) con comisiones patrocinadas | **Pasa** con una transferencia de USDC por su contrato: la comisión la pagó el relayer de Cavos y la cuenta siguió en 0 XLM. Domi Lease todavía no tiene funciones; se repite con él en la fase 5. | Se mantiene el diseño. |
+| 5 | Cavos llama a un contrato (`invokeContract`) con comisiones patrocinadas | **Pasa** con una transferencia de USDC por su contrato: la comisión la pagó el relayer de Cavos y la cuenta siguió en 0 XLM. Repetida con Domi Lease (prueba 5b): la billetera de Cavos aceptó el acuerdo y pagó la renta en USDC con `invokeContract`; el alquiler quedó `Agreed` con 1 mes pagado a tiempo y la cuenta siguió en 0 XLM. | Se mantiene el diseño. |
 | 6 | Un contrato (`C…`) como `disputeResolver` | **Falla.** La API exige una dirección `G…` (`roles.disputeResolvers must be a valid Stellar address (G... 56 chars)`). | **Sin guardián del reparto:** se mantiene la cuenta multifirma. |
 | Extra | `/stellar/send-transaction` con fee-bump | **No se acepta** según la documentación (`STELLAR_TX_FEE_BUMP_REJECTED`); tampoco transacciones que llamen a contratos ajenos a Trustless Work (`STELLAR_TX_CONTRACT_NOT_ALLOWED`). | Cuando la plataforma pague la comisión con fee-bump, la transacción se envía directo por RPC. |
 
@@ -398,6 +398,7 @@ Lo aprendido de Cavos para la app:
 - El sitio debe estar en **allowed web origins** del panel de Cavos (también `http://localhost:<puerto>` para desarrollo).
 - `@cavos/kit` usa `@stellar/stellar-sdk` 16: la app debe usar la misma versión, o los valores (`ScVal`) que arma no los reconoce el kit.
 - El navegador necesita `Buffer` (paquete `buffer`) antes de cargar el kit.
+- Cavos guarda la llave de control en el navegador. Un navegador nuevo queda en `needs-device-approval` y solo se aprueba con una passkey (`enrollPasskey`) o un código de recuperación (`setupRecovery`); la app debe ofrecer uno al crear la billetera.
 - El vault de Cavos pide aprobación al usuario en llamadas a contratos y limita los pagos (USDC: 25 por transacción, 100 por día). Un depósito mayor a 25 USDC por `invokeContract` o `signXdr` puede pedir aprobación extra; hay que revisarlo con montos reales.
 
 ## 11. Referencias
