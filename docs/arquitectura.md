@@ -18,6 +18,7 @@ Decisiones acordadas antes de escribir código. El contexto completo del product
 | Billetera web2 | **Cavos** (`@cavos/kit`): cuenta clásica `G…`, registro con correo o Google, reservas y comisiones patrocinadas, `signXdr` para firmar XDR externo, recuperación de cuenta. |
 | Billetera cripto | **Freighter** (Stellar Wallets Kit) para quien ya tiene billetera. |
 | Descartado | Passkey Kit / Smart Account Kit (cuentas `C…`): las rampas no depositan directo a `C…` y Trustless Work no confirma roles con `C…`. Escrow propio: lo hace Trustless Work. |
+| Acceso | **Sin marketplace.** El anfitrión registra el apartamento, crea el alquiler e invita al inquilino con un enlace o QR de un solo uso. El rol es por alquiler: una persona puede ser anfitrión de uno e inquilino de otro. |
 | Plazos | Viven en la app (Supabase + worker). Por eso "adelantar tiempo" (modo de pruebas) funciona en todo el flujo. |
 | Principio | La lógica de la app manda; los proveedores se adaptan a ella. Primero el producto; demo y pitch después. |
 
@@ -133,7 +134,7 @@ Un reparto vale solo si **firman inquilino y propietario juntos**, o si **firma 
 
 ```mermaid
 flowchart TD
-  A["Anfitrión publica el alquiler<br/>reglas, plazos, fotos del anuncio"] --> B["Inquilino se registra<br/>correo/Google o Freighter"]
+  A["Anfitrión registra el apartamento<br/>y crea el alquiler: reglas, plazos"] --> B["Inquilino abre el enlace o QR<br/>entra con correo/Google o Freighter"]
   B --> C{"¿Tiene dólares<br/>digitales?"}
   C -- No --> D["Compra con tarjeta<br/>o en efectivo"]
   C -- Sí --> E
@@ -184,14 +185,14 @@ flowchart LR
 El depósito entra al escrow **antes** de la entrega de llaves. El propietario ve la plata bloqueada y sabe que el inquilino va en serio; el inquilino sabe que el propietario no la puede tocar.
 
 1. El propietario marca "entregué las llaves" en la app y sube el **inventario de entrada**: fotos por espacio.
-2. El inquilino tiene un **plazo de revisión** (por defecto 3 días, configurable; minutos en el modo de pruebas) para confirmar que la vivienda coincide con el anuncio y el inventario de entrada, o para reportar un problema con sus propias fotos.
+2. El inquilino tiene un **plazo de revisión** (por defecto 3 días, configurable; minutos en el modo de pruebas) para confirmar que la vivienda coincide con lo mostrado en la app y con el inventario de entrada, o para reportar un problema con sus propias fotos.
 3. El primer mes de renta se paga después de confirmar la entrada o de vencer el plazo sin reportes.
 
 | Lo que reporta el inquilino | Qué pasa |
 |---|---|
 | Confirma, o no reporta nada al vencer el plazo | El inventario de entrada queda aceptado y el alquiler pasa a `activo`. |
 | Detalles: algo dañado o falta algo del inventario | Se agrega como **anexo** al inventario de entrada (estado previo), así que no se le puede cobrar al salir. El inventario original no se edita. El propietario puede repararlo o reponerlo. El alquiler sigue. |
-| Problema grave: no le entregaron las llaves, la vivienda no existe, es muy distinta al anuncio o no se puede habitar | Reclamo de `entrega`. Si el propietario lo acepta, el worker libera el 100% al inquilino (`release-funds`). Si lo disputa, decide la plataforma: si le da la razón al inquilino, firma un reparto con el 100% para el inquilino; si no, el alquiler sigue normal. Con la devolución el alquiler queda `cancelado`. |
+| Problema grave: no le entregaron las llaves, la vivienda no existe, es muy distinta a lo mostrado en la app o no se puede habitar | Reclamo de `entrega`. Si el propietario lo acepta, el worker libera el 100% al inquilino (`release-funds`). Si lo disputa, decide la plataforma: si le da la razón al inquilino, firma un reparto con el 100% para el inquilino; si no, el alquiler sigue normal. Con la devolución el alquiler queda `cancelado`. |
 
 - El inquilino no puede usar este reclamo para recuperar el depósito y quedarse: exige evidencia del plazo de revisión, y sin la aceptación del propietario lo decide una persona de la plataforma, con pruebas, nunca un proceso automático.
 - La devolución anticipada solo puede ir al inquilino.
@@ -217,12 +218,12 @@ Hay cuatro tipos de archivos, separados entre sí:
 
 | Tipo | Quién lo sube | Cuándo | Para qué | Quién lo valida |
 |---|---|---|---|---|
-| **Fotos del anuncio** | Propietario | Al crear el alquiler | Mostrar cómo es la vivienda. Libres; no sirven como prueba de estado. | — |
+| **Fotos del apartamento** | Propietario | Al registrar el apartamento | Mostrar cómo es la vivienda al inquilino invitado. Libres; no sirven como prueba de estado. | — |
 | **Inventario de entrada** | Propietario | Al entregar las llaves | Estado de entrada por espacio (sala, cocina, cuartos, baños), con notas. Es la base para comparar daños al final. | El inquilino, en la revisión de entrada |
 | **Fotos de reclamos** | Inquilino o propietario | Al abrir o responder un reclamo | Prueba de un daño, un arreglo o una entrega fallida. Incluye las fotos del inventario de salida. | La otra parte; la plataforma si hay disputa |
 | **Comprobantes de pago externo** | Quien pagó (normalmente el inquilino) | Al pagar una renta o una multa fuera de la app | Prueba de pago por SINPE, transferencia o factura de Hacienda (XML) | Quien recibió (normalmente el propietario), firmando en Domi Lease |
 
-Reglas para todos los tipos salvo las fotos del anuncio:
+Reglas para todos los tipos salvo las fotos del apartamento:
 
 - Fecha y hora del servidor al subirlos, y SHA-256 guardado en ese momento.
 - No se editan ni se borran. El inventario de entrada solo admite **anexos** del inquilino durante la revisión de entrada.
@@ -295,7 +296,7 @@ Contrato propio que reemplazaría a la cuenta multifirma como `disputeResolver`:
 
 ### Usuario web2 (Cavos)
 
-1. Recibe el enlace de invitación y abre la app.
+1. Abre el enlace de invitación o escanea el código QR.
 2. Se registra con correo o Google. Cavos crea su cuenta `G…` (`create()`), patrocinada por el relayer: queda con 0 XLM.
 3. Se activa la trustline de USDC (`addTrustline`).
 4. Firma lo que haga falta con `signXdr` (o `invokeContract` para Domi Lease); el backend envía la transacción.

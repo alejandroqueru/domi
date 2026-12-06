@@ -4,7 +4,9 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 
 | Carpeta | Qué va aquí |
 |---|---|
-| `src/routes/leases` | Crear alquiler, invitación, aceptación de reglas, entrega de llaves, revisión de entrada. |
+| `src/routes/properties` | Apartamentos del anfitrión y sus fotos. |
+| `src/routes/leases` | Crear alquiler de un apartamento, aceptación de reglas, entrega de llaves, revisión de entrada. Lista los alquileres del usuario como anfitrión y como inquilino. |
+| `src/routes/invitations` | Generar, anular y aceptar la invitación (enlace y QR, un solo uso, con vencimiento). Al aceptarla, el alquiler queda ligado a la cuenta del inquilino. |
 | `src/routes/rent` | Armar el pago de renta por Domi Lease, subir y confirmar comprobantes externos. |
 | `src/routes/claims` | Reclamos (`multa_atraso`, `arreglo`, `entrega`), evidencia, respuestas y decisiones de la plataforma. |
 | `src/routes/escrow` | Arma los XDR de Trustless Work (desplegar, fondear, liberar, disputar, repartir) y envía los firmados. |

@@ -7,4 +7,4 @@ Next.js + TypeScript + Tailwind, con el mismo diseño que `app`.
 | `src/app/` | Inicio, cómo funciona, preguntas frecuentes y el certificado público de buen inquilino (se comparte por enlace, sin sesión). |
 | `src/components/` | Componentes de la landing. |
 
-Los botones de "Crear alquiler" o "Entrar" llevan a la `app`. El certificado público lee el historial del `backend`, sin datos sensibles.
+No hay marketplace de apartamentos. Los botones de "Registrar mi apartamento" o "Entrar" llevan a la `app`; el inquilino llega por la invitación del anfitrión. El certificado público lee el historial del `backend`, sin datos sensibles.

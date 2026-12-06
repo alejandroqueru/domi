@@ -25,24 +25,28 @@ App web para alquileres de vivienda en Costa Rica, construida sobre Stellar (tes
 
 ## 3. Roles
 
-- **Propietario / anfitrión / inmobiliaria:** crea el alquiler, sube las fotos del anuncio y el inventario de entrada, confirma rentas pagadas fuera de la app, abre reclamos y recibe pagos.
+El rol depende de cada alquiler, no de la cuenta: una misma persona puede ser anfitrión de un apartamento e inquilino de otro. No hay marketplace: el inquilino llega por la invitación del anfitrión.
+
+- **Propietario / anfitrión / inmobiliaria:** registra sus apartamentos con sus fotos, crea el alquiler, invita al inquilino, sube el inventario de entrada, confirma rentas pagadas fuera de la app, abre reclamos y recibe pagos.
 - **Inquilino:** acepta reglas, deposita, revisa la entrada, paga la renta, abre o responde reclamos, recibe la devolución y comparte su certificado.
 - **Mediador (la plataforma):** tercero neutral que resuelve disputas de depósito y de reclamos viendo la evidencia de ambas partes. Nunca mueve el depósito por iniciativa propia: solo actúa a solicitud de una parte y con pruebas (detalle en arquitectura.md, sección 3).
 
 ## 4. Flujos funcionales
 
-### A. Crear alquiler (propietario)
+### A. Registrar el apartamento e invitar (anfitrión)
 
-1. Datos: dirección (provincia/cantón/distrito), renta y moneda (USD o CRC), día de pago, depósito (por defecto = 1 renta), fechas de inicio y fin, plazo de reclamo al final (por defecto 15 días), plazo de revisión de entrada (por defecto 3 días) y multa por atraso (opcional: monto o %, días de gracia). La mediación la hace la plataforma; el propietario no elige mediador.
-2. Fotos del anuncio: libres, para mostrar la vivienda. No sirven como prueba de estado. (El inventario de entrada se sube al entregar las llaves; ver B.4.)
-3. Invitación al inquilino (enlace).
+1. El anfitrión entra a la app y crea su cuenta (correo/Google o Freighter).
+2. Registra el apartamento: nombre, dirección (provincia/cantón/distrito) y fotos del apartamento. Las fotos son libres, solo las ve el inquilino invitado y no sirven como prueba de estado. (El inventario de entrada se sube al entregar las llaves; ver B.5.) Un apartamento se puede alquilar varias veces, un alquiler a la vez.
+3. Crea el alquiler de ese apartamento: renta y moneda (USD o CRC), día de pago, depósito (por defecto = 1 renta), fechas de inicio y fin, plazo de reclamo al final (por defecto 15 días), plazo de revisión de entrada (por defecto 3 días) y multa por atraso (opcional: monto o %, días de gracia). La mediación la hace la plataforma; el propietario no elige mediador.
+4. La app genera la invitación como enlace y código QR. Es de un solo uso, vence (por defecto 7 días) y el anfitrión la puede anular o generar otra.
 
 ### B. Aceptar y depositar (inquilino)
 
-1. Revisa las reglas y las fotos del anuncio, y acepta. Desde ese momento las reglas quedan fijas.
-2. Si no tiene USDC, elige cómo fondear su billetera: tarjeta (MoonPay), efectivo (MoneyGram) o "ya tengo USDC".
-3. Firma el depósito al escrow desde su billetera. La app muestra "Depósito protegido" con el equivalente en colones (tipo de cambio BCCR).
-4. Entrega de llaves y revisión de entrada: el propietario marca la entrega y sube el inventario de entrada por espacio (sala, cocina, cuartos, baños) con fotos y notas; ese inventario no se edita después. El inquilino confirma o reporta problemas dentro del plazo de revisión; lo que reporte se agrega como anexo. Si la vivienda no se entregó, no existe o no corresponde al anuncio, recupera el 100% del depósito con la aceptación del propietario o la decisión de la plataforma. El primer mes de renta se paga después de esta revisión. Detalle en arquitectura.md, sección 4.
+1. Abre el enlace o escanea el QR, entra o crea su cuenta, y el alquiler queda ligado a su cuenta: desde ahí le aparece cada vez que entra. La invitación ya no sirve para nadie más.
+2. Revisa el apartamento, sus fotos y las reglas, y acepta. Desde ese momento las reglas quedan fijas.
+3. Si no tiene USDC, elige cómo fondear su billetera: tarjeta (MoonPay), efectivo (MoneyGram) o "ya tengo USDC".
+4. Firma el depósito al escrow desde su billetera. La app muestra "Depósito protegido" con el equivalente en colones (tipo de cambio BCCR).
+5. Entrega de llaves y revisión de entrada: el propietario marca la entrega y sube el inventario de entrada por espacio (sala, cocina, cuartos, baños) con fotos y notas; ese inventario no se edita después. El inquilino confirma o reporta problemas dentro del plazo de revisión; lo que reporte se agrega como anexo. Si la vivienda no se entregó, no existe o no corresponde a lo mostrado en la app, recupera el 100% del depósito con la aceptación del propietario o la decisión de la plataforma. El primer mes de renta se paga después de esta revisión. Detalle en arquitectura.md, sección 4.
 
 ### C. Pagar la renta (cada mes)
 
@@ -58,7 +62,7 @@ App web para alquileres de vivienda en Costa Rica, construida sobre Stellar (tes
 - Tipos:
   - `multa_atraso`: automática, según el contrato.
   - `arreglo`: lo abre cualquiera de las partes, con fotos, factura y monto. Ejemplos: el propietario cobra un daño, o el inquilino reporta una reparación que debe asumir el propietario.
-  - `entrega`: lo abre el inquilino dentro del plazo de revisión cuando la vivienda no se entregó, no existe o no corresponde al anuncio.
+  - `entrega`: lo abre el inquilino dentro del plazo de revisión cuando la vivienda no se entregó, no existe o no corresponde a lo mostrado en la app.
 - Antes de llegar a la otra parte, todo reclamo pasa los checks de verificación (cláusula en el contrato, evidencia fechada por el servidor con hash, comparación con el inventario de entrada, factura o cotización, tope del depósito). Detalle en arquitectura.md, sección 4.
 - Resolución:
   - Aceptar y pagar ahora: USDC directo o SINPE con comprobante.
@@ -116,16 +120,18 @@ No mezclar con el camino legacy SEP-10/SEP-24.
 
 - **Proyectos:** `apps/app` (aplicación con sesión), `apps/backend` (API y worker) y `apps/landing` (sitio público), en un solo repo (ver arquitectura.md, sección 9).
 - **Cliente (`app` y `landing`):** Next.js (App Router) + TypeScript + Tailwind. Toda firma ocurre en el cliente; el backend nunca tiene llaves privadas de usuarios. (Billetera: ver arquitectura.md.)
-- **Backend:** Hono (TypeScript) en Vercel, con Drizzle como ORM, organizado por módulos: `leases`, `rent`, `claims`, `escrow`, `ramps`, `worker`. Vercel Cron cada hora para plazos, atrasos y liberaciones.
+- **Backend:** Hono (TypeScript) en Vercel, con Drizzle como ORM, organizado por módulos: `properties`, `leases`, `invitations`, `rent`, `claims`, `escrow`, `ramps`, `worker`. Vercel Cron cada hora para plazos, atrasos y liberaciones.
 - **Contratos:** escrow de Trustless Work para el depósito y contrato propio Domi Lease para acuerdo, rentas, evidencia e historial (ver arquitectura.md).
 - **Datos:** Supabase Postgres (+ RLS por rol) accedido solo desde el backend con Drizzle, y Supabase Storage (fotos, comprobantes, facturas; guardar SHA-256).
 - **Externos:** Stellar testnet (Horizon/RPC), Trustless Work, Cavos, MoonPay sandbox, MoneyGram playground, tipo de cambio BCCR (o un valor fijo configurable en testnet).
 
 ### Modelo de datos sugerido
 
-- `users` (rol, nombre, cédula/DIMEX, wallet)
-- `leases` (partes, dirección, renta, moneda, depósito, fechas, plazo de reclamo, plazo de revisión, fecha de entrega de llaves, regla de multa, estado, escrow_id, cuenta de liquidación)
-- `listing_photos` (lease, archivo, orden) — fotos del anuncio, sin valor de prueba
+- `users` (nombre, cédula/DIMEX, wallet) — sin rol fijo: el rol sale de cada alquiler
+- `properties` (anfitrión, nombre, dirección provincia/cantón/distrito)
+- `property_photos` (property, archivo, orden) — fotos del apartamento, sin valor de prueba
+- `leases` (property, anfitrión, inquilino (vacío hasta aceptar la invitación), renta, moneda, depósito, fechas, plazo de reclamo, plazo de revisión, fecha de entrega de llaves, regla de multa, estado, escrow_id, cuenta de liquidación)
+- `invitations` (lease, token (solo se guarda su hash), vence_en, usada_en, usada_por, anulada_en)
 - `inventory_items` (lease, espacio, fase entrada/salida, archivo, hash, subido_en del servidor, es_anexo, subido_por)
 - `rent_payments` (lease, mes, método usdc|xlm|sinpe|xml, tx_hash o archivo+hash, monto, estado, confirmado_por)
 - `payment_receipts` (rent_payment o claim, archivo, hash, subido_en del servidor, subido_por, confirmado_por)
