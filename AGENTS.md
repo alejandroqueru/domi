@@ -90,7 +90,7 @@ Use the `tdd` skill for this workflow.
 
 ## Git
 
-- Small commits with a clear message in English, imperative mood.
+- Small commits with a clear message in English, imperative mood, in the form `<area>/phase<N>: short description`, where `<area>` is the part of the repo the commit touches (`backend`, `app`, `landing`, `domain`, `contracts`, `scripts`, `docs`) and `<N>` is the phase of [docs/plan.md](docs/plan.md). Example: `backend/phase1: add health route`. One area per commit.
 - No AI attribution anywhere: no `Co-Authored-By` lines for an AI, no "Generated with" footers, no mention of Claude or any agent in commits, pull requests, branches or code.
 - Never commit `.env.local`, keys or generated build output.
 - Tests pass before every commit.

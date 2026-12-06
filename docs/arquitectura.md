@@ -2,7 +2,7 @@
 
 Decisiones acordadas antes de escribir código. El contexto completo del producto está en [contexto.md](contexto.md).
 
-> Estado: diseño acordado, **sin código todavía**. Las pruebas de la sección 10 se hacen primero en testnet.
+> Estado: diseño acordado y en construcción (ver [plan.md](plan.md)). Resultados de las pruebas en testnet en la sección 10.
 
 ## 1. Resumen de decisiones
 
@@ -260,7 +260,6 @@ Ejemplo: depósito de US$450, multa de US$30 descontada en marzo y otra de US$20
 | Escrow de Trustless Work | Existente | Guarda el depósito de cada alquiler hasta el final |
 | USDC (contrato del token, SAC) | Existente | El dólar digital de los pagos y del depósito |
 | **Domi Lease** | **Propio** (Rust, Soroban) | Acuerdo, rentas, pagos externos, evidencia, multas e historial |
-| Guardián del reparto | Propio, **opcional** | Ver más abajo |
 
 Un contrato es un programa publicado en Stellar; cada acción es una **función** de ese programa. Domi Lease es un solo contrato porque todas sus funciones comparten los datos del alquiler. Debe estar muy bien construido: pruebas completas, control de autorización en cada función y nada de datos personales.
 
@@ -288,9 +287,9 @@ Un contrato es un programa publicado en Stellar; cada acción es una **función*
 - La app no puede verificar un SINPE por su cuenta (no tiene acceso a los bancos); lo que garantiza la cadena es que el registro y el comprobante no se cambian después.
 - Se **registra**, no se tokeniza: un pago de renta no se transfiere. (Opcional después: certificado de buen inquilino como token no transferible.)
 
-### Guardián del reparto (opcional)
+### Guardián del reparto (descartado)
 
-Contrato propio que reemplazaría a la cuenta multifirma como `disputeResolver`: solo permitiría repartir entre inquilino y propietario, sin pasar de los descuentos aceptados. Así ni la plataforma podría mandar dinero a otra dirección. Depende de que Trustless Work acepte un contrato (`C…`) como `disputeResolver`; si la prueba falla, se mantiene la multifirma.
+Se pensó como un contrato propio que reemplazara a la cuenta multifirma como `disputeResolver`. Trustless Work solo acepta direcciones `G…` en ese rol (sección 10, prueba 6), así que se mantiene la multifirma.
 
 ## 6. Billeteras y onboarding
 
@@ -379,18 +378,27 @@ domi/
 | Revisión automática | GitHub Actions: pruebas de todos los proyectos y del contrato en cada cambio |
 | Secretos | `.env.local` fuera de git y `.env.example` en el repo; las llaves de la plataforma solo en el `backend` |
 
-## 10. Pruebas pendientes en testnet (antes de construir encima)
+## 10. Pruebas en testnet
 
-| # | Qué probar | Plan B si falla |
-|---|---|---|
-| 1 | Trustless Work acepta la cuenta multifirma como `disputeResolver` (respeta pesos y umbral), y `/stellar/send-transaction` acepta el XDR con varias firmas. | La plataforma, como mediadora, firma también los repartos acordados por las dos partes, con su aceptación registrada como prueba. |
-| 2 | El `admin` no puede cambiar roles (sobre todo `receiver`) después de fondear. | Dejar el `admin` en una llave que nadie use. |
-| 3 | `signXdr` de Cavos firma XDR de Trustless Work y de la cuenta de liquidación. | Usar `ControlKey.signTransaction` o construir las invocaciones con `invokeContract` de Cavos. |
-| 4 | Cavos patrocina la trustline de USDC. | Reservas patrocinadas propias (sección 6). |
-| 5 | Cavos permite llamar a Domi Lease (`invokeContract`) con comisiones patrocinadas. | Fee-bump propio o relayer de OpenZeppelin. |
-| 6 | Trustless Work acepta un contrato (`C…`) como `disputeResolver`. | Sin guardián: se mantiene la cuenta multifirma. |
+Se corren con `npm run testnet:setup -w @domi/scripts` (cuentas, USDC y cuenta de liquidación multifirma) y luego `npm run testnet:escrow -w @domi/scripts`. Las de Cavos se corren en una página local con `npm run testnet:cavos -w @domi/scripts` (http://localhost:5173), donde el usuario entra con su correo. Necesitan `TRUSTLESS_WORK_API_KEY` y `NEXT_PUBLIC_CAVOS_APP_ID` en `.env.local`.
 
-También hay que confirmar si `/stellar/send-transaction` acepta transacciones envueltas en fee-bump; si no, se envían directo por RPC.
+| # | Qué se probó | Resultado | Consecuencia |
+|---|---|---|---|
+| 1 | La cuenta multifirma como `disputeResolver`, con el XDR de varias firmas enviado por `/stellar/send-transaction` | **Pasa.** El inquilino solo (peso 1) es rechazado (`STELLAR_TX_BAD_AUTH`); inquilino + propietario (peso 2) reparten; la llave de mediación sola (peso 2) reparte. | Se mantiene la cuenta de liquidación multifirma tal como está diseñada. |
+| 2 | El `admin` no puede cambiar el `receiver` después de fondear | **Pasa en la API:** antes de fondear el admin sí puede editar; después, cambiar el receptor es rechazado (`ESCROW_PROPERTIES_MISMATCH`) y el receptor sigue siendo el inquilino. No se probó llamando al contrato del escrow directo, sin la API. | Se aplica de todos modos el plan B: el `admin` es una llave que nadie usa. |
+| 3 | `signXdr` de Cavos firma XDR de Trustless Work y de la cuenta de liquidación | **Pasa.** (a) El inquilino con Cavos firmó el fondeo de un escrow; como su cuenta tiene 0 XLM, la plataforma la envolvió en fee-bump y la envió por RPC. (b) Su firma de Cavos más la del propietario (peso 2) repartieron desde la cuenta multifirma, enviado por Trustless Work. | Se mantiene el diseño. Las transacciones de Trustless Work que firma un usuario de Cavos se envían con fee-bump de la plataforma por RPC. |
+| 4 | Cavos patrocina la trustline de USDC | **Pasa.** La cuenta queda con 0 XLM, la trustline activa y 4 reservas patrocinadas. | No hace falta el plan B. |
+| 5 | Cavos llama a un contrato (`invokeContract`) con comisiones patrocinadas | **Pasa** con una transferencia de USDC por su contrato: la comisión la pagó el relayer de Cavos y la cuenta siguió en 0 XLM. Domi Lease todavía no tiene funciones; se repite con él en la fase 5. | Se mantiene el diseño. |
+| 6 | Un contrato (`C…`) como `disputeResolver` | **Falla.** La API exige una dirección `G…` (`roles.disputeResolvers must be a valid Stellar address (G... 56 chars)`). | **Sin guardián del reparto:** se mantiene la cuenta multifirma. |
+| Extra | `/stellar/send-transaction` con fee-bump | **No se acepta** según la documentación (`STELLAR_TX_FEE_BUMP_REJECTED`); tampoco transacciones que llamen a contratos ajenos a Trustless Work (`STELLAR_TX_CONTRACT_NOT_ALLOWED`). | Cuando la plataforma pague la comisión con fee-bump, la transacción se envía directo por RPC. |
+
+Lo aprendido de Cavos para la app:
+
+- `Cavos.connect` recibe el objeto `auth` (`CavosAuth`), no solo la identidad: de ahí saca el token de inicio de sesión.
+- El sitio debe estar en **allowed web origins** del panel de Cavos (también `http://localhost:<puerto>` para desarrollo).
+- `@cavos/kit` usa `@stellar/stellar-sdk` 16: la app debe usar la misma versión, o los valores (`ScVal`) que arma no los reconoce el kit.
+- El navegador necesita `Buffer` (paquete `buffer`) antes de cargar el kit.
+- El vault de Cavos pide aprobación al usuario en llamadas a contratos y limita los pagos (USDC: 25 por transacción, 100 por día). Un depósito mayor a 25 USDC por `invokeContract` o `signXdr` puede pedir aprobación extra; hay que revisarlo con montos reales.
 
 ## 11. Referencias
 
