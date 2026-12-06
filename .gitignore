@@ -44,3 +44,6 @@ supabase/.temp/
 
 # Soroban test snapshots
 contracts/**/test_snapshots/
+
+# Local testnet accounts created by scripts/testnet
+scripts/testnet/.accounts.json

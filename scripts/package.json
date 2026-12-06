@@ -1,0 +1,23 @@
+{
+  "name": "@domi/scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "testnet:setup": "tsx testnet/setup.ts",
+    "testnet:escrow": "tsx testnet/escrow-checks.ts",
+    "testnet:cavos": "vite --config testnet/cavos/vite.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@cavos/kit": "^0.7.0",
+    "@hono/node-server": "^2.1.11",
+    "@stellar/stellar-sdk": "^16.4.1",
+    "buffer": "^6.0.3",
+    "hono": "^4.13.23"
+  }
+}

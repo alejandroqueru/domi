@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Domi: pruebas de Cavos en testnet</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+      fieldset { margin-bottom: 1rem; }
+      button { margin: 0.25rem 0.5rem 0.25rem 0; }
+      pre { background: #111; color: #d6f5d6; padding: 1rem; white-space: pre-wrap; word-break: break-all; min-height: 8rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Pruebas de Cavos en testnet</h1>
+    <fieldset>
+      <legend>1. Iniciar sesión con correo</legend>
+      <input id="email" type="email" placeholder="correo" />
+      <button id="send-code">Enviar código</button>
+      <br />
+      <input id="code" placeholder="código" />
+      <button id="verify-code">Entrar</button>
+    </fieldset>
+    <fieldset>
+      <legend>2. Pruebas</legend>
+      <button id="check-4">Prueba 4: crear cuenta y trustline de USDC</button>
+      <button id="check-3a">Prueba 3a: firmar el fondeo de Trustless Work</button>
+      <button id="check-3b">Prueba 3b: firmar el reparto de la multifirma</button>
+      <button id="check-5">Prueba 5: invokeContract con comisión patrocinada</button>
+    </fieldset>
+    <pre id="log"></pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
