@@ -17,10 +17,12 @@ export async function claimResponse(claim: Claim, signUrls: UrlSigner) {
     description: claim.description,
     resolution: claim.resolution,
     decidedFor: claim.decidedFor,
+    rentMonth: claim.rentMonth,
+    citedInventoryItemId: claim.citedInventoryItemId,
     decisionSummary: claim.decisionSummary,
     openedAt: claim.createdAt,
     respondedAt: claim.respondedAt,
     resolvedAt: claim.resolvedAt,
-    evidence: claim.evidence.map((file, index) => ({ sha256: file.sha256, uploadedAt: file.uploadedAt, url: urls[index] ?? "" })),
+    evidence: claim.evidence.map((file, index) => ({ sha256: file.sha256, isInvoice: file.isInvoice, uploadedAt: file.uploadedAt, url: urls[index] ?? "" })),
   };
 }

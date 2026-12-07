@@ -5,13 +5,12 @@ import { z } from "zod";
 import type { AppDeps } from "../../deps";
 import { EVIDENCE_BUCKET, storeFile } from "../../lib/supabase/evidence-storage";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
-import { MAX_PHOTO_BYTES, PHOTO_TYPES } from "../uploads";
+import { MAX_PHOTO_BYTES, RECEIPT_TYPES } from "../uploads";
 import { leaseViewFor } from "./lease-access";
 import { pendingResponse } from "./pending-response";
 import { isLeaseMonth, rentMonthView } from "./rent-month";
 
 const PAYABLE_STATUSES = ["activo", "finalizado", "en_reclamo"];
-const RECEIPT_TYPES = [...PHOTO_TYPES, "application/pdf", "application/xml", "text/xml"];
 const paidAt = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
 
 export function createRentRoutes(deps: AppDeps) {

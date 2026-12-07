@@ -238,6 +238,7 @@ export const claims = pgTable(
     resolution: claimResolution(),
     decidedFor: claimFavor(),
     citedInventoryItemId: uuid().references(() => inventoryItems.id),
+    rentMonth: text(),
     decisionSummary: text(),
     reasonHash: text(),
     respondedAt: moment(),
@@ -248,6 +249,7 @@ export const claims = pgTable(
     index().on(table.leaseId),
     index().on(table.openedBy),
     index().on(table.citedInventoryItemId),
+    uniqueIndex("one_late_fee_claim_per_month").on(table.leaseId, table.rentMonth).where(sql`${table.rentMonth} is not null`),
     check("claim_is_positive", sql`${table.amount} > 0`),
   ],
 ).enableRLS();
@@ -261,6 +263,7 @@ export const claimEvidence = pgTable(
       .references(() => claims.id),
     storagePath: text().notNull(),
     sha256: text().notNull(),
+    isInvoice: boolean().notNull().default(false),
     uploadedBy: uuid()
       .notNull()
       .references(() => users.id),
@@ -343,6 +346,7 @@ export const pendingTransactions = pgTable(
       .references(() => users.id),
     kind: pendingTransactionKind().notNull(),
     rentMonth: text(),
+    claimId: uuid().references(() => claims.id),
     unsignedXdr: text().notNull(),
     txHash: text().notNull().unique("pending_transactions_tx_hash_unique"),
     expiresAt: moment().notNull(),
@@ -352,6 +356,7 @@ export const pendingTransactions = pgTable(
   (table) => [
     index().on(table.leaseId),
     index().on(table.signerId),
+    index().on(table.claimId),
     uniqueIndex("one_open_transaction_per_lease_kind")
       .on(table.leaseId, table.kind)
       .where(sql`${table.submittedAt} is null`),

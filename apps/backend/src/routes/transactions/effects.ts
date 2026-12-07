@@ -61,7 +61,7 @@ export async function applySubmitted(deps: AppDeps, pending: PendingTransaction,
     return;
   }
 
-  const claim = await deps.claims.findOpenDelivery(pending.leaseId);
+  const claim = pending.claimId ? await deps.claims.findById(pending.claimId) : await deps.claims.findOpenDelivery(pending.leaseId);
 
   if (!claim?.decidedFor) {
     throw new Error(`Lease ${pending.leaseId} has no claim decision waiting to be recorded`);
@@ -69,6 +69,10 @@ export async function applySubmitted(deps: AppDeps, pending: PendingTransaction,
 
   await deps.claims.resolve(claim.id, "plataforma", at);
   await deps.escrowEvents.record({ ...event, kind: "claim_decided", details: { claimId: claim.id, decidedFor: claim.decidedFor } });
+
+  if (claim.type !== "entrega") {
+    return;
+  }
 
   if (claim.decidedFor === "tenant") {
     await refundDepositToTenant(deps, pending.leaseId);

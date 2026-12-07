@@ -80,6 +80,7 @@ export function createMediationRoutes(deps: AppDeps) {
         leaseId: view.lease.id,
         signerId: context.get("user").id,
         kind: "decide_claim",
+        claimId: view.claim.id,
         transaction,
       });
 

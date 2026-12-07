@@ -1,7 +1,7 @@
-import { addPeriods, CLAIM_RESPONSE_PERIOD, type TimeScale } from "@domi/domain";
+import { addPeriods, CLAIM_RESPONSE_PERIOD, checkDiscount, type TimeScale } from "@domi/domain";
 import { and, asc, eq, inArray, lte, or } from "drizzle-orm";
 import type { Executor } from "./client";
-import { claimEvidence, claims, leases } from "./schema";
+import { claimEvidence, claims, leases, paymentReceipts } from "./schema";
 
 const OPEN_STATUSES = ["abierto", "aceptado", "disputado", "en_mediacion"] as const;
 
@@ -22,6 +22,23 @@ export type NewDeliveryClaim = {
   evidence: { storagePath: string; sha256: string }[];
 };
 
+export type LeaseClaimType = "multa_atraso" | "arreglo";
+
+export type NewLeaseClaim = {
+  leaseId: string;
+  type: LeaseClaimType;
+  openedBy: string;
+  amount: number;
+  description: string;
+  rentMonth: string | null;
+  citedInventoryItemId: string | null;
+  openedAt: Date;
+  deposit: number;
+  evidence: { storagePath: string; sha256: string; isInvoice: boolean }[];
+};
+
+export type ClaimReceipt = { storagePath: string; sha256: string; uploadedBy: string };
+
 export type ClaimDecisionDraft = { decidedFor: ClaimFavor; summary: string; reasonHash: string };
 
 const claimColumns = {
@@ -34,6 +51,8 @@ const claimColumns = {
   description: claims.description,
   resolution: claims.resolution,
   decidedFor: claims.decidedFor,
+  rentMonth: claims.rentMonth,
+  citedInventoryItemId: claims.citedInventoryItemId,
   decisionSummary: claims.decisionSummary,
   reasonHash: claims.reasonHash,
   respondedAt: claims.respondedAt,
@@ -45,6 +64,7 @@ const evidenceColumns = {
   id: claimEvidence.id,
   storagePath: claimEvidence.storagePath,
   sha256: claimEvidence.sha256,
+  isInvoice: claimEvidence.isInvoice,
   uploadedBy: claimEvidence.uploadedBy,
   uploadedAt: claimEvidence.uploadedAt,
 };
@@ -115,6 +135,98 @@ export function createClaimStore(db: Executor) {
 
       return id ? findById(id) : null;
     },
+
+    async createLeaseClaim(input: NewLeaseClaim) {
+      const created = await db.transaction(async (tx) => {
+        await tx.select({ id: leases.id }).from(leases).where(eq(leases.id, input.leaseId)).for("update");
+
+        const charged = await tx
+          .select({ amount: claims.amount, status: claims.status, resolution: claims.resolution, decidedFor: claims.decidedFor })
+          .from(claims)
+          .where(and(eq(claims.leaseId, input.leaseId), inArray(claims.type, [...EXIT_CLAIM_TYPES])));
+        const committed = charged
+          .filter((row) => row.status !== "resuelto" || row.resolution === "descuento_deposito" || (row.resolution === "plataforma" && row.decidedFor === "landlord"))
+          .map((row) => row.amount);
+
+        if (!checkDiscount(input.deposit, committed, input.amount).ok) {
+          return null;
+        }
+
+        const [claim] = await tx
+          .insert(claims)
+          .values({
+            leaseId: input.leaseId,
+            type: input.type,
+            openedBy: input.openedBy,
+            amount: input.amount,
+            description: input.description,
+            rentMonth: input.rentMonth,
+            citedInventoryItemId: input.citedInventoryItemId,
+            createdAt: input.openedAt,
+          })
+          .onConflictDoNothing()
+          .returning({ id: claims.id });
+
+        if (!claim) {
+          return "duplicate" as const;
+        }
+
+        if (input.evidence.length > 0) {
+          await tx.insert(claimEvidence).values(input.evidence.map((file) => ({ ...file, claimId: claim.id, uploadedBy: input.openedBy, uploadedAt: input.openedAt })));
+        }
+
+        return claim.id;
+      });
+
+      if (created === null) {
+        return { ok: false as const, reason: "exceeds_deposit" as const };
+      }
+
+      if (created === "duplicate") {
+        return { ok: false as const, reason: "claim_already_open" as const };
+      }
+
+      const claim = await findById(created);
+
+      if (!claim) {
+        throw new Error(`Claim ${created} was not saved`);
+      }
+
+      return { ok: true as const, claim };
+    },
+
+    markDiscounted: (id: string, at: Date) =>
+      transitioned(id, { status: "resuelto", resolution: "descuento_deposito", respondedAt: at, resolvedAt: at }, ["abierto"]),
+
+    async markPaidWithReceipt(id: string, receipt: ClaimReceipt, at: Date): Promise<boolean> {
+      return db.transaction(async (tx) => {
+        const rows = await tx
+          .update(claims)
+          .set({ status: "aceptado", respondedAt: at })
+          .where(and(eq(claims.id, id), eq(claims.status, "abierto")))
+          .returning({ id: claims.id });
+
+        if (rows.length === 0) {
+          return false;
+        }
+
+        await tx.insert(paymentReceipts).values({ claimId: id, ...receipt, uploadedAt: at });
+
+        return true;
+      });
+    },
+
+    async receiptOf(id: string) {
+      const [receipt] = await db
+        .select({ storagePath: paymentReceipts.storagePath, sha256: paymentReceipts.sha256, uploadedAt: paymentReceipts.uploadedAt })
+        .from(paymentReceipts)
+        .where(eq(paymentReceipts.claimId, id));
+
+      return receipt ?? null;
+    },
+
+    confirmPayment: (id: string, at: Date) =>
+      transitioned(id, { status: "resuelto", resolution: "pagado_ahora", resolvedAt: at }, ["aceptado"]),
 
     async findOpenDelivery(leaseId: string) {
       const [open] = await db

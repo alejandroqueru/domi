@@ -11,6 +11,7 @@ export type NewPendingTransaction = {
   kind: PendingTransactionKind;
   transaction: UnsignedTransaction;
   rentMonth?: string;
+  claimId?: string;
 };
 
 export type PendingTransaction = {
@@ -19,6 +20,7 @@ export type PendingTransaction = {
   signerId: string;
   kind: PendingTransactionKind;
   rentMonth: string | null;
+  claimId: string | null;
   unsignedXdr: string;
   txHash: string;
   expiresAt: Date;
@@ -31,6 +33,7 @@ const columns = {
   signerId: pendingTransactions.signerId,
   kind: pendingTransactions.kind,
   rentMonth: pendingTransactions.rentMonth,
+  claimId: pendingTransactions.claimId,
   unsignedXdr: pendingTransactions.unsignedXdr,
   txHash: pendingTransactions.txHash,
   expiresAt: pendingTransactions.expiresAt,
@@ -58,6 +61,7 @@ export function createPendingTransactionStore(db: Executor) {
             signerId: input.signerId,
             kind: input.kind,
             rentMonth: input.rentMonth ?? null,
+            claimId: input.claimId ?? null,
             unsignedXdr: input.transaction.xdr,
             txHash: input.transaction.hash,
             expiresAt: input.transaction.expiresAt,

@@ -25,6 +25,7 @@ describe("pending transaction store", () => {
         signerId: host.id,
         kind: "propose_lease",
         rentMonth: null,
+        claimId: null,
         unsignedXdr: transaction.xdr,
         txHash: transaction.hash,
         expiresAt: LATER,

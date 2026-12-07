@@ -83,7 +83,21 @@ Cada paso que firma un usuario devuelve `{ transactionId, xdr, expiresAt }`. La 
 | `POST /leases/:id/claims/delivery` | Inquilino | Dentro del plazo de revisión, abre el reclamo de `entrega` (`multipart`: `description` y de 1 a 5 fotos en `files`). Responde `{ claim, signature }`: `signature` registra la huella de la evidencia en Domi Lease. Mientras esté abierto, no se puede confirmar la entrada. |
 | `GET /claims/:id` | Anfitrión o inquilino | El reclamo con su evidencia. |
 | `POST /claims/:id/accept` | Anfitrión | Acepta el reclamo: el worker libera el 100% del depósito al inquilino, registra el destino del depósito en Domi Lease y el alquiler queda `cancelado`. Si la red falla responde 502 y se puede reintentar sin liberar dos veces. |
-| `POST /claims/:id/dispute` | Anfitrión | Disputa el reclamo: pasa a la plataforma. |
+| `POST /claims/:id/dispute` | La otra parte (anfitrión en `entrega`, inquilino en `multa_atraso` y `arreglo`) | Disputa el reclamo: pasa a la plataforma. |
+
+### Multas y arreglos
+
+El anfitrión los abre con el alquiler `activo`, o `finalizado` / `en_reclamo` dentro del plazo de reclamos. La suma de los reclamos abiertos y los descuentos nunca pasa el depósito (409 `exceeds_deposit`). Al abrirlo responde `{ claim, signature }`: `signature` registra la huella del reclamo en Domi Lease. Sin respuesta en 7 días, pasa a la plataforma.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `POST /leases/:id/claims/late-fee` | Anfitrión | Con `{ month }`, cobra la multa pactada de un mes pagado con atraso o vencido. El monto sale del registro de rentas, no se escribe. 409 con `no_clause`, `rent_not_late` o `claim_already_open` (una por mes). |
+| `POST /leases/:id/claims/repair` | Anfitrión | `multipart`: `description`, `amount`, `itemId` (espacio del inventario de entrada), de 1 a 5 fotos en `files` y la factura de Hacienda o cotización en `invoice`. 422 con `no_entry_reference`, `preexisting_damage` (el daño está en un anexo de entrada) o `missing_invoice`. |
+| `POST /claims/:id/discount` | Inquilino | Acepta y lo descuenta del depósito al final. |
+| `POST /claims/:id/payment` | Inquilino | Acepta y lo paga ya fuera de la app: `multipart` con el comprobante en `file`. |
+| `POST /claims/:id/payment/confirm` | Anfitrión | Confirma que recibió el pago: el reclamo queda resuelto. |
+
+La decisión del mediador (`POST /mediation/claims/:id/decision`) también sirve para estos reclamos: a favor del propietario cuenta como descuento del depósito; el alquiler no cambia de estado.
 
 ### Renta
 
