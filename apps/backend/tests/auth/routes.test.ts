@@ -48,6 +48,14 @@ describe("auth routes", () => {
     expect(await response.json()).toEqual({ id: "user-1", walletAddress: wallet.publicKey() });
   });
 
+  test("rejects a session whose user no longer exists", async () => {
+    const signedIn = await signIn(createApp(testDeps()), Keypair.random());
+
+    const response = await createApp(testDeps()).request("/auth/me", { headers: { cookie: sessionCookie(signedIn) } });
+
+    expect(response.status).toBe(401);
+  });
+
   test("rejects /auth/me without a session", async () => {
     const response = await createApp(testDeps()).request("/auth/me");
 

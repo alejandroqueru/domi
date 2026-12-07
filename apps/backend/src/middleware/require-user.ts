@@ -10,7 +10,7 @@ export function requireUser(deps: AppDeps) {
     const token = getCookie(context, SESSION_COOKIE);
     const user = token ? await readSessionToken(token, deps.sessionSecret, deps.now()) : null;
 
-    if (!user) {
+    if (!user || !(await deps.users.exists(user))) {
       return context.json({ error: "unauthorized" }, 401);
     }
 

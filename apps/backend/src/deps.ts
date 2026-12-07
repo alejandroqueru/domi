@@ -19,7 +19,7 @@ export type ReadAccountSigners = (address: string) => Promise<AccountSigners | n
 
 export type User = { id: string; walletAddress: string };
 
-export type UserStore = { findOrCreateByWallet(walletAddress: string): Promise<User> };
+export type UserStore = { findOrCreateByWallet(walletAddress: string): Promise<User>; exists(user: User): Promise<boolean> };
 
 export type FileStorage = { upload: FileUploader; signUrls: UrlSigner };
 

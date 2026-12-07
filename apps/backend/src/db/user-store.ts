@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { User, UserStore } from "../deps";
 import type { Executor } from "./client";
 import { users } from "./schema";
@@ -17,6 +17,15 @@ export function createUserStore(db: Executor): UserStore {
       }
 
       return user;
+    },
+
+    async exists(user: User): Promise<boolean> {
+      const [found] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.id, user.id), eq(users.walletAddress, user.walletAddress)));
+
+      return found !== undefined;
     },
   };
 }

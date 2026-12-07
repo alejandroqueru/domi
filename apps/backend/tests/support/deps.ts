@@ -39,6 +39,7 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
 
         return { id, walletAddress };
       },
+      exists: async (user) => usersByWallet.get(user.walletAddress) === user.id,
     },
     properties: unavailable("properties"),
     leases: unavailable("leases"),
