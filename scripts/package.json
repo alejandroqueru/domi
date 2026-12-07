@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "lease:deploy": "tsx deploy/lease.ts",
     "lease:client": "tsx deploy/lease-client.ts",
-    "testnet:lease": "tsx testnet/lease-checks.ts"
+    "testnet:lease": "tsx testnet/lease-checks.ts",
+    "platform:accounts": "tsx deploy/platform-accounts.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
