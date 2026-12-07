@@ -12,7 +12,7 @@ export function LoginBrandPanel() {
       <div className="relative z-10 flex items-center justify-between gap-4">
         <FiduWordmark variant="light" />
         <span className="rounded-full border border-white/15 bg-[#124734] px-3 py-1.5 font-mono text-[11px] font-medium text-sage">
-          Costa Rica · Ley 7527
+          Costa Rica
         </span>
       </div>
 
@@ -30,7 +30,7 @@ export function LoginBrandPanel() {
               Protección activa del depósito
             </p>
             <p className="font-sans text-xs tracking-[0.1px] text-sage">
-              1 mes de depósito · plazo de 3 años · Ley 7527
+              1 mes de depósito · plazo de 3 años
             </p>
           </div>
           <span className="animate-pulse-soft rounded-full bg-[#88d498] px-2.5 py-1 font-mono text-[11px] font-medium text-forest">

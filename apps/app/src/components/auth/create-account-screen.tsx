@@ -57,7 +57,7 @@ export function CreateAccountScreen() {
         <div className="h-px w-full bg-[#d6e3dd]" />
         <div className="flex h-[60px] items-center justify-between gap-4 text-muted">
           <p className="font-mono text-xs font-medium tracking-[0.65px]">FIDU / COSTA RICA</p>
-          <p className="font-sans text-[13px]">Ley 7527 · Configuración de cuenta de alquiler</p>
+          <p className="font-sans text-[13px]">Configuración de cuenta de alquiler</p>
         </div>
       </footer>
     </main>
