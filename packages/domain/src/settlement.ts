@@ -38,8 +38,12 @@ export function planSettlement(state: SettlementState, now: Date): SettlementPla
   return { ok: true, kind: "split", tenant: distribution.tenant, landlord: distribution.landlord };
 }
 
+export function leaseEnd(endDate: string): Date {
+  return addPeriods(new Date(`${endDate}T00:00:00Z`), 1, "days");
+}
+
 export function claimDeadline(endDate: string, claimPeriodDays: number, scale: TimeScale): Date {
-  return addPeriods(new Date(`${endDate}T00:00:00Z`), claimPeriodDays, scale);
+  return addPeriods(leaseEnd(endDate), claimPeriodDays, scale);
 }
 
 export function settlementSigningDeadline(start: Date, scale: TimeScale): Date {

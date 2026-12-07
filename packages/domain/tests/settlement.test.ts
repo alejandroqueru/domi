@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { claimDeadline, planSettlement, settlementSigningDeadline } from "../src/settlement";
+import { claimDeadline, leaseEnd, planSettlement, settlementSigningDeadline } from "../src/settlement";
 
 describe("planSettlement", () => {
   const deadline = new Date("2027-12-15T00:00:00Z");
@@ -45,13 +45,19 @@ describe("planSettlement", () => {
   });
 });
 
+describe("leaseEnd", () => {
+  test("ends the lease at the close of its last day", () => {
+    expect(leaseEnd("2027-11-30")).toEqual(new Date("2027-12-01T00:00:00Z"));
+  });
+});
+
 describe("claimDeadline", () => {
   test("counts the claim period from the end of the lease", () => {
-    expect(claimDeadline("2027-11-30", 15, "days")).toEqual(new Date("2027-12-15T00:00:00Z"));
+    expect(claimDeadline("2027-11-30", 15, "days")).toEqual(new Date("2027-12-16T00:00:00Z"));
   });
 
   test("uses minutes in test mode", () => {
-    expect(claimDeadline("2027-11-30", 15, "minutes")).toEqual(new Date("2027-11-30T00:15:00Z"));
+    expect(claimDeadline("2027-11-30", 15, "minutes")).toEqual(new Date("2027-12-01T00:15:00Z"));
   });
 });
 
