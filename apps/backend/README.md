@@ -12,14 +12,14 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 | `src/routes/claims` | Reclamos (`multa_atraso`, `arreglo`, `entrega`), evidencia, respuestas y decisiones de la plataforma. |
 | `src/routes/leases/chain.ts` | Acuerdo en Domi Lease (propone el anfitrión, acepta el inquilino) y depósito al escrow de Trustless Work. |
 | `src/routes/transactions` | Recibe cualquier transacción firmada por el usuario, comprueba que sea la que armó el backend y la envía con la comisión patrocinada. |
-| `src/routes/ramps` | Sesiones y webhooks de MoonPay y MoneyGram. |
+| `src/routes/ramps` | Órdenes de compra con MoonPay y su webhook. |
 | `src/routes/worker` | Lo llama Vercel Cron cada hora: rentas vencidas, revisión de entrada, reclamos sin respuesta, cierre. |
 | `src/lib/trustless-work` | Cliente de la API de Trustless Work V2. |
 | `src/lib/stellar` | RPC/Horizon, cuenta de liquidación multifirma, patrocinio, verificación de transacciones. |
 | `src/lib/lease-contract` | Uso del cliente generado de Domi Lease (`packages/lease-client`). |
 | `src/db` | Esquema de Drizzle (tablas en TypeScript) y conexión a Postgres por el pooler de Supabase. Las migraciones generadas van a `supabase/migrations`. |
 | `src/lib/supabase` | Solo Storage con `supabase-js` (archivos con SHA-256 y fecha del servidor). |
-| `src/lib/ramps` | MoonPay y MoneyGram. |
+| `src/lib/moonpay` | URL firmada del widget, firma del webhook y consulta de órdenes de MoonPay. |
 | `src/lib/exchange-rate` | Tipo de cambio de venta del BCCR (o valor fijo configurable en testnet). |
 | `tests/` | Pruebas unitarias (`npm test`): librerías y rutas de sesión, sin red ni base de datos. |
 | `tests/integration` | Pruebas contra la base y el Storage locales y contra Horizon de testnet (`npm run test:integration`), incluidas las rutas que usan la base. Necesitan `npx supabase start`. |
@@ -32,6 +32,7 @@ En el `.env.local` de la raíz:
 
 - `DATABASE_URL`, `SESSION_SECRET`, `STELLAR_HORIZON_URL`, `NEXT_PUBLIC_APP_URL` (enlace de invitación), `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (fotos y evidencia).
 - Cadena: `NEXT_PUBLIC_STELLAR_NETWORK` (`testnet` o `public`), `NEXT_PUBLIC_STELLAR_RPC_URL`, `NEXT_PUBLIC_USDC_ISSUER`, `NEXT_PUBLIC_LEASE_CONTRACT_ID`, `TRUSTLESS_WORK_API_KEY` y `TRUSTLESS_WORK_API_URL` (opcional, beta por defecto).
+- Rampas (opcionales): `NEXT_PUBLIC_MOONPAY_PUBLISHABLE_KEY` (`pk_`), `MOONPAY_SECRET_KEY` (`sk_`), `MOONPAY_WEBHOOK_KEY`, `MOONPAY_CURRENCY_CODE` (`xlm` en sandbox) y `RAMPS_MOCK`. Sin llaves y sin `RAMPS_MOCK=true`, las rutas de rampas responden 503.
 - Llaves de la plataforma: `WORKER_SECRET_KEY`, `SPONSOR_SECRET_KEY`, `ESCROW_ADMIN_PUBLIC_KEY` y `MEDIATION_PUBLIC_KEY`. El backend no arranca si la llave de mediación es la misma que la del worker, la patrocinadora o la admin. En testnet se llenan con `npm run platform:accounts -w @domi/scripts` (solo escribe las vacías y no imprime secretos).
 
 ## Sesión
@@ -174,6 +175,17 @@ Pruebas en testnet con las cuentas de prueba:
 - `npm run testnet:deposit -w @domi/backend`: depósito, entrada, reclamo de entrega, decisión del mediador y devolución del 100%.
 - `npm run testnet:settlement -w @domi/backend`: disputa técnica, reparto firmado por separado por inquilino y propietario y registro del reparto en Domi Lease.
 - `npm run testnet:rent -w @domi/backend`: con un alquiler en XLM, pago de renta en la app, confirmación de un pago por SINPE y decisión del mediador sobre un pago no confirmado.
+
+## Rampas
+
+Por ahora solo MoonPay (tarjeta). MoneyGram queda afuera.
+
+1. `POST /ramps/orders {dollars, leaseId?}` crea la orden (20 a 2000 USD) y devuelve `widgetUrl`: el widget de MoonPay firmado con la llave secreta, con la billetera `G…` del usuario y el id de la orden como `externalTransactionId`.
+2. MoonPay avisa a `POST /ramps/moonpay/webhook`. Solo se acepta si la firma `Moonpay-Signature-V2` es válida y tiene menos de 5 minutos.
+3. `GET /ramps/orders` y `GET /ramps/orders/:id` muestran el estado. Si la orden no ha terminado, el detalle también le pregunta a MoonPay.
+4. Con `RAMPS_MOCK=true` el widget es la página `/rampas/simulada` y `POST /ramps/orders/:id/mock-complete` la da por completada.
+
+El sandbox de MoonPay solo entrega XLM. Si el alquiler es en USDC, `POST /leases/:id/conversions {usdcAmount}` arma un path payment XLM→USDC en el DEX hacia la misma billetera (máximo 2 % sobre la cotización). El usuario lo firma y se envía como cualquier otra transacción; queda el evento `converted_to_usdc`.
 
 ## Base de datos
 

@@ -48,7 +48,7 @@ flowchart TB
   SB[("Supabase<br/>Postgres + Storage")]
   TW["Trustless Work<br/>escrow del depósito"]
   DL["Domi Lease<br/>contrato propio"]
-  EXT["MoonPay · MoneyGram<br/>tipo de cambio BCCR"]
+  EXT["MoonPay<br/>tipo de cambio BCCR"]
 
   Clientes --> APP
   Clientes --> LD
@@ -323,9 +323,9 @@ Costo: 1,5 XLM bloqueados por usuario (1 por la cuenta y 0,5 por la trustline), 
 
 ## 7. Rampas
 
-- **MoonPay (tarjeta):** en sandbox solo entrega XLM. La app lo convierte a USDC: primero intenta un path payment en el DEX de testnet y, si no hay liquidez, envía el equivalente desde la cuenta treasury (que se llena con el faucet de Circle). En producción se usa `usdc_xlm`.
-- **MoneyGram (efectivo):** camino widget. El USDC llega a la billetera del usuario y después el usuario firma el depósito al escrow.
-- Las dos rampas depositan en una cuenta `G…`, una razón más para no usar cuentas `C…`.
+- **MoonPay (tarjeta):** única rampa por ahora. En sandbox solo entrega XLM. Si el alquiler es en USDC, el usuario firma un path payment XLM→USDC en el DEX de testnet hacia su propia billetera (hay liquidez; la cuenta treasury queda como respaldo no implementado). En producción se usa `usdc_xlm`.
+- **MoneyGram (efectivo):** fuera por ahora.
+- MoonPay deposita en una cuenta `G…`, una razón más para no usar cuentas `C…`.
 - Siempre se muestra la comisión estimada antes de pagar.
 - Plan B: mocks detrás de un feature flag.
 
