@@ -37,6 +37,8 @@ export const claimStatus = pgEnum("claim_status", ["abierto", "aceptado", "dispu
 export const claimResolution = pgEnum("claim_resolution", ["pagado_ahora", "descuento_deposito", "plataforma", "devolucion_total"]);
 export const claimFavor = pgEnum("claim_favor", ["tenant", "landlord"]);
 export const rampProvider = pgEnum("ramp_provider", ["moonpay", "moneygram"]);
+export const RAMP_STATUSES = ["created", "waitingPayment", "pending", "waitingAuthorization", "completed", "failed"] as const;
+export const rampStatus = pgEnum("ramp_status", RAMP_STATUSES);
 export const PENDING_TRANSACTION_KINDS = [
   "propose_lease",
   "accept_lease",
@@ -49,6 +51,7 @@ export const PENDING_TRANSACTION_KINDS = [
   "pay_rent",
   "confirm_rent",
   "decide_rent",
+  "convert_to_usdc",
 ] as const;
 export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING_TRANSACTION_KINDS);
 
@@ -310,18 +313,22 @@ export const rampOrders = pgTable(
     userId: uuid()
       .notNull()
       .references(() => users.id),
+    leaseId: uuid().references(() => leases.id),
     provider: rampProvider().notNull(),
     externalId: text(),
-    status: text().notNull(),
+    status: rampStatus().notNull().default("created"),
+    walletAddress: text().notNull(),
+    currencyCode: text().notNull(),
     fiatAmount: amount(),
     cryptoAmount: amount(),
+    cryptoTxHash: text(),
     createdAt: createdAt(),
     updatedAt: moment()
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index().on(table.userId)],
+  (table) => [index().on(table.userId), index().on(table.leaseId), check("fiat_is_positive", sql`${table.fiatAmount} > 0`)],
 ).enableRLS();
 
 export const escrowEvents = pgTable(

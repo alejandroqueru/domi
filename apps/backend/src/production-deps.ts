@@ -1,8 +1,9 @@
-import type { AppDeps } from "./deps";
+import type { AppDeps, RampService } from "./deps";
 import { createDatabase } from "./db/client";
 import { createClaimStore } from "./db/claim-store";
 import { createEscrowEventStore } from "./db/escrow-event-store";
 import { createDepositSettlementStore } from "./db/deposit-settlement-store";
+import { createRampOrderStore } from "./db/ramp-order-store";
 import { createRentStore } from "./db/rent-store";
 import { createInventoryStore } from "./db/inventory-store";
 import { createInvitationStore } from "./db/invitation-store";
@@ -12,11 +13,31 @@ import { createPropertyStore } from "./db/property-store";
 import { createTestClockStore } from "./db/test-clock-store";
 import { createUserStore } from "./db/user-store";
 import { createBlockchain } from "./blockchain";
-import { parseEnv } from "./env";
+import { type Env, parseEnv } from "./env";
+import { createMockRamp, createMoonpayRamp } from "./lib/moonpay/moonpay-ramp";
 import { createAppClock } from "./lib/app-clock";
 import { createAccountSignersReader } from "./lib/stellar/account-signers";
 import { createSupabaseUploader } from "./lib/supabase/uploader";
 import { createSupabaseUrlSigner } from "./lib/supabase/url-signer";
+
+function rampsFor(env: Env): RampService | null {
+  if (env.RAMPS_MOCK) {
+    return createMockRamp(env.NEXT_PUBLIC_APP_URL);
+  }
+
+  if (!env.NEXT_PUBLIC_MOONPAY_PUBLISHABLE_KEY || !env.MOONPAY_SECRET_KEY) {
+    return null;
+  }
+
+  return createMoonpayRamp({
+    widgetUrl: env.MOONPAY_WIDGET_URL,
+    apiUrl: env.MOONPAY_API_URL,
+    publishableKey: env.NEXT_PUBLIC_MOONPAY_PUBLISHABLE_KEY,
+    secretKey: env.MOONPAY_SECRET_KEY,
+    webhookKey: env.MOONPAY_WEBHOOK_KEY ?? null,
+    redirectUrl: `${env.NEXT_PUBLIC_APP_URL}/rampas/listo`,
+  });
+}
 
 export function productionDeps(source: Record<string, string | undefined>): AppDeps {
   const env = parseEnv(source);
@@ -49,5 +70,8 @@ export function productionDeps(source: Record<string, string | undefined>): AppD
       signUrls: createSupabaseUrlSigner(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
     },
     chain: createBlockchain(env),
+    ramps: rampsFor(env),
+    rampOrders: createRampOrderStore(db),
+    rampCurrency: env.MOONPAY_CURRENCY_CODE,
   };
 }

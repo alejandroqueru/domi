@@ -18,6 +18,7 @@ export type EscrowEventKind =
   | "rent_paid"
   | "rent_confirmed"
   | "rent_decided"
+  | "converted_to_usdc"
   | "deposit_outcome_recorded";
 
 export type EscrowEvent = {

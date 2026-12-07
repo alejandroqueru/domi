@@ -30,10 +30,11 @@ export type ChainCalls = {
   rentPayments: RentPaymentRequest[];
   rentConfirmations: ExternalRentConfirmation[];
   paymentDecisions: RentPaymentDecision[];
+  conversions: { wallet: string; usdcAmount: number }[];
 };
 
 export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean; now?: () => Date } = {}) {
-  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [], disputes: [], resolutions: [], rentPayments: [], rentConfirmations: [], paymentDecisions: [] };
+  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [], disputes: [], resolutions: [], rentPayments: [], rentConfirmations: [], paymentDecisions: [], conversions: [] };
   const unsigned = (source: string) => describeUnsigned(unsignedPayment(source, options.now?.() ?? TEST_NOW), TEST_NETWORK);
 
   const chain: Blockchain = {
@@ -108,6 +109,13 @@ export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean
         calls.settlements.push(parties);
 
         return { address: `GSETTLEMENT${calls.settlements.length}`, txHash: "e".repeat(64) };
+      },
+    },
+    conversions: {
+      buildXlmToUsdc: async (request) => {
+        calls.conversions.push(request);
+
+        return { ...unsigned(request.wallet), xlmQuote: 20, xlmMax: 20.4 };
       },
     },
     submit: async (signedXdr) => {

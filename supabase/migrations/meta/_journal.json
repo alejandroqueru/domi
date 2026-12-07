@@ -85,6 +85,13 @@
       "when": 1796610958197,
       "tag": "20261207023558_rent_payment_decisions",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796611620961,
+      "tag": "20261207024700_moonpay_orders",
+      "breakpoints": true
     }
   ]
 }

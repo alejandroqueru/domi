@@ -4,6 +4,7 @@ import type { Env } from "./env";
 import { createLeaseChain } from "./lib/lease-contract/lease-chain";
 import { createFeeBumpSubmitter } from "./lib/stellar/fee-bump-submitter";
 import { createSettlementAccounts } from "./lib/stellar/settlement-accounts";
+import { createUsdcConversions } from "./lib/stellar/usdc-conversion";
 import { createEscrowService } from "./lib/trustless-work/escrow-service";
 
 const NETWORK_PASSPHRASES = { testnet: Networks.TESTNET, public: Networks.PUBLIC } as const;
@@ -38,6 +39,7 @@ export function createBlockchain(env: Env): Blockchain {
       mediation: env.MEDIATION_PUBLIC_KEY,
       networkPassphrase,
     }),
+    conversions: createUsdcConversions({ horizonUrl: env.STELLAR_HORIZON_URL, usdcIssuer: env.NEXT_PUBLIC_USDC_ISSUER, networkPassphrase }),
     submit: createFeeBumpSubmitter({ rpcUrl: env.NEXT_PUBLIC_STELLAR_RPC_URL, sponsor, networkPassphrase }),
   };
 }

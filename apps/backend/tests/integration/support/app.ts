@@ -2,6 +2,7 @@ import { createApp } from "../../../src/app";
 import { createClaimStore } from "../../../src/db/claim-store";
 import { createEscrowEventStore } from "../../../src/db/escrow-event-store";
 import { createDepositSettlementStore } from "../../../src/db/deposit-settlement-store";
+import { createRampOrderStore } from "../../../src/db/ramp-order-store";
 import { createRentStore } from "../../../src/db/rent-store";
 import { createInventoryStore } from "../../../src/db/inventory-store";
 import { createInvitationStore } from "../../../src/db/invitation-store";
@@ -11,7 +12,7 @@ import { createPropertyStore } from "../../../src/db/property-store";
 import { createTestClockStore } from "../../../src/db/test-clock-store";
 import { createUserStore } from "../../../src/db/user-store";
 import { createAppClock } from "../../../src/lib/app-clock";
-import type { Blockchain, User } from "../../../src/deps";
+import type { Blockchain, RampService, User } from "../../../src/deps";
 import { issueSessionToken, SESSION_COOKIE } from "../../../src/lib/auth/session";
 import type { FileUploader } from "../../../src/lib/supabase/evidence-storage";
 import { TEST_NOW, TEST_SESSION_SECRET, testDeps } from "../../support/deps";
@@ -20,7 +21,7 @@ import type { Transaction } from "./database";
 
 export const TEST_APP_URL = "https://domi.test";
 
-type AppOptions = { now?: () => Date; chain?: Blockchain; testMode?: boolean };
+type AppOptions = { now?: () => Date; chain?: Blockchain; testMode?: boolean; ramps?: RampService };
 
 export function appOn(tx: Transaction, options: AppOptions = {}) {
   const uploads: Parameters<FileUploader>[0][] = [];
@@ -44,6 +45,8 @@ export function appOn(tx: Transaction, options: AppOptions = {}) {
       escrowEvents: createEscrowEventStore(tx),
       depositSettlements: createDepositSettlementStore(tx),
       rent: createRentStore(tx),
+      rampOrders: createRampOrderStore(tx),
+      ramps: options.ramps ?? null,
       chain: options.chain ?? fakeChain().chain,
       files: {
         upload: async (file) => {

@@ -5,6 +5,7 @@ const MIN_SECRET_LENGTH = 32;
 const TRUSTLESS_WORK_BETA_URL = "https://beta.api.trustlesswork.com";
 
 const httpUrl = () => z.url({ protocol: /^https?$/ });
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 const secretKey = () => z.string().refine(StrKey.isValidEd25519SecretSeed, "Expected a Stellar secret key");
 const publicKey = () => z.string().refine(StrKey.isValidEd25519PublicKey, "Expected a Stellar public key");
 const contractId = () => z.string().refine(StrKey.isValidContract, "Expected a contract address");
@@ -32,6 +33,16 @@ const envSchema = z
     ESCROW_ADMIN_PUBLIC_KEY: publicKey(),
     MEDIATION_PUBLIC_KEY: publicKey(),
     CRON_SECRET: z.string().min(MIN_SECRET_LENGTH),
+    NEXT_PUBLIC_MOONPAY_PUBLISHABLE_KEY: optional(z.string().startsWith("pk_")),
+    MOONPAY_SECRET_KEY: optional(z.string().startsWith("sk_")),
+    MOONPAY_WEBHOOK_KEY: optional(z.string().min(1)),
+    MOONPAY_WIDGET_URL: httpUrl().default("https://buy-sandbox.moonpay.com"),
+    MOONPAY_API_URL: httpUrl().default("https://api.moonpay.com"),
+    MOONPAY_CURRENCY_CODE: z.enum(["xlm", "usdc_xlm"]).default("xlm"),
+    RAMPS_MOCK: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
     TEST_MODE: z
       .enum(["true", "false"])
       .default("false")

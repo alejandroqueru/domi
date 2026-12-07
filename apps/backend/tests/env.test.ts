@@ -26,9 +26,17 @@ const validEnv = {
   MEDIATION_PUBLIC_KEY: Keypair.random().publicKey(),
 };
 
+const defaults = {
+  TEST_MODE: false,
+  RAMPS_MOCK: false,
+  MOONPAY_WIDGET_URL: "https://buy-sandbox.moonpay.com",
+  MOONPAY_API_URL: "https://api.moonpay.com",
+  MOONPAY_CURRENCY_CODE: "xlm",
+};
+
 describe("parseEnv", () => {
   test("accepts a complete environment", () => {
-    expect(parseEnv(validEnv)).toEqual({ ...validEnv, TEST_MODE: false });
+    expect(parseEnv(validEnv)).toEqual({ ...validEnv, ...defaults });
   });
 
   test("rejects a missing database url", () => {
@@ -90,7 +98,16 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...validEnv, TEST_MODE: "yes" })).toThrow("TEST_MODE");
   });
 
+  test("leaves MoonPay off when its keys are blank and checks their prefixes", () => {
+    const blank = parseEnv({ ...validEnv, MOONPAY_SECRET_KEY: "", NEXT_PUBLIC_MOONPAY_PUBLISHABLE_KEY: "" });
+
+    expect(blank.MOONPAY_SECRET_KEY).toBeUndefined();
+    expect(blank.NEXT_PUBLIC_MOONPAY_PUBLISHABLE_KEY).toBeUndefined();
+    expect(() => parseEnv({ ...validEnv, MOONPAY_SECRET_KEY: "pk_wrong" })).toThrow("MOONPAY_SECRET_KEY");
+    expect(parseEnv({ ...validEnv, RAMPS_MOCK: "true" }).RAMPS_MOCK).toBe(true);
+  });
+
   test("ignores variables it does not use", () => {
-    expect(parseEnv({ ...validEnv, OTHER: "x" })).toEqual({ ...validEnv, TEST_MODE: false });
+    expect(parseEnv({ ...validEnv, OTHER: "x" })).toEqual({ ...validEnv, ...defaults });
   });
 });

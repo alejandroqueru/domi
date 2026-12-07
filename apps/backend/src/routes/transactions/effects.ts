@@ -55,6 +55,12 @@ export async function applySubmitted(deps: AppDeps, pending: PendingTransaction,
     return;
   }
 
+  if (pending.kind === "convert_to_usdc") {
+    await deps.escrowEvents.record({ ...event, kind: "converted_to_usdc" });
+
+    return;
+  }
+
   if (pending.kind === "anchor_claim") {
     await deps.escrowEvents.record({ ...event, kind: "claim_evidence_recorded" });
 
