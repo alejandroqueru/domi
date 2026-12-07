@@ -139,6 +139,33 @@ Solo la cuenta de `MEDIATION_PUBLIC_KEY` entra a estas rutas (inicia sesión con
 
 `GET /leases/:id` muestra `chainProposedAt`, `chainAgreedAt` y `escrowContractId`. Cada transacción queda en la tabla `escrow_events`.
 
+## Worker
+
+Vercel Cron llama `GET /worker/run` cada hora (`vercel.json`) con `Authorization: Bearer CRON_SECRET`. Responde lo que hizo:
+
+| Campo | Qué hizo |
+|---|---|
+| `activated` | Alquileres que pasaron a `activo` porque venció la revisión de entrada sin reclamo de entrega abierto. |
+| `finished` | Alquileres que pasaron a `finalizado` al terminar el último día del contrato. |
+| `escalatedClaims` | Reclamos sin respuesta en 7 días que pasaron a `en_mediacion`. |
+| `inClaim` | Alquileres finalizados con reclamos abiertos que pasaron a `en_reclamo`. |
+| `refunded` | Depósitos devueltos al 100% al vencer el plazo de reclamos. |
+| `awaitingSignatures` | Repartos armados que esperan la firma de las partes. |
+| `failed` | Alquileres cuyo cierre falló; se reintenta en la próxima corrida. |
+
+Las rentas vencidas y las invitaciones vencidas no necesitan al worker: su estado se calcula al leerlas.
+
+## Modo de pruebas
+
+Con `TEST_MODE=true`, los plazos corren en minutos y el reloj de la app se puede adelantar. El desfase se guarda en la tabla `test_clock`, así que vale para todas las instancias.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `GET /test-mode/clock` | Cualquiera | `{ testMode, timeScale, now }`. |
+| `POST /test-mode/advance` | Con sesión | Con `{ minutes }` (hasta un año) adelanta el reloj y corre el worker al instante. Responde `{ now, worker }`. 404 sin modo de pruebas. |
+
+El reloj adelantado solo mueve los plazos de la app. La red sigue con su hora real: el vencimiento de las transacciones firmadas se compara con la hora real, y la fecha de un pago externo nunca se registra en Domi Lease después de la hora real.
+
 Pruebas en testnet con las cuentas de prueba:
 
 - `npm run testnet:deposit -w @domi/backend`: depósito, entrada, reclamo de entrega, decisión del mediador y devolución del 100%.

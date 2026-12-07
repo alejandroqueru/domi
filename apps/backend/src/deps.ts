@@ -84,9 +84,17 @@ export type Blockchain = {
   submit(signedXdr: string): Promise<string>;
 };
 
+export type TestClock = {
+  refresh(): Promise<void>;
+  advance(milliseconds: number): Promise<Date>;
+};
+
 export type AppDeps = {
   sessionSecret: string;
+  cronSecret: string;
   now: () => Date;
+  networkNow: () => Date;
+  testClock: TestClock | null;
   timeScale: TimeScale;
   appUrl: string;
   mediationAddress: string;

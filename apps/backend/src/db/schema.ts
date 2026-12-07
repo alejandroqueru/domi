@@ -389,3 +389,13 @@ export const depositSettlements = pgTable(
     check("settlement_tx_hash_is_hex", sql`${table.txHash} ~ ${SHA256_HEX}`),
   ],
 ).enableRLS();
+
+export const testClock = pgTable(
+  "test_clock",
+  {
+    id: smallint().primaryKey().default(1),
+    offsetMs: bigint({ mode: "number" }).notNull().default(0),
+    updatedAt: moment().notNull().defaultNow(),
+  },
+  (table) => [check("single_test_clock", sql`${table.id} = 1`), check("offset_is_not_negative", sql`${table.offsetMs} >= 0`)],
+).enableRLS();

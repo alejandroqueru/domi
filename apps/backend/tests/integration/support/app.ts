@@ -8,7 +8,9 @@ import { createInvitationStore } from "../../../src/db/invitation-store";
 import { createLeaseStore } from "../../../src/db/lease-store";
 import { createPendingTransactionStore } from "../../../src/db/pending-transaction-store";
 import { createPropertyStore } from "../../../src/db/property-store";
+import { createTestClockStore } from "../../../src/db/test-clock-store";
 import { createUserStore } from "../../../src/db/user-store";
+import { createAppClock } from "../../../src/lib/app-clock";
 import type { Blockchain, User } from "../../../src/deps";
 import { issueSessionToken, SESSION_COOKIE } from "../../../src/lib/auth/session";
 import type { FileUploader } from "../../../src/lib/supabase/evidence-storage";
@@ -18,15 +20,19 @@ import type { Transaction } from "./database";
 
 export const TEST_APP_URL = "https://domi.test";
 
-type AppOptions = { now?: () => Date; chain?: Blockchain };
+type AppOptions = { now?: () => Date; chain?: Blockchain; testMode?: boolean };
 
 export function appOn(tx: Transaction, options: AppOptions = {}) {
   const uploads: Parameters<FileUploader>[0][] = [];
-  const now = options.now ?? (() => TEST_NOW);
+  const realNow = options.now ?? (() => TEST_NOW);
+  const clock = createAppClock(realNow, options.testMode ? createTestClockStore(tx) : null);
+  const now = clock.now;
 
   const app = createApp(
     testDeps({
       now,
+      networkNow: realNow,
+      testClock: clock.testClock,
       appUrl: TEST_APP_URL,
       users: createUserStore(tx),
       properties: createPropertyStore(tx),

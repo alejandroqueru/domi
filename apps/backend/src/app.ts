@@ -13,10 +13,21 @@ import { createRentRoutes } from "./routes/leases/rent";
 import { createSettlementRoutes } from "./routes/leases/settlement";
 import { createMediationRoutes } from "./routes/mediation";
 import { createPropertyRoutes } from "./routes/properties";
+import { createTestModeRoutes } from "./routes/test-mode";
 import { createTransactionRoutes } from "./routes/transactions";
+import { createWorkerRoutes } from "./routes/worker";
 
 export function createApp(deps: AppDeps) {
+  const clock = deps.testClock;
+
   return new Hono()
+    .use(async (_context, next) => {
+      if (clock) {
+        await clock.refresh();
+      }
+
+      await next();
+    })
     .get("/health", (context) => context.json({ status: "ok" }))
     .route("/auth", createAuthRoutes(deps))
     .route("/properties", createPropertyRoutes(deps))
@@ -31,6 +42,8 @@ export function createApp(deps: AppDeps) {
     .route("/claims", createClaimRoutes(deps))
     .route("/mediation", createMediationRoutes(deps))
     .route("/transactions", createTransactionRoutes(deps))
+    .route("/worker", createWorkerRoutes(deps))
+    .route("/test-mode", createTestModeRoutes(deps))
     .route("/invitations", createInvitationRoutes(deps));
 }
 

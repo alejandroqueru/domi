@@ -9,6 +9,7 @@ const admin = Keypair.random().publicKey();
 const validEnv = {
   DATABASE_URL: "postgresql://user:secret@pooler.supabase.com:6543/postgres",
   SESSION_SECRET: "a-session-secret-that-is-long-enough-for-tests",
+  CRON_SECRET: "a-cron-secret-that-is-long-enough-for-tests",
   STELLAR_HORIZON_URL: "https://horizon-testnet.stellar.org",
   NEXT_PUBLIC_APP_URL: "https://domi.test",
   NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co",

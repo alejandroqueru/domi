@@ -158,7 +158,7 @@ export function createRentRoutes(deps: AppDeps) {
         leaseId: view.lease.id,
         landlord: user.walletAddress,
         month: view.month,
-        paidAt: payment.paidAt,
+        paidAt: new Date(Math.min(payment.paidAt.getTime(), deps.networkNow().getTime())),
         receiptHash: payment.receipt.sha256,
       });
       const pending = await deps.pendingTransactions.replace({ leaseId: view.lease.id, signerId: user.id, kind: "confirm_rent", rentMonth: view.month, transaction });

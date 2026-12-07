@@ -9,9 +9,11 @@ import { createInvitationStore } from "./db/invitation-store";
 import { createLeaseStore } from "./db/lease-store";
 import { createPendingTransactionStore } from "./db/pending-transaction-store";
 import { createPropertyStore } from "./db/property-store";
+import { createTestClockStore } from "./db/test-clock-store";
 import { createUserStore } from "./db/user-store";
 import { createBlockchain } from "./blockchain";
 import { parseEnv } from "./env";
+import { createAppClock } from "./lib/app-clock";
 import { createAccountSignersReader } from "./lib/stellar/account-signers";
 import { createSupabaseUploader } from "./lib/supabase/uploader";
 import { createSupabaseUrlSigner } from "./lib/supabase/url-signer";
@@ -19,10 +21,15 @@ import { createSupabaseUrlSigner } from "./lib/supabase/url-signer";
 export function productionDeps(source: Record<string, string | undefined>): AppDeps {
   const env = parseEnv(source);
   const { db } = createDatabase(env.DATABASE_URL);
+  const realNow = () => new Date();
+  const clock = createAppClock(realNow, env.TEST_MODE ? createTestClockStore(db) : null);
 
   return {
     sessionSecret: env.SESSION_SECRET,
-    now: () => new Date(),
+    cronSecret: env.CRON_SECRET,
+    now: clock.now,
+    networkNow: realNow,
+    testClock: clock.testClock,
     timeScale: env.TEST_MODE ? "minutes" : "days",
     appUrl: env.NEXT_PUBLIC_APP_URL,
     mediationAddress: env.MEDIATION_PUBLIC_KEY,

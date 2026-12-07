@@ -29,7 +29,7 @@ export function createTransactionRoutes(deps: AppDeps) {
         return context.json({ error: "already_submitted" }, 409);
       }
 
-      if (deps.now() >= pending.expiresAt) {
+      if (deps.networkNow() >= pending.expiresAt) {
         return context.json({ error: "transaction_expired" }, 410);
       }
 

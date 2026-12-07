@@ -31,6 +31,7 @@ const envSchema = z
     SPONSOR_SECRET_KEY: secretKey(),
     ESCROW_ADMIN_PUBLIC_KEY: publicKey(),
     MEDIATION_PUBLIC_KEY: publicKey(),
+    CRON_SECRET: z.string().min(MIN_SECRET_LENGTH),
     TEST_MODE: z
       .enum(["true", "false"])
       .default("false")

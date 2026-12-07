@@ -1,4 +1,4 @@
-import { checkDamageCharge, checkFineClaim, checkLeaseClaimWindow, claimDeadline } from "@domi/domain";
+import { checkDamageCharge, checkFineClaim, checkLeaseClaimWindow, claimDeadline, leaseEnd } from "@domi/domain";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -28,7 +28,7 @@ export function createLeaseClaimRoutes(deps: AppDeps) {
 
     return checkLeaseClaimWindow(
       lease.status,
-      new Date(`${lease.endDate}T00:00:00Z`),
+      leaseEnd(lease.endDate),
       claimDeadline(lease.endDate, lease.claimPeriodDays, deps.timeScale),
       deps.now(),
     );

@@ -261,6 +261,16 @@ export function createClaimStore(db: Executor) {
         .orderBy(asc(claims.createdAt));
     },
 
+    async escalateUnanswered(now: Date, scale: TimeScale): Promise<number> {
+      const rows = await db
+        .update(claims)
+        .set({ status: "en_mediacion" })
+        .where(and(eq(claims.status, "abierto"), lte(claims.createdAt, addPeriods(now, -CLAIM_RESPONSE_PERIOD, scale))))
+        .returning({ id: claims.id });
+
+      return rows.length;
+    },
+
     async settlementClaims(leaseId: string): Promise<SettlementClaims> {
       const rows = await db
         .select({ amount: claims.amount, status: claims.status, resolution: claims.resolution, decidedFor: claims.decidedFor })

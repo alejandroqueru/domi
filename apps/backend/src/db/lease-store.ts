@@ -176,6 +176,20 @@ export function createLeaseStore(db: Executor) {
       return updated(leaseId, { status: "activo" }, eq(leases.status, "en_revision_entrada"));
     },
 
+    async listIdsInStatuses(statuses: LeaseStatus[]): Promise<string[]> {
+      const rows = await db.select({ id: leases.id }).from(leases).where(inArray(leases.status, statuses)).orderBy(asc(leases.createdAt));
+
+      return rows.map((row) => row.id);
+    },
+
+    markFinished(leaseId: string): Promise<boolean> {
+      return updated(leaseId, { status: "finalizado" }, eq(leases.status, "activo"));
+    },
+
+    markInClaim(leaseId: string): Promise<boolean> {
+      return updated(leaseId, { status: "en_reclamo" }, eq(leases.status, "finalizado"));
+    },
+
     markReleased(leaseId: string): Promise<boolean> {
       return updated(leaseId, { status: "liberado" }, inArray(leases.status, ["finalizado", "en_reclamo"]));
     },
