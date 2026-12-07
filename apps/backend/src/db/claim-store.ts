@@ -5,6 +5,10 @@ import { claimEvidence, claims, leases } from "./schema";
 
 const OPEN_STATUSES = ["abierto", "aceptado", "disputado", "en_mediacion"] as const;
 
+const EXIT_CLAIM_TYPES = ["multa_atraso", "arreglo"] as const;
+
+export type SettlementClaims = { openClaims: number; acceptedDiscounts: number[] };
+
 export type ClaimFavor = "tenant" | "landlord";
 
 export type ClaimResolution = "pagado_ahora" | "descuento_deposito" | "plataforma" | "devolucion_total";
@@ -143,6 +147,21 @@ export function createClaimStore(db: Executor) {
         .from(claims)
         .where(or(eq(claims.status, "en_mediacion"), and(eq(claims.status, "abierto"), lte(claims.createdAt, unansweredSince))))
         .orderBy(asc(claims.createdAt));
+    },
+
+    async settlementClaims(leaseId: string): Promise<SettlementClaims> {
+      const rows = await db
+        .select({ amount: claims.amount, status: claims.status, resolution: claims.resolution, decidedFor: claims.decidedFor })
+        .from(claims)
+        .where(and(eq(claims.leaseId, leaseId), inArray(claims.type, [...EXIT_CLAIM_TYPES])));
+
+      const isDiscount = (row: (typeof rows)[number]) =>
+        row.resolution === "descuento_deposito" || (row.resolution === "plataforma" && row.decidedFor === "landlord");
+
+      return {
+        openClaims: rows.filter((row) => row.status !== "resuelto").length,
+        acceptedDiscounts: rows.filter(isDiscount).map((row) => row.amount),
+      };
     },
   };
 }

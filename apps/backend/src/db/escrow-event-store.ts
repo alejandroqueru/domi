@@ -13,6 +13,8 @@ export type EscrowEventKind =
   | "claim_evidence_recorded"
   | "claim_decided"
   | "deposit_released"
+  | "settlement_dispute_opened"
+  | "deposit_split"
   | "deposit_outcome_recorded";
 
 export type EscrowEvent = {

@@ -2,6 +2,7 @@ import type { AppDeps } from "./deps";
 import { createDatabase } from "./db/client";
 import { createClaimStore } from "./db/claim-store";
 import { createEscrowEventStore } from "./db/escrow-event-store";
+import { createDepositSettlementStore } from "./db/deposit-settlement-store";
 import { createInventoryStore } from "./db/inventory-store";
 import { createInvitationStore } from "./db/invitation-store";
 import { createLeaseStore } from "./db/lease-store";
@@ -33,6 +34,7 @@ export function productionDeps(source: Record<string, string | undefined>): AppD
     claims: createClaimStore(db),
     pendingTransactions: createPendingTransactionStore(db),
     escrowEvents: createEscrowEventStore(db),
+    depositSettlements: createDepositSettlementStore(db),
     files: {
       upload: createSupabaseUploader(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
       signUrls: createSupabaseUrlSigner(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),

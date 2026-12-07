@@ -1,5 +1,6 @@
 import type { LeaseCurrency, TimeScale } from "@domi/domain";
 import type { ClaimStore } from "./db/claim-store";
+import type { DepositSettlementStore } from "./db/deposit-settlement-store";
 import type { EscrowEventStore } from "./db/escrow-event-store";
 import type { InventoryStore } from "./db/inventory-store";
 import type { InvitationStore } from "./db/invitation-store";
@@ -47,10 +48,21 @@ export type EscrowSetup = {
 
 export type EscrowFunding = { contractId: string; funder: string; amount: number };
 
+export type EscrowDistribution = { address: string; amount: number };
+
+export type EscrowResolution = {
+  contractId: string;
+  settlement: string;
+  distributions: EscrowDistribution[];
+  validUntil: Date;
+};
+
 export type EscrowService = {
   deploy(setup: EscrowSetup): Promise<{ contractId: string; txHash: string }>;
   buildFunding(funding: EscrowFunding): Promise<UnsignedTransaction>;
   releaseToTenant(contractId: string): Promise<string>;
+  openDispute(contractId: string, reason: string): Promise<string>;
+  buildResolution(resolution: EscrowResolution): Promise<UnsignedTransaction>;
 };
 
 export type SettlementAccounts = {
@@ -80,6 +92,7 @@ export type AppDeps = {
   claims: ClaimStore;
   pendingTransactions: PendingTransactionStore;
   escrowEvents: EscrowEventStore;
+  depositSettlements: DepositSettlementStore;
   files: FileStorage;
   chain: Blockchain;
 };

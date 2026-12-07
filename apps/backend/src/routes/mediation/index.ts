@@ -1,4 +1,4 @@
-import { isEscalatedToPlatform } from "@domi/domain";
+import { isEscalatedToPlatform, settlementSigningDeadline } from "@domi/domain";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Claim } from "../../db/claim-store";
@@ -9,8 +9,10 @@ import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { claimResponse } from "../claims/claim-response";
 import { refundDepositToTenant } from "../claims/refund";
 import { findClaim } from "../claims/claim-access";
+import { buildSplit } from "../leases/deposit-closing";
 import { pendingResponse } from "../leases/pending-response";
-import { readJson } from "../request";
+import { settlementResponse } from "../leases/settlement-response";
+import { isUuid, readJson } from "../request";
 
 const decisionRequest = z.object({
   decidedFor: z.enum(["tenant", "landlord"]),
@@ -99,5 +101,30 @@ export function createMediationRoutes(deps: AppDeps) {
       await refundDepositToTenant(deps, view.lease.id);
 
       return context.json({ leaseStatus: "cancelado" });
+    })
+    .get("/settlements", async (context) => {
+      const awaiting = await deps.depositSettlements.listAwaitingMediation();
+
+      return context.json(
+        awaiting.map((settlement) => ({ leaseId: settlement.leaseId, requestedAt: settlement.mediationRequestedAt, ...settlementResponse(settlement) })),
+      );
+    })
+    .post("/settlements/:leaseId/transaction", async (context) => {
+      const leaseId = context.req.param("leaseId");
+      const settlement = isUuid(leaseId) ? await deps.depositSettlements.findByLease(leaseId) : null;
+      const lease = settlement ? await deps.leases.findById(leaseId) : null;
+
+      if (!settlement || !lease) {
+        return context.json({ error: "settlement_not_found" }, 404);
+      }
+
+      if (!settlement.mediationRequestedBy || settlement.submittedAt) {
+        return context.json({ error: "not_awaiting_mediation" }, 409);
+      }
+
+      const transaction = await buildSplit(deps, lease, settlement, settlementSigningDeadline(deps.now(), deps.timeScale));
+      const pending = await deps.pendingTransactions.replace({ leaseId, signerId: context.get("user").id, kind: "settle_deposit", transaction });
+
+      return context.json(pendingResponse(pending), 201);
     });
 }

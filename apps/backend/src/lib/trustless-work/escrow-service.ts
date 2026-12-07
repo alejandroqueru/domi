@@ -2,6 +2,7 @@ import type { LeaseCurrency } from "@domi/domain";
 import { type Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
 import type { EscrowService } from "../../deps";
 import { toWholeUnits } from "../stellar/asset-units";
+import { withExpiry } from "../stellar/signatures";
 import { describeUnsigned } from "../stellar/unsigned-transaction";
 
 const ESCROW_PATH = "/escrow/single-release/v2";
@@ -43,6 +44,17 @@ export function createEscrowService(config: EscrowConfig): EscrowService {
     return transaction.toXDR();
   }
 
+  async function sentByWorker(path: string, body: unknown, failure: string): Promise<string> {
+    const built = await request<BuildResponse>(path, body);
+    const sent = await request<SendResponse>("/stellar/send-transaction", { signedXdr: signedByWorker(built.unsignedXdr) });
+
+    if (!sent.txHash) {
+      throw new Error(`${failure}: ${JSON.stringify(sent)}`);
+    }
+
+    return sent.txHash;
+  }
+
   return {
     async deploy(setup) {
       const worker = config.worker.publicKey();
@@ -77,20 +89,34 @@ export function createEscrowService(config: EscrowConfig): EscrowService {
       return { contractId, txHash: sent.txHash };
     },
 
-    async releaseToTenant(contractId) {
-      const worker = config.worker.publicKey();
-      const built = await request<BuildResponse>(`${ESCROW_PATH}/approve-and-release-milestones`, {
-        contractId,
-        signer: worker,
-        milestoneIndexes: [0],
+    releaseToTenant(contractId) {
+      return sentByWorker(
+        `${ESCROW_PATH}/approve-and-release-milestones`,
+        { contractId, signer: config.worker.publicKey(), milestoneIndexes: [0] },
+        `Trustless Work did not release escrow ${contractId}`,
+      );
+    },
+
+    openDispute(contractId, reason) {
+      return sentByWorker(
+        `${ESCROW_PATH}/dispute`,
+        { contractId, signer: config.worker.publicKey(), reason },
+        `Trustless Work did not open a dispute on escrow ${contractId}`,
+      );
+    },
+
+    async buildResolution(resolution) {
+      const built = await request<BuildResponse>(`${ESCROW_PATH}/resolve-dispute`, {
+        contractId: resolution.contractId,
+        disputeResolver: resolution.settlement,
+        distributions: resolution.distributions
+          .filter((distribution) => distribution.amount > 0)
+          .map((distribution) => ({ address: distribution.address, amount: toWholeUnits(distribution.amount) })),
       });
-      const sent = await request<SendResponse>("/stellar/send-transaction", { signedXdr: signedByWorker(built.unsignedXdr) });
 
-      if (!sent.txHash) {
-        throw new Error(`Trustless Work did not release escrow ${contractId}: ${JSON.stringify(sent)}`);
-      }
+      const extended = withExpiry(built.unsignedXdr, resolution.validUntil, config.networkPassphrase);
 
-      return sent.txHash;
+      return describeUnsigned(extended, config.networkPassphrase);
     },
 
     async buildFunding(funding) {

@@ -3,6 +3,7 @@ import type {
   ClaimDecisionRecord,
   DepositOutcomeRecord,
   EscrowFunding,
+  EscrowResolution,
   EscrowSetup,
   EvidenceRecord,
 } from "../../../src/deps";
@@ -21,10 +22,12 @@ export type ChainCalls = {
   decisions: ClaimDecisionRecord[];
   releases: string[];
   outcomes: DepositOutcomeRecord[];
+  disputes: string[];
+  resolutions: EscrowResolution[];
 };
 
 export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean } = {}) {
-  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [] };
+  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [], disputes: [], resolutions: [] };
   const unsigned = (source: string) => describeUnsigned(unsignedPayment(source, TEST_NOW), TEST_NETWORK);
 
   const chain: Blockchain = {
@@ -62,6 +65,16 @@ export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean
         calls.releases.push(contractId);
 
         return "b".repeat(64);
+      },
+      openDispute: async (contractId) => {
+        calls.disputes.push(contractId);
+
+        return "a".repeat(64);
+      },
+      buildResolution: async (resolution) => {
+        calls.resolutions.push(resolution);
+
+        return describeUnsigned(unsignedPayment(resolution.distributions[0]?.address ?? "", resolution.validUntil, 0), TEST_NETWORK);
       },
       buildFunding: async (funding) => {
         calls.fundings.push(funding);

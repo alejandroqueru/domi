@@ -1,6 +1,7 @@
 import type { PendingTransaction } from "../../db/pending-transaction-store";
 import type { AppDeps } from "../../deps";
 import { refundDepositToTenant } from "../claims/refund";
+import { finishSplit } from "../leases/deposit-closing";
 
 export async function applySubmitted(deps: AppDeps, pending: PendingTransaction, txHash: string): Promise<void> {
   const at = deps.now();
@@ -37,6 +38,12 @@ export async function applySubmitted(deps: AppDeps, pending: PendingTransaction,
   if (pending.kind === "confirm_entry") {
     await deps.leases.markActive(pending.leaseId);
     await deps.escrowEvents.record({ ...event, kind: "entry_confirmed" });
+
+    return;
+  }
+
+  if (pending.kind === "settle_deposit") {
+    await finishSplit(deps, pending.leaseId, txHash);
 
     return;
   }

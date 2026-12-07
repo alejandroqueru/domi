@@ -1,6 +1,6 @@
 import type { AppDeps } from "../../deps";
 
-export async function refundDepositToTenant(deps: AppDeps, leaseId: string): Promise<void> {
+export async function releaseDepositToTenant(deps: AppDeps, leaseId: string): Promise<void> {
   const lease = await deps.leases.findById(leaseId);
 
   if (!lease?.escrowContractId) {
@@ -18,6 +18,9 @@ export async function refundDepositToTenant(deps: AppDeps, leaseId: string): Pro
     const txHash = await deps.chain.lease.recordDepositOutcome({ leaseId, escrow, toTenant: lease.depositAmount, toLandlord: 0 });
     await deps.escrowEvents.record({ leaseId, kind: "deposit_outcome_recorded", txHash, details: null });
   }
+}
 
+export async function refundDepositToTenant(deps: AppDeps, leaseId: string): Promise<void> {
+  await releaseDepositToTenant(deps, leaseId);
   await deps.leases.markCancelled(leaseId);
 }

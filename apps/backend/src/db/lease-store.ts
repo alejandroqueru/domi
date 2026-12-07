@@ -1,5 +1,5 @@
 import { canStartLease, type LateFeeRule, type LeaseCurrency, type LeaseStatus } from "@domi/domain";
-import { and, asc, eq, getTableColumns, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Executor } from "./client";
@@ -174,6 +174,10 @@ export function createLeaseStore(db: Executor) {
 
     markActive(leaseId: string): Promise<boolean> {
       return updated(leaseId, { status: "activo" }, eq(leases.status, "en_revision_entrada"));
+    },
+
+    markReleased(leaseId: string): Promise<boolean> {
+      return updated(leaseId, { status: "liberado" }, inArray(leases.status, ["finalizado", "en_reclamo"]));
     },
 
     markCancelled(leaseId: string): Promise<boolean> {

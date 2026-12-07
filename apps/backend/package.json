@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "testnet:deposit": "tsx testnet/deposit-check.ts"
+    "testnet:deposit": "tsx testnet/deposit-check.ts",
+    "testnet:settlement": "tsx testnet/settlement-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

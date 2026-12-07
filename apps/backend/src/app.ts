@@ -8,6 +8,7 @@ import { createLeaseChainRoutes } from "./routes/leases/chain";
 import { createDeliveryClaimRoutes } from "./routes/leases/delivery-claim";
 import { createLeaseEntryRoutes } from "./routes/leases/entry";
 import { createLeaseInvitationRoutes } from "./routes/leases/invitation";
+import { createSettlementRoutes } from "./routes/leases/settlement";
 import { createMediationRoutes } from "./routes/mediation";
 import { createPropertyRoutes } from "./routes/properties";
 import { createTransactionRoutes } from "./routes/transactions";
@@ -22,6 +23,7 @@ export function createApp(deps: AppDeps) {
     .route("/leases", createLeaseChainRoutes(deps))
     .route("/leases", createLeaseEntryRoutes(deps))
     .route("/leases", createDeliveryClaimRoutes(deps))
+    .route("/leases", createSettlementRoutes(deps))
     .route("/claims", createClaimRoutes(deps))
     .route("/mediation", createMediationRoutes(deps))
     .route("/transactions", createTransactionRoutes(deps))

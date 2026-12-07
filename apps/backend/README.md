@@ -85,6 +85,17 @@ Cada paso que firma un usuario devuelve `{ transactionId, xdr, expiresAt }`. La 
 | `POST /claims/:id/accept` | Anfitrión | Acepta el reclamo: el worker libera el 100% del depósito al inquilino, registra el destino del depósito en Domi Lease y el alquiler queda `cancelado`. Si la red falla responde 502 y se puede reintentar sin liberar dos veces. |
 | `POST /claims/:id/dispute` | Anfitrión | Disputa el reclamo: pasa a la plataforma. |
 
+### Liquidación final del depósito
+
+El alquiler debe estar `finalizado` o `en_reclamo`, con el plazo de reclamos vencido (fin del contrato más `claimPeriodDays`) y sin reclamos de salida abiertos. Los descuentos son los reclamos de salida aceptados como `descuento_deposito` y los que la plataforma decidió a favor del propietario.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `POST /leases/:id/settlement` | Anfitrión o inquilino | Cierra el depósito. Sin descuentos, el worker devuelve el 100% al inquilino, registra el destino en Domi Lease y el alquiler queda `liberado` (`kind: "refund"`). Con descuentos, el worker abre la disputa técnica en Trustless Work y arma el reparto (`kind: "split"`). Si ya existe, lo devuelve; si venció sin firmas completas y nadie pidió mediación, lo arma de nuevo. 409 con `lease_not_finished`, `before_deadline` u `open_claims`. |
+| `GET /leases/:id/settlement` | Anfitrión o inquilino | El reparto: `{ toTenant, toLandlord, xdr, expiresAt, tenantSigned, landlordSigned, mediationRequested, released }`. |
+| `POST /leases/:id/settlement/sign` | Anfitrión o inquilino | Con `{ signedXdr }` (el `xdr` firmado en la billetera) guarda la firma. Cuando ya firmaron los dos, junta las firmas, envía el reparto con fee-bump, registra el destino en Domi Lease y el alquiler queda `liberado`. 410 si venció, 422 si no es la transacción o no trae la firma de quien llama. |
+| `POST /leases/:id/settlement/mediation` | La parte que ya firmó | Si la otra parte no firmó dentro de los 7 días, pide que la plataforma firme el mismo reparto. 409 con `sign_first` o `signing_window_open`. |
+
 Los plazos corren en días, o en minutos con `TEST_MODE=true`.
 
 ## Mediación
@@ -97,10 +108,15 @@ Solo la cuenta de `MEDIATION_PUBLIC_KEY` entra a estas rutas (inicia sesión con
 | `GET /mediation/claims/:id` | El reclamo con su evidencia y el estado del alquiler. |
 | `POST /mediation/claims/:id/decision` | Con `{ decidedFor: "tenant" \| "landlord", summary }` (motivo de 20 a 2000 caracteres) arma `record_claim_decision` con el hash del motivo para que el mediador lo firme. Al enviarlo: a favor del inquilino, se devuelve el 100% y el alquiler queda `cancelado`; a favor del propietario, el alquiler pasa a `activo`. |
 | `POST /mediation/claims/:id/refund` | Reintenta la devolución si la decisión quedó registrada pero la devolución falló. |
+| `GET /mediation/settlements` | Repartos que una parte pidió mediar. |
+| `POST /mediation/settlements/:leaseId/transaction` | Arma el mismo reparto ya acordado para que lo firme el mediador (peso 2) y lo envíe por `POST /transactions/:id/submit`. Al enviarlo se registra el destino en Domi Lease y el alquiler queda `liberado`. |
 
 `GET /leases/:id` muestra `chainProposedAt`, `chainAgreedAt` y `escrowContractId`. Cada transacción queda en la tabla `escrow_events`.
 
-Prueba en testnet de todo el flujo con las cuentas de prueba: `npm run testnet:deposit -w @domi/backend`.
+Pruebas en testnet con las cuentas de prueba:
+
+- `npm run testnet:deposit -w @domi/backend`: depósito, entrada, reclamo de entrega, decisión del mediador y devolución del 100%.
+- `npm run testnet:settlement -w @domi/backend`: disputa técnica, reparto firmado por separado por inquilino y propietario y registro del reparto en Domi Lease.
 
 ## Base de datos
 

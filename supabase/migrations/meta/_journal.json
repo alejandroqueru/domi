@@ -50,6 +50,13 @@
       "when": 1796606462657,
       "tag": "20261207012102_claim_full_refund",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796607754180,
+      "tag": "20261207014234_deposit_settlements",
+      "breakpoints": true
     }
   ]
 }

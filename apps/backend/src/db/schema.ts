@@ -45,6 +45,7 @@ export const PENDING_TRANSACTION_KINDS = [
   "confirm_entry",
   "anchor_claim",
   "decide_claim",
+  "settle_deposit",
 ] as const;
 export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING_TRANSACTION_KINDS);
 
@@ -352,5 +353,31 @@ export const pendingTransactions = pgTable(
       .on(table.leaseId, table.kind)
       .where(sql`${table.submittedAt} is null`),
     check("tx_hash_is_hex", sql`${table.txHash} ~ ${SHA256_HEX}`),
+  ],
+).enableRLS();
+
+export const depositSettlements = pgTable(
+  "deposit_settlements",
+  {
+    leaseId: uuid()
+      .primaryKey()
+      .references(() => leases.id),
+    toTenant: amount().notNull(),
+    toLandlord: amount().notNull(),
+    unsignedXdr: text().notNull(),
+    txHash: text().notNull(),
+    signedXdr: text(),
+    expiresAt: moment().notNull(),
+    tenantSignedAt: moment(),
+    landlordSignedAt: moment(),
+    mediationRequestedBy: uuid().references(() => users.id),
+    mediationRequestedAt: moment(),
+    submittedAt: moment(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index().on(table.mediationRequestedBy),
+    check("settlement_amounts_are_valid", sql`${table.toTenant} >= 0 and ${table.toLandlord} >= 0 and ${table.toTenant} + ${table.toLandlord} > 0`),
+    check("settlement_tx_hash_is_hex", sql`${table.txHash} ~ ${SHA256_HEX}`),
   ],
 ).enableRLS();

@@ -1,6 +1,7 @@
 import { createApp } from "../../../src/app";
 import { createClaimStore } from "../../../src/db/claim-store";
 import { createEscrowEventStore } from "../../../src/db/escrow-event-store";
+import { createDepositSettlementStore } from "../../../src/db/deposit-settlement-store";
 import { createInventoryStore } from "../../../src/db/inventory-store";
 import { createInvitationStore } from "../../../src/db/invitation-store";
 import { createLeaseStore } from "../../../src/db/lease-store";
@@ -34,6 +35,7 @@ export function appOn(tx: Transaction, options: AppOptions = {}) {
       claims: createClaimStore(tx),
       pendingTransactions: createPendingTransactionStore(tx),
       escrowEvents: createEscrowEventStore(tx),
+      depositSettlements: createDepositSettlementStore(tx),
       chain: options.chain ?? fakeChain().chain,
       files: {
         upload: async (file) => {
