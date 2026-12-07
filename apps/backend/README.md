@@ -85,6 +85,18 @@ Cada paso que firma un usuario devuelve `{ transactionId, xdr, expiresAt }`. La 
 | `POST /claims/:id/accept` | Anfitrión | Acepta el reclamo: el worker libera el 100% del depósito al inquilino, registra el destino del depósito en Domi Lease y el alquiler queda `cancelado`. Si la red falla responde 502 y se puede reintentar sin liberar dos veces. |
 | `POST /claims/:id/dispute` | Anfitrión | Disputa el reclamo: pasa a la plataforma. |
 
+### Renta
+
+Los meses van del mes de inicio al de fin del contrato (`YYYY-MM`). Se paga en la moneda del alquiler (USDC o XLM) desde la app, o por SINPE fuera de la app con comprobante. Estados: `pendiente`, `vencida`, `pendiente_confirmacion`, `pagada_a_tiempo` y `pagada_con_atraso`. A tiempo es hasta el día de pago más los días de gracia.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `GET /leases/:id/rent` | Anfitrión o inquilino | Todos los meses con `dueDate`, `amount`, `status`, `lateFee` (la multa pactada si va con atraso), `method`, `paidAt`, `confirmedBy` y `txHash`. |
+| `GET /leases/:id/rent/:month` | Anfitrión o inquilino | Un mes, con el comprobante (`sha256` y enlace temporal) si lo hay. |
+| `POST /leases/:id/rent/:month/pay` | Inquilino | Con el alquiler activo, arma `pay_rent` en Domi Lease (el dinero va directo al propietario). Al enviarla, el mes queda pagado. 409 si ya está pagado. |
+| `POST /leases/:id/rent/:month/receipt` | Inquilino | Pago fuera de la app (`multipart`: `file` en foto, PDF o XML de Hacienda, y `paidAt` en ISO). El mes queda `pendiente_confirmacion`. |
+| `POST /leases/:id/rent/:month/confirm` | Anfitrión | Arma `confirm_external_payment` con la fecha de pago y la huella del comprobante. Al enviarla, el mes queda pagado y confirmado por el propietario. |
+
 ### Liquidación final del depósito
 
 El alquiler debe estar `finalizado` o `en_reclamo`, con el plazo de reclamos vencido (fin del contrato más `claimPeriodDays`) y sin reclamos de salida abiertos. Los descuentos son los reclamos de salida aceptados como `descuento_deposito` y los que la plataforma decidió a favor del propietario.
@@ -117,6 +129,7 @@ Pruebas en testnet con las cuentas de prueba:
 
 - `npm run testnet:deposit -w @domi/backend`: depósito, entrada, reclamo de entrega, decisión del mediador y devolución del 100%.
 - `npm run testnet:settlement -w @domi/backend`: disputa técnica, reparto firmado por separado por inquilino y propietario y registro del reparto en Domi Lease.
+- `npm run testnet:rent -w @domi/backend`: pago de renta en la app y confirmación de un pago por SINPE.
 
 ## Base de datos
 

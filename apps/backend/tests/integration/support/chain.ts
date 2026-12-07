@@ -6,6 +6,8 @@ import type {
   EscrowResolution,
   EscrowSetup,
   EvidenceRecord,
+  ExternalRentConfirmation,
+  RentPaymentRequest,
 } from "../../../src/deps";
 import { describeUnsigned } from "../../../src/lib/stellar/unsigned-transaction";
 import { TEST_NOW } from "../../support/deps";
@@ -24,11 +26,13 @@ export type ChainCalls = {
   outcomes: DepositOutcomeRecord[];
   disputes: string[];
   resolutions: EscrowResolution[];
+  rentPayments: RentPaymentRequest[];
+  rentConfirmations: ExternalRentConfirmation[];
 };
 
-export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean } = {}) {
-  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [], disputes: [], resolutions: [] };
-  const unsigned = (source: string) => describeUnsigned(unsignedPayment(source, TEST_NOW), TEST_NETWORK);
+export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean; now?: () => Date } = {}) {
+  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [], disputes: [], resolutions: [], rentPayments: [], rentConfirmations: [] };
+  const unsigned = (source: string) => describeUnsigned(unsignedPayment(source, options.now?.() ?? TEST_NOW), TEST_NETWORK);
 
   const chain: Blockchain = {
     networkPassphrase: TEST_NETWORK,
@@ -44,6 +48,16 @@ export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean
         calls.decisions.push(decision);
 
         return unsigned(decision.mediator);
+      },
+      buildRentPayment: async (payment) => {
+        calls.rentPayments.push(payment);
+
+        return unsigned(payment.tenant);
+      },
+      buildExternalConfirmation: async (confirmation) => {
+        calls.rentConfirmations.push(confirmation);
+
+        return unsigned(confirmation.landlord);
       },
       recordDepositOutcome: async (outcome) => {
         if (options.failOutcome) {

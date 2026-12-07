@@ -57,6 +57,13 @@
       "when": 1796607754180,
       "tag": "20261207014234_deposit_settlements",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796608987683,
+      "tag": "20261207020307_rent_payments_flow",
+      "breakpoints": true
     }
   ]
 }

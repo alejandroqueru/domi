@@ -7,6 +7,7 @@ import type { InvitationStore } from "./db/invitation-store";
 import type { Lease, LeaseStore } from "./db/lease-store";
 import type { PendingTransactionStore } from "./db/pending-transaction-store";
 import type { PropertyStore } from "./db/property-store";
+import type { RentStore } from "./db/rent-store";
 import type { FileUploader } from "./lib/supabase/evidence-storage";
 import type { UnsignedTransaction } from "./lib/stellar/unsigned-transaction";
 import type { UrlSigner } from "./lib/supabase/url-signer";
@@ -27,6 +28,10 @@ export type EvidenceRecord = { leaseId: string; by: string; kind: EvidenceKind; 
 
 export type ClaimDecisionRecord = { leaseId: string; claimId: string; reasonHash: string; mediator: string };
 
+export type RentPaymentRequest = { leaseId: string; tenant: string; month: string };
+
+export type ExternalRentConfirmation = { leaseId: string; landlord: string; month: string; paidAt: Date; receiptHash: string };
+
 export type DepositOutcomeRecord = { leaseId: string; escrow: string; toTenant: number; toLandlord: number };
 
 export type LeaseChain = {
@@ -34,6 +39,8 @@ export type LeaseChain = {
   buildAcceptance(lease: Lease): Promise<UnsignedTransaction>;
   buildEvidence(evidence: EvidenceRecord): Promise<UnsignedTransaction>;
   buildClaimDecision(decision: ClaimDecisionRecord): Promise<UnsignedTransaction>;
+  buildRentPayment(payment: RentPaymentRequest): Promise<UnsignedTransaction>;
+  buildExternalConfirmation(confirmation: ExternalRentConfirmation): Promise<UnsignedTransaction>;
   recordDepositOutcome(outcome: DepositOutcomeRecord): Promise<string>;
 };
 
@@ -93,6 +100,7 @@ export type AppDeps = {
   pendingTransactions: PendingTransactionStore;
   escrowEvents: EscrowEventStore;
   depositSettlements: DepositSettlementStore;
+  rent: RentStore;
   files: FileStorage;
   chain: Blockchain;
 };

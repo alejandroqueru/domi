@@ -3,9 +3,12 @@ import type { AssembledTransaction, Result } from "@stellar/stellar-sdk/contract
 import type { Lease } from "../../db/lease-store";
 import type { Keypair } from "@stellar/stellar-sdk";
 import { basicNodeSigner } from "@stellar/stellar-sdk/contract";
+import { chainMonth } from "@domi/domain";
 import type { ClaimDecisionRecord, DepositOutcomeRecord, EvidenceRecord, LeaseChain } from "../../deps";
 import { describeUnsigned, type UnsignedTransaction } from "../stellar/unsigned-transaction";
 import { chainLeaseTerms, leaseIdBytes } from "./chain-terms";
+
+const MILLISECONDS_PER_SECOND = 1000;
 
 type ChainConfig = { contractId: string; rpcUrl: string; networkPassphrase: string; operator: Keypair };
 
@@ -65,6 +68,19 @@ export function createLeaseChain(config: ChainConfig): LeaseChain {
           lease_id: leaseIdBytes(decision.leaseId),
           claim_id: leaseIdBytes(decision.claimId),
           reason_hash: Buffer.from(decision.reasonHash, "hex"),
+        }),
+      ),
+
+    buildRentPayment: (payment) =>
+      unsigned(clientFor(payment.tenant).pay_rent({ lease_id: leaseIdBytes(payment.leaseId), month: chainMonth(payment.month) })),
+
+    buildExternalConfirmation: (confirmation) =>
+      unsigned(
+        clientFor(confirmation.landlord).confirm_external_payment({
+          lease_id: leaseIdBytes(confirmation.leaseId),
+          month: chainMonth(confirmation.month),
+          paid_at: BigInt(Math.floor(confirmation.paidAt.getTime() / MILLISECONDS_PER_SECOND)),
+          receipt_hash: Buffer.from(confirmation.receiptHash, "hex"),
         }),
       ),
 

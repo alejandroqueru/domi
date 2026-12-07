@@ -29,7 +29,7 @@ export const currency = pgEnum("currency", LEASE_CURRENCIES);
 export const identityDocument = pgEnum("identity_document", ["cedula", "dimex", "pasaporte"]);
 export const lateFeeKind = pgEnum("late_fee_kind", ["fixed", "percent"]);
 export const inventoryPhase = pgEnum("inventory_phase", ["entrada", "salida"]);
-export const rentMethod = pgEnum("rent_method", ["usdc", "xlm", "sinpe", "xml"]);
+export const rentMethod = pgEnum("rent_method", ["usdc", "xlm", "sinpe"]);
 export const rentMonthStatus = pgEnum("rent_month_status", RENT_MONTH_STATUSES);
 export const paymentConfirmer = pgEnum("payment_confirmer", ["landlord", "platform_decision"]);
 export const claimType = pgEnum("claim_type", CLAIM_TYPES);
@@ -46,6 +46,8 @@ export const PENDING_TRANSACTION_KINDS = [
   "anchor_claim",
   "decide_claim",
   "settle_deposit",
+  "pay_rent",
+  "confirm_rent",
 ] as const;
 export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING_TRANSACTION_KINDS);
 
@@ -340,6 +342,7 @@ export const pendingTransactions = pgTable(
       .notNull()
       .references(() => users.id),
     kind: pendingTransactionKind().notNull(),
+    rentMonth: text(),
     unsignedXdr: text().notNull(),
     txHash: text().notNull().unique("pending_transactions_tx_hash_unique"),
     expiresAt: moment().notNull(),

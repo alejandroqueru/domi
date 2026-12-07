@@ -9,7 +9,8 @@
     "db:generate": "drizzle-kit generate",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "testnet:deposit": "tsx testnet/deposit-check.ts",
-    "testnet:settlement": "tsx testnet/settlement-check.ts"
+    "testnet:settlement": "tsx testnet/settlement-check.ts",
+    "testnet:rent": "tsx testnet/rent-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
