@@ -52,7 +52,8 @@ async function openSettlementDispute(deps: AppDeps, lease: EscrowLease, split: {
 }
 
 async function existingSettlement(deps: AppDeps, lease: Lease, settlement: DepositSettlement): Promise<DepositSettlement> {
-  const isStale = deps.now() >= settlement.expiresAt && !settlement.mediationRequestedBy && !settlement.submittedAt;
+  const nobodySigned = !settlement.tenantSignedAt && !settlement.landlordSignedAt;
+  const isStale = deps.now() >= settlement.expiresAt && nobodySigned && !settlement.mediationRequestedBy && !settlement.submittedAt;
 
   if (!isStale) {
     return settlement;

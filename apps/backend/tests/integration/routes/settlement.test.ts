@@ -3,11 +3,12 @@ import { eq } from "drizzle-orm";
 import type { Hono } from "hono";
 import { describe, expect, test } from "vitest";
 import { claims, leases, users } from "../../../src/db/schema";
-import { TEST_MEDIATION_ADDRESS, TEST_NOW } from "../../support/deps";
+import { TEST_NOW } from "../../support/deps";
 import { isSignedBy } from "../../../src/lib/stellar/signatures";
 import { signed, TEST_NETWORK } from "../../support/transactions";
 import { appOn, jsonRequest, sessionCookie, withSession } from "../support/app";
 import { type ChainCalls, fakeChain } from "../support/chain";
+import { mediatorUser } from "../support/fixtures";
 import { inRolledBackTransaction, type Transaction } from "../support/database";
 import { depositedLease, type PendingBody, submit } from "./signing";
 import { acceptedLease } from "./support";
@@ -222,11 +223,7 @@ describe("mediation of an unsigned split", () => {
       const tenantCookie = await sessionCookie(lease.tenant, clock.now);
       const requested = await app.request(`/leases/${lease.leaseId}/settlement/mediation`, withSession(tenantCookie, { method: "POST" }));
 
-      const [mediator] = await tx.insert(users).values({ walletAddress: TEST_MEDIATION_ADDRESS }).returning();
-
-      if (!mediator) {
-        throw new Error("Mediator was not inserted");
-      }
+      const mediator = await mediatorUser(tx);
 
       const mediatorCookie = await sessionCookie(mediator, clock.now);
       const listed = (await (await app.request("/mediation/settlements", withSession(mediatorCookie))).json()) as { leaseId: string }[];
@@ -241,6 +238,33 @@ describe("mediation of an unsigned split", () => {
       expect(sent.status).toBe(200);
       expect(await sent.json()).toMatchObject({ leaseStatus: "liberado" });
       expect(calls.outcomes).toEqual([{ leaseId: lease.leaseId, escrow: lease.escrow, toTenant: lease.deposit - DISCOUNT, toLandlord: DISCOUNT }]);
+    });
+  });
+
+  test("closing again after the window keeps a signature so the signer can still ask for mediation", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app, clock, lease, settlement } = await splitLease(tx);
+      await signSettlement(app, lease.leaseId, lease.tenantCookie, settlement.xdr, lease.tenantKey);
+      clock.now = new Date(new Date(settlement.expiresAt).getTime() + DAY_MS);
+      const tenantCookie = await sessionCookie(lease.tenant, clock.now);
+
+      const closing = (await (await close(app, lease.leaseId, tenantCookie)).json()) as ClosingBody;
+      const requested = await app.request(`/leases/${lease.leaseId}/settlement/mediation`, withSession(tenantCookie, { method: "POST" }));
+
+      expect(closing.settlement).toMatchObject({ tenantSigned: true, expiresAt: settlement.expiresAt });
+      expect(requested.status).toBe(200);
+    });
+  });
+
+  test("closing again after the window renews a split nobody signed", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app, clock, lease, settlement } = await splitLease(tx);
+      clock.now = new Date(new Date(settlement.expiresAt).getTime() + DAY_MS);
+
+      const closing = (await (await close(app, lease.leaseId, await sessionCookie(lease.tenant, clock.now))).json()) as ClosingBody;
+
+      expect(closing.settlement?.tenantSigned).toBe(false);
+      expect(Date.parse(closing.settlement?.expiresAt ?? "")).toBeGreaterThan(clock.now.getTime());
     });
   });
 
@@ -261,11 +285,7 @@ describe("mediation of an unsigned split", () => {
   test("the mediator cannot sign a split nobody asked to mediate", async () => {
     await inRolledBackTransaction(async (tx) => {
       const { app, lease } = await splitLease(tx);
-      const [mediator] = await tx.insert(users).values({ walletAddress: TEST_MEDIATION_ADDRESS }).returning();
-
-      if (!mediator) {
-        throw new Error("Mediator was not inserted");
-      }
+      const mediator = await mediatorUser(tx);
 
       const response = await app.request(
         `/mediation/settlements/${lease.leaseId}/transaction`,

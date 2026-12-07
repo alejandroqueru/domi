@@ -60,7 +60,13 @@ export function createDepositSettlementStore(db: Executor) {
     },
 
     renew(leaseId: string, transaction: UnsignedTransaction): Promise<boolean> {
-      return changed(leaseId, { ...transactionColumns(transaction), signedXdr: null, tenantSignedAt: null, landlordSignedAt: null });
+      return changed(
+        leaseId,
+        { ...transactionColumns(transaction), signedXdr: null },
+        isNull(depositSettlements.tenantSignedAt),
+        isNull(depositSettlements.landlordSignedAt),
+        isNull(depositSettlements.mediationRequestedBy),
+      );
     },
 
     async addSignature(leaseId: string, party: SettlementParty, at: Date, merge: (current: string) => string) {

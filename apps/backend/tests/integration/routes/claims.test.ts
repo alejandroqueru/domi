@@ -1,10 +1,10 @@
 import type { Hono } from "hono";
 import { describe, expect, test } from "vitest";
 import { createEscrowEventStore } from "../../../src/db/escrow-event-store";
-import { users } from "../../../src/db/schema";
 import { TEST_MEDIATION_ADDRESS, TEST_NOW } from "../../support/deps";
 import { appOn, jsonRequest, sessionCookie, withSession } from "../support/app";
 import { fakeChain } from "../support/chain";
+import { mediatorUser } from "../support/fixtures";
 import { inRolledBackTransaction, type Transaction } from "../support/database";
 import { depositedLease, type PendingBody, sign, submit } from "./signing";
 import { acceptedLease } from "./support";
@@ -53,18 +53,8 @@ async function openedClaim(tx: Transaction, app: Hono) {
   return { ...parties, claim: opened.claim };
 }
 
-async function insertMediator(tx: Transaction) {
-  const [mediator] = await tx.insert(users).values({ walletAddress: TEST_MEDIATION_ADDRESS }).returning();
-
-  if (!mediator) {
-    throw new Error("Mediator was not inserted");
-  }
-
-  return mediator;
-}
-
 async function mediatorCookie(tx: Transaction) {
-  return sessionCookie(await insertMediator(tx));
+  return sessionCookie(await mediatorUser(tx));
 }
 
 async function releasedEvents(tx: Transaction, leaseId: string) {
@@ -217,9 +207,9 @@ describe("mediation", () => {
   test("the mediator only decides disputed claims or those unanswered for 7 days", async () => {
     await inRolledBackTransaction(async (tx) => {
       const parties = await openedClaim(tx, appOn(tx).app);
-      const mediatorUser = await insertMediator(tx);
-      const mediator = await sessionCookie(mediatorUser);
-      const laterMediator = await sessionCookie(mediatorUser, EIGHT_DAYS_LATER);
+      const mediatorAccount = await mediatorUser(tx);
+      const mediator = await sessionCookie(mediatorAccount);
+      const laterMediator = await sessionCookie(mediatorAccount, EIGHT_DAYS_LATER);
       const body = { decidedFor: "tenant", summary: "El propietario no respondió y las fotos son claras." };
 
       const early = await appOn(tx).app.request(`/mediation/claims/${parties.claim.id}/decision`, jsonRequest("POST", body, mediator));

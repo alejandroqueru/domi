@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
 import type { Hono } from "hono";
 import { describe, expect, test } from "vitest";
-import { leases, users } from "../../../src/db/schema";
+import { leases } from "../../../src/db/schema";
 import { TEST_MEDIATION_ADDRESS, TEST_NOW } from "../../support/deps";
 import { appOn, jsonRequest, sessionCookie, withSession } from "../support/app";
 import { fakeChain } from "../support/chain";
+import { mediatorUser } from "../support/fixtures";
 import { inRolledBackTransaction, type Transaction } from "../support/database";
 import { depositedLease, type PendingBody, submit } from "./signing";
 import { acceptedLease } from "./support";
@@ -28,11 +29,7 @@ async function waitingReceipt(tx: Transaction) {
   form.append("file", new File(["SINPE"], "sinpe.pdf", { type: "application/pdf" }));
   await app.request(`/leases/${parties.lease.id}/rent/2027-01/receipt`, withSession(parties.tenantCookie, { method: "POST", body: form }));
 
-  const [mediator] = await tx.insert(users).values({ walletAddress: TEST_MEDIATION_ADDRESS }).returning();
-
-  if (!mediator) {
-    throw new Error("Mediator was not inserted");
-  }
+  const mediator = await mediatorUser(tx);
 
   return { app, calls, clock, leaseId: parties.lease.id, tenant: parties.tenant, tenantCookie: parties.tenantCookie, mediator };
 }

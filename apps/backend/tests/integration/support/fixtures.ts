@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { Keypair } from "@stellar/stellar-sdk";
 import { inventoryItems, leases, properties, users } from "../../../src/db/schema";
+import { TEST_MEDIATION_ADDRESS } from "../../support/deps";
 import type { Transaction } from "./database";
 
 export function fakeSha256(): string {
@@ -12,6 +13,20 @@ export async function insertUser(tx: Transaction) {
 
   if (!user) {
     throw new Error("User was not inserted");
+  }
+
+  return user;
+}
+
+export async function mediatorUser(tx: Transaction) {
+  const [user] = await tx
+    .insert(users)
+    .values({ walletAddress: TEST_MEDIATION_ADDRESS })
+    .onConflictDoUpdate({ target: users.walletAddress, set: { walletAddress: TEST_MEDIATION_ADDRESS } })
+    .returning();
+
+  if (!user) {
+    throw new Error("Mediator was not inserted");
   }
 
   return user;

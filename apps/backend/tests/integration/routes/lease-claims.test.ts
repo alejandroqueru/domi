@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 import type { Hono } from "hono";
 import { describe, expect, test } from "vitest";
-import { inventoryItems, leases, users } from "../../../src/db/schema";
-import { TEST_MEDIATION_ADDRESS, TEST_NOW } from "../../support/deps";
+import { inventoryItems, leases } from "../../../src/db/schema";
+import { TEST_NOW } from "../../support/deps";
 import { appOn, jsonRequest, sessionCookie, withSession } from "../support/app";
 import { fakeChain } from "../support/chain";
 import { inRolledBackTransaction, type Transaction } from "../support/database";
-import { insertInventoryItem } from "../support/fixtures";
+import { insertInventoryItem, mediatorUser } from "../support/fixtures";
 import { depositedLease, type PendingBody, submit } from "./signing";
 import { acceptedLease } from "./support";
 
@@ -187,11 +187,7 @@ describe("answering a lease claim", () => {
   test("a disputed claim is decided by the mediator without touching the lease", async () => {
     await inRolledBackTransaction(async (tx) => {
       const { app, claim, hostCookie, leaseId, tenantCookie } = await openedLateFee(tx);
-      const [mediator] = await tx.insert(users).values({ walletAddress: TEST_MEDIATION_ADDRESS }).returning();
-
-      if (!mediator) {
-        throw new Error("Mediator was not inserted");
-      }
+      const mediator = await mediatorUser(tx);
 
       const mediatorCookie = await sessionCookie(mediator, MARCH_20);
       const byHost = await answer(app, claim.id, "dispute", hostCookie);
