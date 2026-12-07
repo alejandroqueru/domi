@@ -4,6 +4,7 @@
 extern crate std;
 
 mod calendar;
+mod deposit;
 mod errors;
 mod events;
 mod rent;
@@ -20,8 +21,8 @@ use crate::rent::{
     PaymentFacts,
 };
 use crate::types::{
-    ClaimDecision, Currency, EvidenceKind, EvidenceRecord, LeaseRecord, LeaseState, LeaseTerms,
-    PaymentRecord, PaymentSource, PaymentStats,
+    ClaimDecision, DepositOutcome, EvidenceKind, EvidenceRecord, LeaseRecord, LeaseState,
+    LeaseTerms, PaymentRecord, PaymentSource, PaymentStats,
 };
 
 #[contract]
@@ -74,8 +75,22 @@ fn record_payment(
 
 #[contractimpl]
 impl LeaseContract {
-    pub fn __constructor(env: Env, platform: Address, token: Address) {
-        storage::write_config(&env, &platform, &token);
+    pub fn __constructor(
+        env: Env,
+        platform: Address,
+        operator: Address,
+        usdc: Address,
+        xlm: Address,
+    ) {
+        storage::write_config(
+            &env,
+            &storage::Config {
+                platform,
+                operator,
+                usdc,
+                xlm,
+            },
+        );
     }
 
     pub fn propose_lease(env: Env, lease_id: BytesN<16>, terms: LeaseTerms) -> Result<(), Error> {
@@ -150,11 +165,7 @@ impl LeaseContract {
 
         record.terms.tenant.require_auth();
 
-        if record.terms.currency != Currency::Usd {
-            return Err(Error::NotPayableInApp);
-        }
-
-        let token = storage::token(&env)?;
+        let token = storage::token(&env, record.terms.currency)?;
 
         TokenClient::new(&env, &token).transfer(
             &record.terms.tenant,
@@ -271,6 +282,38 @@ impl LeaseContract {
         Ok(())
     }
 
+    pub fn record_deposit_outcome(
+        env: Env,
+        lease_id: BytesN<16>,
+        escrow: Address,
+        to_tenant: i128,
+        to_landlord: i128,
+    ) -> Result<(), Error> {
+        storage::operator(&env)?.require_auth();
+
+        let record = agreed_lease(&env, &lease_id)?;
+
+        if storage::has_deposit_outcome(&env, &lease_id) {
+            return Err(Error::DepositAlreadySettled);
+        }
+
+        if !deposit::is_valid_split(record.terms.deposit, to_tenant, to_landlord) {
+            return Err(Error::InvalidOutcome);
+        }
+
+        let outcome = DepositOutcome {
+            escrow,
+            to_tenant,
+            to_landlord,
+            settled_at: env.ledger().timestamp(),
+        };
+
+        storage::write_deposit_outcome(&env, &lease_id, &outcome);
+        events::deposit_settled(&env, &lease_id, &outcome);
+
+        Ok(())
+    }
+
     pub fn late_fee(env: Env, lease_id: BytesN<16>, month: u32) -> Result<i128, Error> {
         let record = agreed_lease(&env, &lease_id)?;
 
@@ -303,6 +346,10 @@ impl LeaseContract {
         hash: BytesN<32>,
     ) -> Result<EvidenceRecord, Error> {
         storage::evidence(&env, &lease_id, &hash)
+    }
+
+    pub fn deposit_outcome(env: Env, lease_id: BytesN<16>) -> Result<DepositOutcome, Error> {
+        storage::deposit_outcome(&env, &lease_id)
     }
 
     pub fn claim_decision(

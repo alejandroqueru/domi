@@ -1,6 +1,6 @@
 use soroban_sdk::{contractevent, Address, BytesN, Env};
 
-use crate::types::{EvidenceKind, PaymentRecord};
+use crate::types::{DepositOutcome, EvidenceKind, PaymentRecord};
 
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -47,6 +47,16 @@ pub struct ClaimDecided {
     pub lease_id: BytesN<16>,
     pub claim_id: BytesN<16>,
     pub reason_hash: BytesN<32>,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DepositSettled {
+    #[topic]
+    pub lease_id: BytesN<16>,
+    pub escrow: Address,
+    pub to_tenant: i128,
+    pub to_landlord: i128,
 }
 
 pub fn lease_proposed(
@@ -108,6 +118,16 @@ pub fn claim_decided(
         lease_id: lease_id.clone(),
         claim_id: claim_id.clone(),
         reason_hash: reason_hash.clone(),
+    }
+    .publish(env);
+}
+
+pub fn deposit_settled(env: &Env, lease_id: &BytesN<16>, outcome: &DepositOutcome) {
+    DepositSettled {
+        lease_id: lease_id.clone(),
+        escrow: outcome.escrow.clone(),
+        to_tenant: outcome.to_tenant,
+        to_landlord: outcome.to_landlord,
     }
     .publish(env);
 }

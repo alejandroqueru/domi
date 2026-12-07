@@ -3,8 +3,8 @@ use soroban_sdk::{contracttype, Address, BytesN};
 #[contracttype]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Currency {
-    Usd,
-    Crc,
+    Usdc,
+    Xlm,
 }
 
 #[contracttype]
@@ -94,6 +94,15 @@ pub struct EvidenceRecord {
     pub kind: EvidenceKind,
     pub by: Address,
     pub recorded_at: u64,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DepositOutcome {
+    pub escrow: Address,
+    pub to_tenant: i128,
+    pub to_landlord: i128,
+    pub settled_at: u64,
 }
 
 #[contracttype]

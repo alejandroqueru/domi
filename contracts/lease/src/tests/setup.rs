@@ -17,10 +17,21 @@ pub struct Setup<'a> {
     pub contract_id: Address,
     pub client: LeaseContractClient<'a>,
     pub token: TokenClient<'a>,
+    pub xlm: TokenClient<'a>,
     pub platform: Address,
+    pub operator: Address,
     pub landlord: Address,
     pub tenant: Address,
     pub lease_id: BytesN<16>,
+}
+
+fn asset(env: &Env, holder: &Address) -> Address {
+    let issuer = Address::generate(env);
+    let address = env.register_stellar_asset_contract_v2(issuer).address();
+
+    StellarAssetClient::new(env, &address).mint(holder, &TENANT_BALANCE);
+
+    address
 }
 
 pub fn setup<'a>() -> Setup<'a> {
@@ -29,22 +40,32 @@ pub fn setup<'a>() -> Setup<'a> {
     env.ledger().set_timestamp(JAN_1_2027);
 
     let platform = Address::generate(&env);
+    let operator = Address::generate(&env);
     let landlord = Address::generate(&env);
     let tenant = Address::generate(&env);
 
-    let issuer = Address::generate(&env);
-    let usdc = env.register_stellar_asset_contract_v2(issuer).address();
-    StellarAssetClient::new(&env, &usdc).mint(&tenant, &TENANT_BALANCE);
+    let usdc = asset(&env, &tenant);
+    let xlm = asset(&env, &tenant);
 
-    let contract_id = env.register(LeaseContract, (platform.clone(), usdc.clone()));
+    let contract_id = env.register(
+        LeaseContract,
+        (
+            platform.clone(),
+            operator.clone(),
+            usdc.clone(),
+            xlm.clone(),
+        ),
+    );
 
     Setup {
         client: LeaseContractClient::new(&env, &contract_id),
         token: TokenClient::new(&env, &usdc),
+        xlm: TokenClient::new(&env, &xlm),
         lease_id: BytesN::from_array(&env, &[7; 16]),
         env,
         contract_id,
         platform,
+        operator,
         landlord,
         tenant,
     }
@@ -62,7 +83,7 @@ pub fn terms(s: &Setup) -> LeaseTerms {
     LeaseTerms {
         landlord: s.landlord.clone(),
         tenant: s.tenant.clone(),
-        currency: Currency::Usd,
+        currency: Currency::Usdc,
         rent: RENT,
         deposit: RENT,
         payment_day: 5,

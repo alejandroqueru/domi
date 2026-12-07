@@ -13,7 +13,6 @@ pub enum Error {
     NotAgreed = 7,
     InvalidMonth = 8,
     AlreadyPaid = 9,
-    NotPayableInApp = 10,
     InvalidTimestamp = 11,
     PaymentNotFound = 12,
     NotAParty = 13,
@@ -22,4 +21,7 @@ pub enum Error {
     DecisionExists = 16,
     DecisionNotFound = 17,
     Overflow = 18,
+    DepositAlreadySettled = 19,
+    DepositNotSettled = 20,
+    InvalidOutcome = 21,
 }

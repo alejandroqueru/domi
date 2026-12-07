@@ -129,16 +129,16 @@ fn rent_cannot_be_paid_before_both_parties_agree() {
 }
 
 #[test]
-fn a_lease_in_colones_is_not_paid_in_the_app() {
+fn a_lease_in_xlm_is_paid_in_xlm() {
     let s = setup();
     let mut lease_terms = terms(&s);
-    lease_terms.currency = Currency::Crc;
+    lease_terms.currency = Currency::Xlm;
     agree(&s, &lease_terms);
 
-    assert_eq!(
-        s.client.try_pay_rent(&s.lease_id, &202_701),
-        Err(Ok(Error::NotPayableInApp))
-    );
+    s.client.pay_rent(&s.lease_id, &202_701);
+
+    assert_eq!(s.xlm.balance(&s.landlord), RENT);
+    assert_eq!(s.token.balance(&s.landlord), 0);
 }
 
 #[test]

@@ -13,8 +13,8 @@ import { Buffer } from 'buffer';
  * Union: Currency
  */
  export type Currency =
-  { tag: "Usd"; values: void } |
-  { tag: "Crc"; values: void };
+  { tag: "Usdc"; values: void } |
+  { tag: "Xlm"; values: void };
 
 /**
  * Union: LeaseState
@@ -102,6 +102,16 @@ export interface PaymentRecord {
   { tag: "Platform"; values: void };
 
 /**
+ * Struct: DepositOutcome
+ */
+export interface DepositOutcome {
+  escrow: string;
+  settled_at: bigint;
+  to_landlord: bigint;
+  to_tenant: bigint;
+}
+
+/**
  * Struct: EvidenceRecord
  */
 export interface EvidenceRecord {
@@ -123,7 +133,6 @@ export const Error = {
   7 : { message: "NotAgreed" },
   8 : { message: "InvalidMonth" },
   9 : { message: "AlreadyPaid" },
-  10 : { message: "NotPayableInApp" },
   11 : { message: "InvalidTimestamp" },
   12 : { message: "PaymentNotFound" },
   13 : { message: "NotAParty" },
@@ -131,7 +140,10 @@ export const Error = {
   15 : { message: "EvidenceNotFound" },
   16 : { message: "DecisionExists" },
   17 : { message: "DecisionNotFound" },
-  18 : { message: "Overflow" }
+  18 : { message: "Overflow" },
+  19 : { message: "DepositAlreadySettled" },
+  20 : { message: "DepositNotSettled" },
+  21 : { message: "InvalidOutcome" }
 }
 
 /**
@@ -183,6 +195,19 @@ export interface LeaseProposedEvent {
 }
 
 /**
+ * Event: DepositSettled
+ */
+export interface DepositSettledEvent {
+  name: "DepositSettled";
+  data: {
+    lease_id: Buffer;
+    escrow?: string;
+    to_tenant?: bigint;
+    to_landlord?: bigint;
+  };
+}
+
+/**
  * Event: EvidenceRecorded
  */
 export interface EvidenceRecordedEvent {
@@ -194,5 +219,5 @@ export interface EvidenceRecordedEvent {
     by?: string;
   };
 }
-    export type ContractEvent = LeaseAgreedEvent | ClaimDecidedEvent | RentRecordedEvent | LeaseProposedEvent | EvidenceRecordedEvent;
+    export type ContractEvent = LeaseAgreedEvent | ClaimDecidedEvent | RentRecordedEvent | LeaseProposedEvent | DepositSettledEvent | EvidenceRecordedEvent;
     

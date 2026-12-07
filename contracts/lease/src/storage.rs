@@ -1,7 +1,9 @@
 use soroban_sdk::{contracttype, Address, BytesN, Env};
 
 use crate::errors::Error;
-use crate::types::{ClaimDecision, EvidenceRecord, LeaseRecord, PaymentRecord};
+use crate::types::{
+    ClaimDecision, Currency, DepositOutcome, EvidenceRecord, LeaseRecord, PaymentRecord,
+};
 
 const DAY_IN_LEDGERS: u32 = 17_280;
 const TTL_THRESHOLD: u32 = 60 * DAY_IN_LEDGERS;
@@ -11,8 +13,10 @@ const TTL_EXTEND_TO: u32 = 120 * DAY_IN_LEDGERS;
 #[derive(Clone)]
 pub enum DataKey {
     Platform,
-    Token,
+    Operator,
+    Token(Currency),
     Lease(BytesN<16>),
+    Deposit(BytesN<16>),
     Payment(BytesN<16>, u32),
     Evidence(BytesN<16>, BytesN<32>),
     Decision(BytesN<16>, BytesN<16>),
@@ -61,9 +65,20 @@ fn write<T: soroban_sdk::IntoVal<Env, soroban_sdk::Val>>(env: &Env, key: &DataKe
         .extend_ttl(key, TTL_THRESHOLD, TTL_EXTEND_TO);
 }
 
-pub fn write_config(env: &Env, platform: &Address, token: &Address) {
-    env.storage().instance().set(&DataKey::Platform, platform);
-    env.storage().instance().set(&DataKey::Token, token);
+pub struct Config {
+    pub platform: Address,
+    pub operator: Address,
+    pub usdc: Address,
+    pub xlm: Address,
+}
+
+pub fn write_config(env: &Env, config: &Config) {
+    let instance = env.storage().instance();
+
+    instance.set(&DataKey::Platform, &config.platform);
+    instance.set(&DataKey::Operator, &config.operator);
+    instance.set(&DataKey::Token(Currency::Usdc), &config.usdc);
+    instance.set(&DataKey::Token(Currency::Xlm), &config.xlm);
 
     extend_instance(env);
 }
@@ -72,8 +87,28 @@ pub fn platform(env: &Env) -> Result<Address, Error> {
     read_address(env, &DataKey::Platform)
 }
 
-pub fn token(env: &Env) -> Result<Address, Error> {
-    read_address(env, &DataKey::Token)
+pub fn operator(env: &Env) -> Result<Address, Error> {
+    read_address(env, &DataKey::Operator)
+}
+
+pub fn token(env: &Env, currency: Currency) -> Result<Address, Error> {
+    read_address(env, &DataKey::Token(currency))
+}
+
+pub fn has_deposit_outcome(env: &Env, lease_id: &BytesN<16>) -> bool {
+    has(env, &DataKey::Deposit(lease_id.clone()))
+}
+
+pub fn deposit_outcome(env: &Env, lease_id: &BytesN<16>) -> Result<DepositOutcome, Error> {
+    read(
+        env,
+        &DataKey::Deposit(lease_id.clone()),
+        Error::DepositNotSettled,
+    )
+}
+
+pub fn write_deposit_outcome(env: &Env, lease_id: &BytesN<16>, outcome: &DepositOutcome) {
+    write(env, &DataKey::Deposit(lease_id.clone()), outcome);
 }
 
 pub fn has_lease(env: &Env, lease_id: &BytesN<16>) -> bool {
