@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="410" height="365" viewBox="0 0 410 365" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Decorative orbit lines" opacity="0.63">
+<circle id="Orbit 1" cx="213" cy="185" r="55.5" stroke="#B8F25B"/>
+<circle id="Orbit 2" cx="213" cy="185" r="79" stroke="#B8F25B"/>
+<circle id="Orbit 3" cx="213" cy="185" r="102.5" stroke="#B8F25B"/>
+<circle id="Orbit 4" cx="213" cy="185" r="126" stroke="#B8F25B"/>
+<circle id="Orbit 5" cx="213" cy="185" r="149.5" stroke="#B8F25B"/>
+<circle id="Orbit 6" cx="213" cy="185" r="173" stroke="#B8F25B"/>
+<circle id="Orbit accent" cx="140" cy="131" r="4" fill="#B8F25B"/>
+<circle id="Orbit accent_2" cx="331.5" cy="193.5" r="4.5" fill="#B8F25B"/>
+<circle id="Orbit accent_3" cx="111" cy="284" r="3" fill="#B8F25B"/>
+</g>
+</svg>

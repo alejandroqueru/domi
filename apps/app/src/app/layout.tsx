@@ -1,15 +1,34 @@
 import type { Metadata } from "next";
+import { Instrument_Sans, Source_Code_Pro, Wix_Madefor_Display } from "next/font/google";
 import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/app-name";
 import "./globals.css";
 
+const display = Wix_Madefor_Display({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["600", "700"],
+});
+
+const sans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
+
+const mono = Source_Code_Pro({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["500", "600"],
+});
+
 export const metadata: Metadata = {
   title: APP_NAME,
+  description: "Alquileres en Costa Rica con protección del depósito.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-CR">
+    <html lang="es-CR" data-theme="fidu" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

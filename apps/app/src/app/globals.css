@@ -1,2 +1,144 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: fidu --default;
+}
+
+@theme {
+  --color-forest: #0a3324;
+  --color-signature: #0e6b4e;
+  --color-lime: #b8f25b;
+  --color-mist: #f4f7f5;
+  --color-sage: #d2e6dc;
+  --color-line: #cbd6d0;
+  --color-muted: #3d5248;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+@plugin "daisyui/theme" {
+  name: "fidu";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f7f5;
+  --color-base-300: #cbd6d0;
+  --color-base-content: #0a3324;
+  --color-primary: #0e6b4e;
+  --color-primary-content: #ffffff;
+  --color-secondary: #124734;
+  --color-secondary-content: #d2e6dc;
+  --color-accent: #b8f25b;
+  --color-accent-content: #0a3324;
+  --color-neutral: #0a3324;
+  --color-neutral-content: #ffffff;
+  --color-info: #88d498;
+  --color-success: #0e6b4e;
+  --color-warning: #f2c14e;
+  --color-error: #8b1e1e;
+  --radius-selector: 9999px;
+  --radius-field: 10px;
+  --radius-box: 24px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-mist font-sans text-forest antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .animate-rise {
+    animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-rise-delayed {
+    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+
+  .animate-rise-late {
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+  }
+
+  .animate-pulse-soft {
+    animation: pulse-soft 2.4s ease-in-out infinite;
+  }
+
+  .animate-drift {
+    animation: drift 12s ease-in-out infinite;
+  }
+
+  .animate-drift-delayed {
+    animation: drift 16s ease-in-out infinite reverse;
+  }
+
+  .animate-orbit {
+    animation: orbit-spin 28s linear infinite;
+    transform-origin: center;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.82;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(18px, -12px, 0);
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg) scale(1.02);
+  }
+
+  to {
+    transform: rotate(360deg) scale(1.02);
+  }
+}
