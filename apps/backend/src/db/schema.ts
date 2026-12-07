@@ -34,7 +34,8 @@ export const rentMonthStatus = pgEnum("rent_month_status", RENT_MONTH_STATUSES);
 export const paymentConfirmer = pgEnum("payment_confirmer", ["landlord", "platform_decision"]);
 export const claimType = pgEnum("claim_type", CLAIM_TYPES);
 export const claimStatus = pgEnum("claim_status", ["abierto", "aceptado", "disputado", "en_mediacion", "resuelto"]);
-export const claimResolution = pgEnum("claim_resolution", ["pagado_ahora", "descuento_deposito", "plataforma"]);
+export const claimResolution = pgEnum("claim_resolution", ["pagado_ahora", "descuento_deposito", "plataforma", "devolucion_total"]);
+export const claimFavor = pgEnum("claim_favor", ["tenant", "landlord"]);
 export const rampProvider = pgEnum("ramp_provider", ["moonpay", "moneygram"]);
 export const PENDING_TRANSACTION_KINDS = [
   "propose_lease",
@@ -42,6 +43,8 @@ export const PENDING_TRANSACTION_KINDS = [
   "fund_escrow",
   "deliver_keys",
   "confirm_entry",
+  "anchor_claim",
+  "decide_claim",
 ] as const;
 export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING_TRANSACTION_KINDS);
 
@@ -228,7 +231,9 @@ export const claims = pgTable(
       .references(() => users.id),
     amount: amount().notNull(),
     status: claimStatus().notNull().default("abierto"),
+    description: text(),
     resolution: claimResolution(),
+    decidedFor: claimFavor(),
     citedInventoryItemId: uuid().references(() => inventoryItems.id),
     decisionSummary: text(),
     reasonHash: text(),

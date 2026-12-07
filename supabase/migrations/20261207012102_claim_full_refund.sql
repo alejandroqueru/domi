@@ -1,0 +1,1 @@
+ALTER TYPE "public"."claim_resolution" ADD VALUE 'devolucion_total';

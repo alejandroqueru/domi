@@ -176,6 +176,10 @@ export function createLeaseStore(db: Executor) {
       return updated(leaseId, { status: "activo" }, eq(leases.status, "en_revision_entrada"));
     },
 
+    markCancelled(leaseId: string): Promise<boolean> {
+      return updated(leaseId, { status: "cancelado" }, eq(leases.status, "en_revision_entrada"));
+    },
+
     async create(input: NewLease): Promise<Lease | null> {
       const id = await db.transaction(async (tx) => {
         await tx.select({ id: properties.id }).from(properties).where(eq(properties.id, input.propertyId)).for("update");

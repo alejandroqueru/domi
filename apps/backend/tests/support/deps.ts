@@ -4,6 +4,8 @@ export const TEST_SESSION_SECRET = "a-session-secret-that-is-long-enough-for-tes
 
 export const TEST_NOW = new Date("2026-12-06T12:00:00Z");
 
+export const TEST_MEDIATION_ADDRESS = "GAGID4J7RGV7QRNH7B37YAKSMKN5C7TU2ES5X5G7JDU43UPN6KONH7PS";
+
 function unavailable<T extends object>(name: string): T {
   return new Proxy({} as T, {
     get() {
@@ -20,6 +22,7 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     now: () => TEST_NOW,
     timeScale: "days",
     appUrl: "https://domi.test",
+    mediationAddress: TEST_MEDIATION_ADDRESS,
     readAccountSigners: async () => null,
     users: {
       findOrCreateByWallet: async (walletAddress) => {
@@ -33,6 +36,7 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     leases: unavailable("leases"),
     invitations: unavailable("invitations"),
     inventory: unavailable("inventory"),
+    claims: unavailable("claims"),
     pendingTransactions: unavailable("pendingTransactions"),
     escrowEvents: unavailable("escrowEvents"),
     files: unavailable("files"),

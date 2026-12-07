@@ -36,6 +36,20 @@
       "when": 1796605421253,
       "tag": "20261207010341_entry_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796606254528,
+      "tag": "20261207011734_delivery_claims",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796606462657,
+      "tag": "20261207012102_claim_full_refund",
+      "breakpoints": true
     }
   ]
 }

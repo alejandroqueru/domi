@@ -3,9 +3,12 @@ import type { AppDeps } from "./deps";
 import { createAuthRoutes } from "./routes/auth";
 import { createInvitationRoutes } from "./routes/invitations";
 import { createLeaseRoutes } from "./routes/leases";
+import { createClaimRoutes } from "./routes/claims";
 import { createLeaseChainRoutes } from "./routes/leases/chain";
+import { createDeliveryClaimRoutes } from "./routes/leases/delivery-claim";
 import { createLeaseEntryRoutes } from "./routes/leases/entry";
 import { createLeaseInvitationRoutes } from "./routes/leases/invitation";
+import { createMediationRoutes } from "./routes/mediation";
 import { createPropertyRoutes } from "./routes/properties";
 import { createTransactionRoutes } from "./routes/transactions";
 
@@ -18,6 +21,9 @@ export function createApp(deps: AppDeps) {
     .route("/leases", createLeaseInvitationRoutes(deps))
     .route("/leases", createLeaseChainRoutes(deps))
     .route("/leases", createLeaseEntryRoutes(deps))
+    .route("/leases", createDeliveryClaimRoutes(deps))
+    .route("/claims", createClaimRoutes(deps))
+    .route("/mediation", createMediationRoutes(deps))
     .route("/transactions", createTransactionRoutes(deps))
     .route("/invitations", createInvitationRoutes(deps));
 }

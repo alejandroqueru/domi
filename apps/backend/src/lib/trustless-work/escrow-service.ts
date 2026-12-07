@@ -77,6 +77,22 @@ export function createEscrowService(config: EscrowConfig): EscrowService {
       return { contractId, txHash: sent.txHash };
     },
 
+    async releaseToTenant(contractId) {
+      const worker = config.worker.publicKey();
+      const built = await request<BuildResponse>(`${ESCROW_PATH}/approve-and-release-milestones`, {
+        contractId,
+        signer: worker,
+        milestoneIndexes: [0],
+      });
+      const sent = await request<SendResponse>("/stellar/send-transaction", { signedXdr: signedByWorker(built.unsignedXdr) });
+
+      if (!sent.txHash) {
+        throw new Error(`Trustless Work did not release escrow ${contractId}: ${JSON.stringify(sent)}`);
+      }
+
+      return sent.txHash;
+    },
+
     async buildFunding(funding) {
       const built = await request<BuildResponse>(`${ESCROW_PATH}/fund`, {
         contractId: funding.contractId,

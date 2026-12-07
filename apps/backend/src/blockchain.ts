@@ -11,14 +11,20 @@ const NETWORK_PASSPHRASES = { testnet: Networks.TESTNET, public: Networks.PUBLIC
 export function createBlockchain(env: Env): Blockchain {
   const networkPassphrase = NETWORK_PASSPHRASES[env.NEXT_PUBLIC_STELLAR_NETWORK];
   const sponsor = Keypair.fromSecret(env.SPONSOR_SECRET_KEY);
+  const worker = Keypair.fromSecret(env.WORKER_SECRET_KEY);
 
   return {
     networkPassphrase,
-    lease: createLeaseChain({ contractId: env.NEXT_PUBLIC_LEASE_CONTRACT_ID, rpcUrl: env.NEXT_PUBLIC_STELLAR_RPC_URL, networkPassphrase }),
+    lease: createLeaseChain({
+      contractId: env.NEXT_PUBLIC_LEASE_CONTRACT_ID,
+      rpcUrl: env.NEXT_PUBLIC_STELLAR_RPC_URL,
+      networkPassphrase,
+      operator: worker,
+    }),
     escrow: createEscrowService({
       apiUrl: env.TRUSTLESS_WORK_API_URL,
       apiKey: env.TRUSTLESS_WORK_API_KEY,
-      worker: Keypair.fromSecret(env.WORKER_SECRET_KEY),
+      worker,
       admin: env.ESCROW_ADMIN_PUBLIC_KEY,
       assets: {
         USDC: new Asset("USDC", env.NEXT_PUBLIC_USDC_ISSUER).contractId(networkPassphrase),

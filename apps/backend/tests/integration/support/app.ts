@@ -1,4 +1,5 @@
 import { createApp } from "../../../src/app";
+import { createClaimStore } from "../../../src/db/claim-store";
 import { createEscrowEventStore } from "../../../src/db/escrow-event-store";
 import { createInventoryStore } from "../../../src/db/inventory-store";
 import { createInvitationStore } from "../../../src/db/invitation-store";
@@ -30,6 +31,7 @@ export function appOn(tx: Transaction, options: AppOptions = {}) {
       leases: createLeaseStore(tx),
       invitations: createInvitationStore(tx),
       inventory: createInventoryStore(tx),
+      claims: createClaimStore(tx),
       pendingTransactions: createPendingTransactionStore(tx),
       escrowEvents: createEscrowEventStore(tx),
       chain: options.chain ?? fakeChain().chain,
@@ -45,8 +47,8 @@ export function appOn(tx: Transaction, options: AppOptions = {}) {
   return { app, uploads };
 }
 
-export async function sessionCookie(user: User): Promise<string> {
-  return `${SESSION_COOKIE}=${await issueSessionToken(user, TEST_SESSION_SECRET, TEST_NOW)}`;
+export async function sessionCookie(user: User, issuedAt: Date = TEST_NOW): Promise<string> {
+  return `${SESSION_COOKIE}=${await issueSessionToken(user, TEST_SESSION_SECRET, issuedAt)}`;
 }
 
 export function jsonRequest(method: string, body: unknown, cookie?: string): RequestInit {

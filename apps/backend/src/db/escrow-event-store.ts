@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { Executor } from "./client";
 import { escrowEvents } from "./schema";
 
@@ -9,7 +9,11 @@ export type EscrowEventKind =
   | "escrow_deployed"
   | "escrow_funded"
   | "keys_delivered"
-  | "entry_confirmed";
+  | "entry_confirmed"
+  | "claim_evidence_recorded"
+  | "claim_decided"
+  | "deposit_released"
+  | "deposit_outcome_recorded";
 
 export type EscrowEvent = {
   leaseId: string;
@@ -22,6 +26,15 @@ export function createEscrowEventStore(db: Executor) {
   return {
     async record(event: EscrowEvent): Promise<void> {
       await db.insert(escrowEvents).values(event);
+    },
+
+    async has(leaseId: string, kind: EscrowEventKind): Promise<boolean> {
+      const rows = await db
+        .select({ id: escrowEvents.id })
+        .from(escrowEvents)
+        .where(and(eq(escrowEvents.leaseId, leaseId), eq(escrowEvents.kind, kind)));
+
+      return rows.length > 0;
     },
 
     async listForLease(leaseId: string) {

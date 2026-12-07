@@ -171,6 +171,10 @@ export function createLeaseEntryRoutes(deps: AppDeps) {
         return context.json({ error: "not_in_review" }, 409);
       }
 
+      if (await deps.claims.findOpenDelivery(lease.id)) {
+        return context.json({ error: "claim_open" }, 409);
+      }
+
       const annexes = await deps.inventory.listAnnexes(lease.id);
       const hash = hashInventoryManifest({ leaseId: lease.id, part: "anexos_entrada", items: manifestItems(annexes) });
       const transaction = await deps.chain.lease.buildEvidence({ leaseId: lease.id, by: user.walletAddress, kind: "InventoryIn", hash });

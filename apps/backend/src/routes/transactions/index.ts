@@ -52,7 +52,13 @@ export function createTransactionRoutes(deps: AppDeps) {
         return context.json({ error: "submission_failed" }, 502);
       }
 
-      await applySubmitted(deps, pending, txHash);
+      try {
+        await applySubmitted(deps, pending, txHash);
+      } catch (error) {
+        console.error(`Applying transaction ${pending.id} after it was sent failed`, error);
+
+        return context.json({ error: "follow_up_failed", txHash }, 502);
+      }
 
       const lease = await deps.leases.findById(pending.leaseId);
 

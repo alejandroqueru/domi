@@ -1,4 +1,11 @@
-import type { Blockchain, EscrowFunding, EscrowSetup, EvidenceRecord } from "../../../src/deps";
+import type {
+  Blockchain,
+  ClaimDecisionRecord,
+  DepositOutcomeRecord,
+  EscrowFunding,
+  EscrowSetup,
+  EvidenceRecord,
+} from "../../../src/deps";
 import { describeUnsigned } from "../../../src/lib/stellar/unsigned-transaction";
 import { TEST_NOW } from "../../support/deps";
 import { TEST_NETWORK, unsignedPayment } from "../../support/transactions";
@@ -11,10 +18,13 @@ export type ChainCalls = {
   fundings: EscrowFunding[];
   submitted: string[];
   evidence: EvidenceRecord[];
+  decisions: ClaimDecisionRecord[];
+  releases: string[];
+  outcomes: DepositOutcomeRecord[];
 };
 
-export function fakeChain(options: { failSubmit?: boolean } = {}) {
-  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [] };
+export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean } = {}) {
+  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [] };
   const unsigned = (source: string) => describeUnsigned(unsignedPayment(source, TEST_NOW), TEST_NETWORK);
 
   const chain: Blockchain = {
@@ -27,12 +37,31 @@ export function fakeChain(options: { failSubmit?: boolean } = {}) {
 
         return unsigned(evidence.by);
       },
+      buildClaimDecision: async (decision) => {
+        calls.decisions.push(decision);
+
+        return unsigned(decision.mediator);
+      },
+      recordDepositOutcome: async (outcome) => {
+        if (options.failOutcome) {
+          throw new Error("The network rejected the deposit outcome");
+        }
+
+        calls.outcomes.push(outcome);
+
+        return "c".repeat(64);
+      },
     },
     escrow: {
       deploy: async (setup) => {
         calls.deployments.push(setup);
 
         return { contractId: `CESCROW${calls.deployments.length}`, txHash: "d".repeat(64) };
+      },
+      releaseToTenant: async (contractId) => {
+        calls.releases.push(contractId);
+
+        return "b".repeat(64);
       },
       buildFunding: async (funding) => {
         calls.fundings.push(funding);

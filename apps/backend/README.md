@@ -80,7 +80,23 @@ Cada paso que firma un usuario devuelve `{ transactionId, xdr, expiresAt }`. La 
 | `POST /leases/:id/inventory/annexes` | Inquilino | Dentro del plazo de revisión, agrega una foto de un detalle como anexo (estado previo: no se le puede cobrar al salir). |
 | `POST /leases/:id/entry-review/confirm` | Inquilino | Confirma la entrada y arma `record_evidence` con la huella de sus anexos. Al enviarla, el alquiler pasa a `activo`. |
 
+| `POST /leases/:id/claims/delivery` | Inquilino | Dentro del plazo de revisión, abre el reclamo de `entrega` (`multipart`: `description` y de 1 a 5 fotos en `files`). Responde `{ claim, signature }`: `signature` registra la huella de la evidencia en Domi Lease. Mientras esté abierto, no se puede confirmar la entrada. |
+| `GET /claims/:id` | Anfitrión o inquilino | El reclamo con su evidencia. |
+| `POST /claims/:id/accept` | Anfitrión | Acepta el reclamo: el worker libera el 100% del depósito al inquilino, registra el destino del depósito en Domi Lease y el alquiler queda `cancelado`. Si la red falla responde 502 y se puede reintentar sin liberar dos veces. |
+| `POST /claims/:id/dispute` | Anfitrión | Disputa el reclamo: pasa a la plataforma. |
+
 Los plazos corren en días, o en minutos con `TEST_MODE=true`.
+
+## Mediación
+
+Solo la cuenta de `MEDIATION_PUBLIC_KEY` entra a estas rutas (inicia sesión con esa billetera). Ve los reclamos disputados y los que llevan 7 días sin respuesta.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /mediation/claims` | Reclamos que esperan su decisión. |
+| `GET /mediation/claims/:id` | El reclamo con su evidencia y el estado del alquiler. |
+| `POST /mediation/claims/:id/decision` | Con `{ decidedFor: "tenant" \| "landlord", summary }` (motivo de 20 a 2000 caracteres) arma `record_claim_decision` con el hash del motivo para que el mediador lo firme. Al enviarlo: a favor del inquilino, se devuelve el 100% y el alquiler queda `cancelado`; a favor del propietario, el alquiler pasa a `activo`. |
+| `POST /mediation/claims/:id/refund` | Reintenta la devolución si la decisión quedó registrada pero la devolución falló. |
 
 `GET /leases/:id` muestra `chainProposedAt`, `chainAgreedAt` y `escrowContractId`. Cada transacción queda en la tabla `escrow_events`.
 
