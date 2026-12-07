@@ -3,7 +3,7 @@ import { type Check, failed, passed } from "./check";
 import { addPeriods, hasPassed, type TimeScale } from "./deadlines";
 import type { LeaseRole } from "./roles";
 
-const RESPONSE_PERIOD = 7;
+export const CLAIM_RESPONSE_PERIOD = 7;
 
 export const CLAIM_TYPES = ["multa_atraso", "arreglo", "entrega"] as const;
 
@@ -67,5 +67,5 @@ export function isEscalatedToPlatform(
   now: Date,
   scale: TimeScale = "days",
 ): boolean {
-  return respondedAt === null && hasPassed(addPeriods(openedAt, RESPONSE_PERIOD, scale), now);
+  return respondedAt === null && hasPassed(addPeriods(openedAt, CLAIM_RESPONSE_PERIOD, scale), now);
 }
