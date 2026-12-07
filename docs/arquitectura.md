@@ -258,7 +258,7 @@ Ejemplo: depósito de US$450, multa de US$30 descontada en marzo y otra de US$20
 | Contrato | De quién | Para qué |
 |---|---|---|
 | Escrow de Trustless Work | Existente | Guarda el depósito de cada alquiler hasta el final |
-| USDC (contrato del token, SAC) | Existente | El dólar digital de los pagos y del depósito |
+| USDC y XLM (contratos de los tokens, SAC) | Existentes | Las dos monedas de la app: cada alquiler elige una para la renta y el depósito |
 | **Domi Lease** | **Propio** (Rust, Soroban) | Acuerdo, rentas, pagos externos, evidencia, multas e historial |
 
 Un contrato es un programa publicado en Stellar; cada acción es una **función** de ese programa. Domi Lease es un solo contrato porque todas sus funciones comparten los datos del alquiler. Debe estar muy bien construido: pruebas completas, control de autorización en cada función y nada de datos personales.
@@ -268,10 +268,11 @@ Un contrato es un programa publicado en Stellar; cada acción es una **función*
 | Función | Quién la usa | Qué hace |
 |---|---|---|
 | Registrar el acuerdo | Propietario e inquilino (los dos firman, en dos pasos: el propietario propone y el inquilino acepta con el mismo hash) | Guarda el resumen de las reglas: renta, depósito, día de pago, multas pactadas y plazos, más el hash del documento completo |
-| Pagar renta en la app | Inquilino | Envía los USDC directo al propietario y registra el mes, la fecha y si fue a tiempo. Solo alquileres en dólares; los de colones se pagan por SINPE y se confirman |
+| Pagar renta en la app | Inquilino | Envía la renta en la moneda del alquiler (USDC o XLM) directo al propietario y registra el mes, la fecha y si fue a tiempo |
 | Confirmar pago externo | Propietario | Registra "recibí la renta de este mes" por SINPE o transferencia, con el hash del comprobante |
 | Registrar decisión | Plataforma (llave de mediación, solo con solicitud y pruebas) | Registra un pago externo que el propietario no confirmó, o la decisión sobre un reclamo, con el hash del motivo |
 | Registrar evidencia | Inquilino o propietario | Guarda el hash del inventario de entrada y de salida, y de las fotos de reclamos |
+| Registrar destino del depósito | Operador (llave del worker) | Al liberar el escrow, registra una sola vez cuánto volvió al inquilino y cuánto fue al propietario, con la dirección del escrow para verificarlo |
 | Calcular multa por atraso | El contrato, con sus propios datos | Aplica la multa pactada cuando un pago llega tarde |
 | Consultar historial | Cualquiera | "11 de 12 pagos a tiempo, depósito devuelto": la base del certificado |
 
@@ -279,12 +280,14 @@ Un contrato es un programa publicado en Stellar; cada acción es una **función*
 
 | Forma de pago | Cómo llega a la cadena | Quién lo respalda |
 |---|---|---|
-| En la app (USDC) | Pago a través de Domi Lease | La red: el pago existe |
+| En la app (USDC o XLM) | Pago a través de Domi Lease | La red: el pago existe |
 | Externo (SINPE, transferencia) | El propietario confirma firmando en Domi Lease, con el hash del comprobante | El propietario, que recibió el dinero |
 | Externo sin confirmar | El inquilino lo solicita con su comprobante; la plataforma revisa y registra su decisión | La plataforma, con pruebas |
 
 - El certificado muestra el origen de cada pago, así que nadie puede inflar su historial.
 - La app no puede verificar un SINPE por su cuenta (no tiene acceso a los bancos); lo que garantiza la cadena es que el registro y el comprobante no se cambian después.
+- Monedas: solo USDC y XLM. No hay depósitos ni rentas en colones dentro de la app; los colones solo se muestran como equivalente o se pagan por SINPE fuera de la app y se confirman. Trustless Work acepta escrows en XLM (probado en testnet: desplegar, fondear y liberar).
+- El modo de pruebas no cambia el reloj de la cadena: los plazos de revisión, reclamos y liberación viven fuera de la cadena, y un pago atrasado se muestra pagando un mes ya vencido.
 - Se **registra**, no se tokeniza: un pago de renta no se transfiere. (Opcional después: certificado de buen inquilino como token no transferible.)
 
 ### Guardián del reparto (descartado)
