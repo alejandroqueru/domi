@@ -1,5 +1,6 @@
-import type { LeaseCurrency } from "@domi/domain";
+import type { LeaseCurrency, TimeScale } from "@domi/domain";
 import type { EscrowEventStore } from "./db/escrow-event-store";
+import type { InventoryStore } from "./db/inventory-store";
 import type { InvitationStore } from "./db/invitation-store";
 import type { Lease, LeaseStore } from "./db/lease-store";
 import type { PendingTransactionStore } from "./db/pending-transaction-store";
@@ -18,9 +19,14 @@ export type UserStore = { findOrCreateByWallet(walletAddress: string): Promise<U
 
 export type FileStorage = { upload: FileUploader; signUrls: UrlSigner };
 
+export type EvidenceKind = "InventoryIn" | "InventoryOut" | "Claim";
+
+export type EvidenceRecord = { leaseId: string; by: string; kind: EvidenceKind; hash: string };
+
 export type LeaseChain = {
   buildProposal(lease: Lease): Promise<UnsignedTransaction>;
   buildAcceptance(lease: Lease): Promise<UnsignedTransaction>;
+  buildEvidence(evidence: EvidenceRecord): Promise<UnsignedTransaction>;
 };
 
 export type EscrowSetup = {
@@ -54,12 +60,14 @@ export type Blockchain = {
 export type AppDeps = {
   sessionSecret: string;
   now: () => Date;
+  timeScale: TimeScale;
   appUrl: string;
   readAccountSigners: ReadAccountSigners;
   users: UserStore;
   properties: PropertyStore;
   leases: LeaseStore;
   invitations: InvitationStore;
+  inventory: InventoryStore;
   pendingTransactions: PendingTransactionStore;
   escrowEvents: EscrowEventStore;
   files: FileStorage;

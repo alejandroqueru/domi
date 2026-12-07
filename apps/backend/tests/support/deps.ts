@@ -18,6 +18,7 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
   return {
     sessionSecret: TEST_SESSION_SECRET,
     now: () => TEST_NOW,
+    timeScale: "days",
     appUrl: "https://domi.test",
     readAccountSigners: async () => null,
     users: {
@@ -31,6 +32,7 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     properties: unavailable("properties"),
     leases: unavailable("leases"),
     invitations: unavailable("invitations"),
+    inventory: unavailable("inventory"),
     pendingTransactions: unavailable("pendingTransactions"),
     escrowEvents: unavailable("escrowEvents"),
     files: unavailable("files"),

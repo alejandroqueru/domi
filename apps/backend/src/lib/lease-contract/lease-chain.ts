@@ -1,7 +1,7 @@
 import { Client } from "@domi/lease-client";
 import type { AssembledTransaction, Result } from "@stellar/stellar-sdk/contract";
 import type { Lease } from "../../db/lease-store";
-import type { LeaseChain } from "../../deps";
+import type { EvidenceRecord, LeaseChain } from "../../deps";
 import { describeUnsigned, type UnsignedTransaction } from "../stellar/unsigned-transaction";
 import { chainLeaseTerms, leaseIdBytes } from "./chain-terms";
 
@@ -38,5 +38,15 @@ export function createLeaseChain(config: ChainConfig): LeaseChain {
 
       return unsigned(clientFor(tenantOf(lease)).accept_lease({ lease_id: leaseIdBytes(lease.id), rules_hash }));
     },
+
+    buildEvidence: (evidence: EvidenceRecord) =>
+      unsigned(
+        clientFor(evidence.by).record_evidence({
+          lease_id: leaseIdBytes(evidence.leaseId),
+          by: evidence.by,
+          kind: { tag: evidence.kind, values: undefined },
+          hash: Buffer.from(evidence.hash, "hex"),
+        }),
+      ),
   };
 }

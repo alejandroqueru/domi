@@ -1,40 +1,13 @@
 import { Keypair } from "@stellar/stellar-sdk";
-import type { Hono } from "hono";
 import { describe, expect, test } from "vitest";
 import { createEscrowEventStore } from "../../../src/db/escrow-event-store";
 import { signed } from "../../support/transactions";
-import { appOn, jsonRequest, sessionCookie, withSession } from "../support/app";
+import { appOn, sessionCookie } from "../support/app";
 import { fakeChain, SUBMITTED_HASH } from "../support/chain";
 import { inRolledBackTransaction } from "../support/database";
 import { insertUser } from "../support/fixtures";
-import { acceptedLease, type LeaseBody } from "./support";
-
-type PendingBody = { transactionId: string; xdr: string; expiresAt: string };
-
-async function sign(app: Hono, path: string, cookie: string): Promise<{ status: number; pending: PendingBody }> {
-  const response = await app.request(path, withSession(cookie, { method: "POST" }));
-
-  return { status: response.status, pending: (await response.json()) as PendingBody };
-}
-
-function submit(app: Hono, pending: PendingBody, cookie: string, signedXdr = signed(pending.xdr, Keypair.random())) {
-  return app.request(`/transactions/${pending.transactionId}/submit`, jsonRequest("POST", { signedXdr }, cookie));
-}
-
-async function leaseOf(app: Hono, leaseId: string, cookie: string) {
-  return (await (await app.request(`/leases/${leaseId}`, withSession(cookie))).json()) as LeaseBody & {
-    chainProposedAt: string | null;
-    chainAgreedAt: string | null;
-    escrowContractId: string | null;
-  };
-}
-
-async function agreedLease(app: Hono, parties: Awaited<ReturnType<typeof acceptedLease>>) {
-  const proposal = await sign(app, `/leases/${parties.lease.id}/chain/proposal`, parties.hostCookie);
-  await submit(app, proposal.pending, parties.hostCookie);
-  const acceptance = await sign(app, `/leases/${parties.lease.id}/chain/acceptance`, parties.tenantCookie);
-  await submit(app, acceptance.pending, parties.tenantCookie);
-}
+import { agreedLease, leaseOf, sign, submit } from "./signing";
+import { acceptedLease } from "./support";
 
 describe("signing the lease on-chain", () => {
   test("the host signs the proposal and then the tenant signs the acceptance", async () => {

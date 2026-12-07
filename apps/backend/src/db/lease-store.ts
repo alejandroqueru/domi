@@ -32,6 +32,8 @@ export type Lease = NewLease & {
   chainAgreedAt: Date | null;
   settlementAddress: string | null;
   escrowContractId: string | null;
+  entryInventoryHash: string | null;
+  keysDeliveredAt: Date | null;
 };
 
 export type LeaseSummary = {
@@ -111,6 +113,8 @@ export function createLeaseStore(db: Executor) {
       chainAgreedAt: row.chainAgreedAt,
       settlementAddress: row.settlementAddress,
       escrowContractId: row.escrowContractId,
+      entryInventoryHash: row.entryInventoryHash,
+      keysDeliveredAt: row.keysDeliveredAt,
     };
   }
 
@@ -154,6 +158,22 @@ export function createLeaseStore(db: Executor) {
 
     markDeposited(leaseId: string): Promise<boolean> {
       return updated(leaseId, { status: "depositado" }, and(eq(leases.status, "aceptado"), isNotNull(leases.escrowContractId)));
+    },
+
+    closeEntryInventory(leaseId: string, manifestHash: string): Promise<boolean> {
+      return updated(leaseId, { entryInventoryHash: manifestHash }, and(eq(leases.status, "depositado"), isNull(leases.entryInventoryHash)));
+    },
+
+    markKeysDelivered(leaseId: string, at: Date): Promise<boolean> {
+      return updated(
+        leaseId,
+        { status: "en_revision_entrada", keysDeliveredAt: at },
+        and(eq(leases.status, "depositado"), isNotNull(leases.entryInventoryHash)),
+      );
+    },
+
+    markActive(leaseId: string): Promise<boolean> {
+      return updated(leaseId, { status: "activo" }, eq(leases.status, "en_revision_entrada"));
     },
 
     async create(input: NewLease): Promise<Lease | null> {

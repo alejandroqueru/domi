@@ -31,6 +31,10 @@ const envSchema = z
     SPONSOR_SECRET_KEY: secretKey(),
     ESCROW_ADMIN_PUBLIC_KEY: publicKey(),
     MEDIATION_PUBLIC_KEY: publicKey(),
+    TEST_MODE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
   })
   .superRefine((env, context) => {
     const operationalKeys = [

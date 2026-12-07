@@ -5,6 +5,7 @@ import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
 import { createBlockchain } from "../src/blockchain";
 import type { Lease } from "../src/db/lease-store";
 import { parseEnv } from "../src/env";
+import { hashInventoryManifest } from "../src/lib/leases/inventory-manifest";
 import { hashLeaseRules, RULES_TEMPLATE_VERSION } from "../src/lib/leases/rules-hash";
 
 const ONE_UNIT = 10_000_000;
@@ -73,6 +74,8 @@ const lease: Lease = {
   chainAgreedAt: null,
   settlementAddress: null,
   escrowContractId: null,
+  entryInventoryHash: null,
+  keysDeliveredAt: null,
 };
 
 const settlement = await chain.settlements.create({ tenant: tenant.publicKey(), landlord: landlord.publicKey() });
@@ -96,3 +99,19 @@ console.log(`✓ El worker despliega el escrow ${escrow.contractId} (${escrow.tx
 
 const funding = await chain.escrow.buildFunding({ contractId: escrow.contractId, funder: tenant.publicKey(), amount: lease.depositAmount });
 console.log(`✓ El inquilino deposita con comisión patrocinada (${await chain.submit(signedBy(funding.xdr, tenant))})`);
+
+const keys = await chain.lease.buildEvidence({
+  leaseId,
+  by: landlord.publicKey(),
+  kind: "InventoryIn",
+  hash: hashInventoryManifest({ leaseId, part: "entrada", items: [{ space: "sala", note: null, sha256: "a".repeat(64) }] }),
+});
+console.log(`✓ El anfitrión entrega las llaves con la huella del inventario (${await chain.submit(signedBy(keys.xdr, landlord))})`);
+
+const confirmation = await chain.lease.buildEvidence({
+  leaseId,
+  by: tenant.publicKey(),
+  kind: "InventoryIn",
+  hash: hashInventoryManifest({ leaseId, part: "anexos_entrada", items: [] }),
+});
+console.log(`✓ El inquilino confirma la entrada (${await chain.submit(signedBy(confirmation.xdr, tenant))})`);

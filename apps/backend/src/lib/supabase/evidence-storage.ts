@@ -26,7 +26,7 @@ const EXTENSIONS: Record<string, string> = {
 };
 
 export const PROPERTY_PHOTOS_BUCKET = "property-photos";
-const EVIDENCE_BUCKET = "evidence";
+export const EVIDENCE_BUCKET = "evidence";
 
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");

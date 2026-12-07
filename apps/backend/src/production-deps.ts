@@ -1,6 +1,7 @@
 import type { AppDeps } from "./deps";
 import { createDatabase } from "./db/client";
 import { createEscrowEventStore } from "./db/escrow-event-store";
+import { createInventoryStore } from "./db/inventory-store";
 import { createInvitationStore } from "./db/invitation-store";
 import { createLeaseStore } from "./db/lease-store";
 import { createPendingTransactionStore } from "./db/pending-transaction-store";
@@ -19,12 +20,14 @@ export function productionDeps(source: Record<string, string | undefined>): AppD
   return {
     sessionSecret: env.SESSION_SECRET,
     now: () => new Date(),
+    timeScale: env.TEST_MODE ? "minutes" : "days",
     appUrl: env.NEXT_PUBLIC_APP_URL,
     readAccountSigners: createAccountSignersReader(env.STELLAR_HORIZON_URL),
     users: createUserStore(db),
     properties: createPropertyStore(db),
     leases: createLeaseStore(db),
     invitations: createInvitationStore(db),
+    inventory: createInventoryStore(db),
     pendingTransactions: createPendingTransactionStore(db),
     escrowEvents: createEscrowEventStore(db),
     files: {

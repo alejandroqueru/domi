@@ -7,7 +7,9 @@ export type EscrowEventKind =
   | "lease_agreed"
   | "settlement_created"
   | "escrow_deployed"
-  | "escrow_funded";
+  | "escrow_funded"
+  | "keys_delivered"
+  | "entry_confirmed";
 
 export type EscrowEvent = {
   leaseId: string;

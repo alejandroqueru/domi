@@ -27,7 +27,7 @@ const validEnv = {
 
 describe("parseEnv", () => {
   test("accepts a complete environment", () => {
-    expect(parseEnv(validEnv)).toEqual(validEnv);
+    expect(parseEnv(validEnv)).toEqual({ ...validEnv, TEST_MODE: false });
   });
 
   test("rejects a missing database url", () => {
@@ -83,7 +83,13 @@ describe("parseEnv", () => {
     }
   });
 
+  test("runs deadlines in days unless test mode is on", () => {
+    expect(parseEnv(validEnv).TEST_MODE).toBe(false);
+    expect(parseEnv({ ...validEnv, TEST_MODE: "true" }).TEST_MODE).toBe(true);
+    expect(() => parseEnv({ ...validEnv, TEST_MODE: "yes" })).toThrow("TEST_MODE");
+  });
+
   test("ignores variables it does not use", () => {
-    expect(parseEnv({ ...validEnv, OTHER: "x" })).toEqual(validEnv);
+    expect(parseEnv({ ...validEnv, OTHER: "x" })).toEqual({ ...validEnv, TEST_MODE: false });
   });
 });

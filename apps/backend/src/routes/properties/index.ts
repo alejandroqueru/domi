@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { MAX_PHOTO_BYTES, PHOTO_TYPES } from "../uploads";
 import { z } from "zod";
 import type { AppDeps } from "../../deps";
 import { PROPERTY_PHOTOS_BUCKET, planFile, storeFile } from "../../lib/supabase/evidence-storage";
@@ -7,8 +8,6 @@ import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { isUuid, readJson } from "../request";
 import { propertyResponse } from "./property-response";
 
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
 
 const requiredText = z.string().trim().min(1);
 

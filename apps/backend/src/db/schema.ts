@@ -36,7 +36,13 @@ export const claimType = pgEnum("claim_type", CLAIM_TYPES);
 export const claimStatus = pgEnum("claim_status", ["abierto", "aceptado", "disputado", "en_mediacion", "resuelto"]);
 export const claimResolution = pgEnum("claim_resolution", ["pagado_ahora", "descuento_deposito", "plataforma"]);
 export const rampProvider = pgEnum("ramp_provider", ["moonpay", "moneygram"]);
-export const PENDING_TRANSACTION_KINDS = ["propose_lease", "accept_lease", "fund_escrow"] as const;
+export const PENDING_TRANSACTION_KINDS = [
+  "propose_lease",
+  "accept_lease",
+  "fund_escrow",
+  "deliver_keys",
+  "confirm_entry",
+] as const;
 export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING_TRANSACTION_KINDS);
 
 export const users = pgTable("users", {
@@ -104,6 +110,7 @@ export const leases = pgTable(
     lateFeeGraceDays: integer().notNull().default(0),
     rulesHash: text(),
     rulesAcceptedAt: moment(),
+    entryInventoryHash: text(),
     keysDeliveredAt: moment(),
     chainProposedAt: moment(),
     chainAgreedAt: moment(),

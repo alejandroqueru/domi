@@ -1,5 +1,6 @@
 import { createApp } from "../../../src/app";
 import { createEscrowEventStore } from "../../../src/db/escrow-event-store";
+import { createInventoryStore } from "../../../src/db/inventory-store";
 import { createInvitationStore } from "../../../src/db/invitation-store";
 import { createLeaseStore } from "../../../src/db/lease-store";
 import { createPendingTransactionStore } from "../../../src/db/pending-transaction-store";
@@ -28,6 +29,7 @@ export function appOn(tx: Transaction, options: AppOptions = {}) {
       properties: createPropertyStore(tx),
       leases: createLeaseStore(tx),
       invitations: createInvitationStore(tx),
+      inventory: createInventoryStore(tx),
       pendingTransactions: createPendingTransactionStore(tx),
       escrowEvents: createEscrowEventStore(tx),
       chain: options.chain ?? fakeChain().chain,

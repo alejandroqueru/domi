@@ -19,6 +19,20 @@ export async function applySubmitted(deps: AppDeps, pending: PendingTransaction,
     return;
   }
 
-  await deps.leases.markDeposited(pending.leaseId);
-  await deps.escrowEvents.record({ ...event, kind: "escrow_funded" });
+  if (pending.kind === "fund_escrow") {
+    await deps.leases.markDeposited(pending.leaseId);
+    await deps.escrowEvents.record({ ...event, kind: "escrow_funded" });
+
+    return;
+  }
+
+  if (pending.kind === "deliver_keys") {
+    await deps.leases.markKeysDelivered(pending.leaseId, at);
+    await deps.escrowEvents.record({ ...event, kind: "keys_delivered" });
+
+    return;
+  }
+
+  await deps.leases.markActive(pending.leaseId);
+  await deps.escrowEvents.record({ ...event, kind: "entry_confirmed" });
 }
