@@ -1,6 +1,7 @@
 import { isPositiveAmount } from "./amounts";
 import { type Check, failed, passed } from "./check";
 import { addPeriods, hasPassed, type TimeScale } from "./deadlines";
+import type { LeaseStatus } from "./lease-status";
 import type { LeaseRole } from "./roles";
 
 export const CLAIM_RESPONSE_PERIOD = 7;
@@ -39,6 +40,20 @@ export function checkExitClaimWindow(leaseEnd: Date, claimDeadline: Date, now: D
   const isOpen = hasPassed(leaseEnd, now) && !hasPassed(claimDeadline, now);
 
   return isOpen ? passed : failed("outside_claim_window");
+}
+
+const EXIT_STATUSES: readonly LeaseStatus[] = ["finalizado", "en_reclamo"];
+
+export function checkLeaseClaimWindow(status: LeaseStatus, leaseEnd: Date, claimDeadline: Date, now: Date): Check<"outside_claim_window"> {
+  if (status === "activo") {
+    return passed;
+  }
+
+  return EXIT_STATUSES.includes(status) ? checkExitClaimWindow(leaseEnd, claimDeadline, now) : failed("outside_claim_window");
+}
+
+export function claimResponder(openedBy: LeaseRole): LeaseRole {
+  return openedBy === "host" ? "tenant" : "host";
 }
 
 export function checkDamageCharge(charge: DamageCharge): Check<DamageChargeRejection> {

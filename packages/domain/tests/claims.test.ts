@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { checkDamageCharge, checkDeliveryClaim, checkExitClaimWindow, isEscalatedToPlatform } from "../src/claims";
+import {
+  checkDamageCharge,
+  checkDeliveryClaim,
+  checkExitClaimWindow,
+  checkLeaseClaimWindow,
+  claimResponder,
+  isEscalatedToPlatform,
+} from "../src/claims";
 
 describe("checkDeliveryClaim", () => {
   const reviewDeadline = new Date("2026-12-04T12:00:00Z");
@@ -102,5 +109,40 @@ describe("isEscalatedToPlatform", () => {
 
   test("counts minutes in test mode", () => {
     expect(isEscalatedToPlatform(openedAt, null, new Date("2026-12-01T12:07:00Z"), "minutes")).toBe(true);
+  });
+});
+
+describe("checkLeaseClaimWindow", () => {
+  const leaseEnd = new Date("2027-12-31T00:00:00Z");
+  const claimDeadline = new Date("2028-01-15T00:00:00Z");
+
+  test("allows claims during the lease", () => {
+    expect(checkLeaseClaimWindow("activo", leaseEnd, claimDeadline, new Date("2027-06-01T00:00:00Z"))).toEqual({ ok: true });
+  });
+
+  test("allows exit claims until the claim deadline", () => {
+    expect(checkLeaseClaimWindow("finalizado", leaseEnd, claimDeadline, new Date("2028-01-10T00:00:00Z"))).toEqual({ ok: true });
+    expect(checkLeaseClaimWindow("en_reclamo", leaseEnd, claimDeadline, new Date("2028-01-15T00:00:00Z"))).toEqual({
+      ok: false,
+      reason: "outside_claim_window",
+    });
+  });
+
+  test("refuses claims before the lease is active or after it closed", () => {
+    expect(checkLeaseClaimWindow("depositado", leaseEnd, claimDeadline, new Date("2027-06-01T00:00:00Z"))).toEqual({
+      ok: false,
+      reason: "outside_claim_window",
+    });
+    expect(checkLeaseClaimWindow("liberado", leaseEnd, claimDeadline, new Date("2028-01-10T00:00:00Z"))).toEqual({
+      ok: false,
+      reason: "outside_claim_window",
+    });
+  });
+});
+
+describe("claimResponder", () => {
+  test("the other party answers the claim", () => {
+    expect(claimResponder("host")).toBe("tenant");
+    expect(claimResponder("tenant")).toBe("host");
   });
 });
