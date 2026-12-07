@@ -5,8 +5,15 @@ import { Suspense } from "react";
 import { LoginBrandPanel } from "@/components/auth/login-brand-panel";
 import { LoginForm } from "@/components/auth/login-form";
 import { establishSession } from "@/lib/auth/session";
+import { DEMO_UI_ONLY } from "@/lib/demo/flags";
 import { connectCavosWithCode, sendCavosCode, signCavosMessage, startCavosGoogleSignIn } from "@/lib/wallets/cavos";
 import { connectFreighterAddress, signFreighterMessage } from "@/lib/wallets/freighter";
+
+async function waitForDemo(ms = 450): Promise<void> {
+  await new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
 
 function LoginScreenContent() {
   const router = useRouter();
@@ -21,9 +28,20 @@ function LoginScreenContent() {
           initialEmail={emailFromSignup}
           initialStep={emailFromSignup ? "code" : "email"}
           onRequestCode={async (email) => {
+            if (DEMO_UI_ONLY) {
+              await waitForDemo();
+              return;
+            }
+
             await sendCavosCode(email);
           }}
           onVerifyCode={async (email, code) => {
+            if (DEMO_UI_ONLY) {
+              await waitForDemo();
+              router.push("/hub");
+              return;
+            }
+
             const wallet = await connectCavosWithCode(email, code);
 
             await establishSession({
@@ -32,9 +50,15 @@ function LoginScreenContent() {
               signMessage: async (message) => signCavosMessage(wallet, message),
             });
 
-            router.push("/");
+            router.push("/hub");
           }}
           onWalletSignIn={async () => {
+            if (DEMO_UI_ONLY) {
+              await waitForDemo();
+              router.push("/hub");
+              return;
+            }
+
             const address = await connectFreighterAddress();
 
             await establishSession({
@@ -47,9 +71,15 @@ function LoginScreenContent() {
               },
             });
 
-            router.push("/");
+            router.push("/hub");
           }}
           onGoogleSignIn={async () => {
+            if (DEMO_UI_ONLY) {
+              await waitForDemo();
+              router.push("/hub");
+              return;
+            }
+
             await startCavosGoogleSignIn();
           }}
         />

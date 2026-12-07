@@ -21,8 +21,14 @@ export default function HomePage() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/iniciar-sesion"
+            href="/hub"
             className="btn h-12 min-h-0 rounded-full border-none bg-signature px-6 font-sans text-sm font-semibold text-white hover:bg-forest"
+          >
+            Ver demo del Hub
+          </Link>
+          <Link
+            href="/iniciar-sesion"
+            className="btn h-12 min-h-0 rounded-full border border-line bg-white px-6 font-sans text-sm font-semibold text-forest hover:bg-white"
           >
             Iniciar sesión
           </Link>

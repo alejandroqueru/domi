@@ -1,0 +1,38 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
+import { PropertyDetailScreen } from "@/components/property/property-detail-screen";
+import { findDemoProperty } from "@/lib/demo/properties";
+
+describe("PropertyDetailScreen", () => {
+  test("shows the property summary and Domi checkout totals", () => {
+    const property = findDemoProperty("casa-los-laureles");
+
+    expect(property).toBeDefined();
+
+    render(<PropertyDetailScreen property={property!} />);
+
+    expect(screen.getByRole("heading", { name: "Casa Los Laureles" })).toBeInTheDocument();
+    expect(screen.getByText("Checkout con Domi")).toBeInTheDocument();
+    expect(screen.getByText("Total a pagar hoy")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Depositar y firmar el alquiler" })).toBeInTheDocument();
+  });
+
+  test("shows extra detail sections for the tenant", () => {
+    const property = findDemoProperty("casa-los-laureles");
+
+    render(<PropertyDetailScreen property={property!} />);
+
+    expect(screen.getByText("Sobre esta vivienda")).toBeInTheDocument();
+    expect(screen.getByText("Comodidades")).toBeInTheDocument();
+    expect(screen.getByText("Barrio y llegada")).toBeInTheDocument();
+    expect(screen.getByText("Cómo protege Domi el depósito")).toBeInTheDocument();
+  });
+
+  test("links back to the Hub", () => {
+    const property = findDemoProperty("casa-los-laureles");
+
+    render(<PropertyDetailScreen property={property!} />);
+
+    expect(screen.getByRole("link", { name: "Volver al Hub" })).toHaveAttribute("href", "/hub");
+  });
+});
