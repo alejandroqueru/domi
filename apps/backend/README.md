@@ -10,7 +10,8 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 | `src/routes/invitations` | Generar, anular y aceptar la invitación (enlace y QR, un solo uso, con vencimiento). Al aceptarla, el alquiler queda ligado a la cuenta del inquilino. |
 | `src/routes/rent` | Armar el pago de renta por Domi Lease, subir y confirmar comprobantes externos. |
 | `src/routes/claims` | Reclamos (`multa_atraso`, `arreglo`, `entrega`), evidencia, respuestas y decisiones de la plataforma. |
-| `src/routes/escrow` | Arma los XDR de Trustless Work (desplegar, fondear, liberar, disputar, repartir) y envía los firmados. |
+| `src/routes/leases/chain.ts` | Acuerdo en Domi Lease (propone el anfitrión, acepta el inquilino) y depósito al escrow de Trustless Work. |
+| `src/routes/transactions` | Recibe cualquier transacción firmada por el usuario, comprueba que sea la que armó el backend y la envía con la comisión patrocinada. |
 | `src/routes/ramps` | Sesiones y webhooks de MoonPay y MoneyGram. |
 | `src/routes/worker` | Lo llama Vercel Cron cada hora: rentas vencidas, revisión de entrada, reclamos sin respuesta, cierre. |
 | `src/lib/trustless-work` | Cliente de la API de Trustless Work V2. |
@@ -27,7 +28,11 @@ Las reglas del negocio no se escriben aquí: vienen de `packages/domain`.
 
 ## Variables de entorno
 
-`DATABASE_URL`, `SESSION_SECRET`, `STELLAR_HORIZON_URL`, `NEXT_PUBLIC_APP_URL` (para armar el enlace de invitación), `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (para fotos y evidencia), en el `.env.local` de la raíz.
+En el `.env.local` de la raíz:
+
+- `DATABASE_URL`, `SESSION_SECRET`, `STELLAR_HORIZON_URL`, `NEXT_PUBLIC_APP_URL` (enlace de invitación), `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (fotos y evidencia).
+- Cadena: `NEXT_PUBLIC_STELLAR_NETWORK` (`testnet` o `public`), `NEXT_PUBLIC_STELLAR_RPC_URL`, `NEXT_PUBLIC_USDC_ISSUER`, `NEXT_PUBLIC_LEASE_CONTRACT_ID`, `TRUSTLESS_WORK_API_KEY` y `TRUSTLESS_WORK_API_URL` (opcional, beta por defecto).
+- Llaves de la plataforma: `WORKER_SECRET_KEY`, `SPONSOR_SECRET_KEY`, `ESCROW_ADMIN_PUBLIC_KEY` y `MEDIATION_PUBLIC_KEY`. El backend no arranca si la llave de mediación es la misma que la del worker, la patrocinadora o la admin. En testnet se llenan con `npm run platform:accounts -w @domi/scripts` (solo escribe las vacías y no imprime secretos).
 
 ## Sesión
 
@@ -57,6 +62,21 @@ Todas piden sesión, salvo ver una invitación. Los montos van en enteros, en la
 | `POST /leases/:id/accept-rules` | Inquilino | Fija las reglas (guarda su hash SHA-256) y pasa el alquiler a `aceptado`. |
 
 Las fotos son privadas: las respuestas traen direcciones firmadas que vencen en una hora.
+
+## Acuerdo en la cadena y depósito
+
+Cada paso que firma un usuario devuelve `{ transactionId, xdr, expiresAt }`. La app firma el `xdr` con la billetera (Cavos `signXdr` o Freighter) y lo manda a `POST /transactions/:transactionId/submit` con `{ signedXdr }`. El backend comprueba que sea la misma transacción que armó, le pone la comisión con la cuenta patrocinadora (fee-bump) y la envía. El usuario no necesita XLM para comisiones.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `POST /leases/:id/chain/proposal` | Anfitrión | Con las reglas ya aceptadas, arma `propose_lease` en Domi Lease. |
+| `POST /leases/:id/chain/acceptance` | Inquilino | Después de la propuesta, arma `accept_lease` con el mismo hash de reglas. |
+| `POST /leases/:id/deposit` | Inquilino | Con el acuerdo firmado por los dos: crea la cuenta de liquidación multifirma (reservas patrocinadas; mediación 2, inquilino 1, propietario 1, umbral 2, llave maestra en 0), despliega el escrow con la llave del worker (en USDC o XLM, según el alquiler) y arma el depósito. Cada una se crea una sola vez. |
+| `POST /transactions/:id/submit` | Quien debe firmar | Envía la transacción firmada. 404 si no es suya, 409 si ya se envió, 410 si venció, 422 si no es la que armó el backend, 502 si la red la rechaza (se puede reintentar). Al depositar, el alquiler pasa a `depositado`. |
+
+`GET /leases/:id` muestra `chainProposedAt`, `chainAgreedAt` y `escrowContractId`. Cada transacción queda en la tabla `escrow_events`.
+
+Prueba en testnet de todo el flujo con las cuentas de prueba: `npm run testnet:deposit -w @domi/backend`.
 
 ## Base de datos
 

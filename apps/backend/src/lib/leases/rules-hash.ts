@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { LateFeeRule } from "@domi/domain";
+import type { LateFeeRule, LeaseCurrency } from "@domi/domain";
 
 export const RULES_TEMPLATE_VERSION = "ley-7527-v1";
 
@@ -9,7 +9,7 @@ export type LeaseRules = {
   hostWallet: string;
   tenantWallet: string;
   property: { name: string; province: string; canton: string; district: string; addressLine: string | null };
-  currency: "USD" | "CRC";
+  currency: LeaseCurrency;
   rentAmount: number;
   depositAmount: number;
   paymentDay: number;

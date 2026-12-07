@@ -7,7 +7,7 @@ const rules: LeaseRules = {
   hostWallet: "GHOST",
   tenantWallet: "GTENANT",
   property: { name: "Apartamento Escazú", province: "San José", canton: "Escazú", district: "San Rafael", addressLine: null },
-  currency: "USD",
+  currency: "USDC",
   rentAmount: 4_500_000_000,
   depositAmount: 4_500_000_000,
   paymentDay: 5,

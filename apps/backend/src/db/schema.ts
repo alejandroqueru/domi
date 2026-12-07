@@ -1,4 +1,4 @@
-import { CLAIM_TYPES, LEASE_STATUSES, RENT_MONTH_STATUSES } from "@domi/domain";
+import { CLAIM_TYPES, LEASE_CURRENCIES, LEASE_STATUSES, RENT_MONTH_STATUSES } from "@domi/domain";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -25,7 +25,7 @@ const amount = () => bigint({ mode: "number" });
 const SHA256_HEX = sql.raw(`'^[0-9a-f]{64}$'`);
 
 export const leaseStatus = pgEnum("lease_status", LEASE_STATUSES);
-export const currency = pgEnum("currency", ["USD", "CRC"]);
+export const currency = pgEnum("currency", LEASE_CURRENCIES);
 export const identityDocument = pgEnum("identity_document", ["cedula", "dimex", "pasaporte"]);
 export const lateFeeKind = pgEnum("late_fee_kind", ["fixed", "percent"]);
 export const inventoryPhase = pgEnum("inventory_phase", ["entrada", "salida"]);
@@ -36,6 +36,8 @@ export const claimType = pgEnum("claim_type", CLAIM_TYPES);
 export const claimStatus = pgEnum("claim_status", ["abierto", "aceptado", "disputado", "en_mediacion", "resuelto"]);
 export const claimResolution = pgEnum("claim_resolution", ["pagado_ahora", "descuento_deposito", "plataforma"]);
 export const rampProvider = pgEnum("ramp_provider", ["moonpay", "moneygram"]);
+export const PENDING_TRANSACTION_KINDS = ["propose_lease", "accept_lease", "fund_escrow"] as const;
+export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING_TRANSACTION_KINDS);
 
 export const users = pgTable("users", {
   id: id(),
@@ -103,6 +105,8 @@ export const leases = pgTable(
     rulesHash: text(),
     rulesAcceptedAt: moment(),
     keysDeliveredAt: moment(),
+    chainProposedAt: moment(),
+    chainAgreedAt: moment(),
     escrowContractId: text(),
     settlementAddress: text(),
     createdAt: createdAt(),
@@ -310,4 +314,31 @@ export const escrowEvents = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index().on(table.leaseId)],
+).enableRLS();
+
+export const pendingTransactions = pgTable(
+  "pending_transactions",
+  {
+    id: id(),
+    leaseId: uuid()
+      .notNull()
+      .references(() => leases.id),
+    signerId: uuid()
+      .notNull()
+      .references(() => users.id),
+    kind: pendingTransactionKind().notNull(),
+    unsignedXdr: text().notNull(),
+    txHash: text().notNull().unique("pending_transactions_tx_hash_unique"),
+    expiresAt: moment().notNull(),
+    submittedAt: moment(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index().on(table.leaseId),
+    index().on(table.signerId),
+    uniqueIndex("one_open_transaction_per_lease_kind")
+      .on(table.leaseId, table.kind)
+      .where(sql`${table.submittedAt} is null`),
+    check("tx_hash_is_hex", sql`${table.txHash} ~ ${SHA256_HEX}`),
+  ],
 ).enableRLS();

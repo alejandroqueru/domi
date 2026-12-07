@@ -1,4 +1,11 @@
-import { canTransition, checkLeaseTerms, DEFAULT_CLAIM_PERIOD_DAYS, DEFAULT_REVIEW_PERIOD_DAYS, defaultDeposit } from "@domi/domain";
+import {
+  canTransition,
+  checkLeaseTerms,
+  DEFAULT_CLAIM_PERIOD_DAYS,
+  DEFAULT_REVIEW_PERIOD_DAYS,
+  defaultDeposit,
+  LEASE_CURRENCIES,
+} from "@domi/domain";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppDeps } from "../../deps";
@@ -15,7 +22,7 @@ const lateFeeRequest = z.discriminatedUnion("kind", [
 
 const createLeaseRequest = z.object({
   propertyId: z.string(),
-  currency: z.enum(["USD", "CRC"]),
+  currency: z.enum(LEASE_CURRENCIES),
   rentAmount: z.number().int(),
   depositAmount: z.number().int().optional(),
   paymentDay: z.number().int(),

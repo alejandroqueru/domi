@@ -3,8 +3,10 @@ import type { AppDeps } from "./deps";
 import { createAuthRoutes } from "./routes/auth";
 import { createInvitationRoutes } from "./routes/invitations";
 import { createLeaseRoutes } from "./routes/leases";
+import { createLeaseChainRoutes } from "./routes/leases/chain";
 import { createLeaseInvitationRoutes } from "./routes/leases/invitation";
 import { createPropertyRoutes } from "./routes/properties";
+import { createTransactionRoutes } from "./routes/transactions";
 
 export function createApp(deps: AppDeps) {
   return new Hono()
@@ -13,6 +15,8 @@ export function createApp(deps: AppDeps) {
     .route("/properties", createPropertyRoutes(deps))
     .route("/leases", createLeaseRoutes(deps))
     .route("/leases", createLeaseInvitationRoutes(deps))
+    .route("/leases", createLeaseChainRoutes(deps))
+    .route("/transactions", createTransactionRoutes(deps))
     .route("/invitations", createInvitationRoutes(deps));
 }
 

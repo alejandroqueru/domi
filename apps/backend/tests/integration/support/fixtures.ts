@@ -34,7 +34,7 @@ export function leaseValues(propertyId: string, hostId: string) {
   return {
     propertyId,
     hostId,
-    currency: "USD" as const,
+    currency: "USDC" as const,
     rentAmount: 4_500_000_000,
     depositAmount: 4_500_000_000,
     paymentDay: 5,
@@ -53,6 +53,28 @@ export async function insertLease(tx: Transaction) {
   }
 
   return { host, property, lease };
+}
+
+export async function insertAcceptedLease(tx: Transaction) {
+  const host = await insertUser(tx);
+  const tenant = await insertUser(tx);
+  const property = await insertProperty(tx, host.id);
+  const [lease] = await tx
+    .insert(leases)
+    .values({
+      ...leaseValues(property.id, host.id),
+      tenantId: tenant.id,
+      status: "aceptado",
+      rulesHash: fakeSha256(),
+      rulesAcceptedAt: new Date("2026-12-06T12:00:00Z"),
+    })
+    .returning();
+
+  if (!lease) {
+    throw new Error("Lease was not inserted");
+  }
+
+  return { host, tenant, property, lease };
 }
 
 export async function insertInventoryItem(tx: Transaction, leaseId: string, uploadedBy: string) {

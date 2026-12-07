@@ -15,6 +15,20 @@
       "when": 1796595616107,
       "tag": "20261206222016_evidence_rules_and_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796603654274,
+      "tag": "20261207003414_lease_currencies",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796603967372,
+      "tag": "20261207003927_pending_transactions",
+      "breakpoints": true
     }
   ]
 }

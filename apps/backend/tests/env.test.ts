@@ -1,5 +1,10 @@
+import { Keypair } from "@stellar/stellar-sdk";
 import { describe, expect, test } from "vitest";
 import { parseEnv } from "../src/env";
+
+const worker = Keypair.random();
+const sponsor = Keypair.random();
+const admin = Keypair.random().publicKey();
 
 const validEnv = {
   DATABASE_URL: "postgresql://user:secret@pooler.supabase.com:6543/postgres",
@@ -8,6 +13,16 @@ const validEnv = {
   NEXT_PUBLIC_APP_URL: "https://domi.test",
   NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co",
   SUPABASE_SERVICE_ROLE_KEY: "service-role-key",
+  NEXT_PUBLIC_STELLAR_NETWORK: "testnet",
+  NEXT_PUBLIC_STELLAR_RPC_URL: "https://soroban-testnet.stellar.org",
+  NEXT_PUBLIC_USDC_ISSUER: Keypair.random().publicKey(),
+  NEXT_PUBLIC_LEASE_CONTRACT_ID: "CAH77P4RZLVEWLKJHZMWUAEKHXOURIXBIUOLLKILYFDIJP6YOFXQHRWY",
+  TRUSTLESS_WORK_API_URL: "https://beta.api.trustlesswork.com",
+  TRUSTLESS_WORK_API_KEY: "trustless-work-key",
+  WORKER_SECRET_KEY: worker.secret(),
+  SPONSOR_SECRET_KEY: sponsor.secret(),
+  ESCROW_ADMIN_PUBLIC_KEY: admin,
+  MEDIATION_PUBLIC_KEY: Keypair.random().publicKey(),
 };
 
 describe("parseEnv", () => {
@@ -41,6 +56,31 @@ describe("parseEnv", () => {
 
   test("rejects a missing Supabase service role key", () => {
     expect(() => parseEnv({ ...validEnv, SUPABASE_SERVICE_ROLE_KEY: "" })).toThrow("SUPABASE_SERVICE_ROLE_KEY");
+  });
+
+  test("uses the Trustless Work beta API when no url is given", () => {
+    expect(parseEnv({ ...validEnv, TRUSTLESS_WORK_API_URL: undefined }).TRUSTLESS_WORK_API_URL).toBe(
+      "https://beta.api.trustlesswork.com",
+    );
+  });
+
+  test("only runs on testnet or the public network", () => {
+    expect(() => parseEnv({ ...validEnv, NEXT_PUBLIC_STELLAR_NETWORK: "futurenet" })).toThrow("NEXT_PUBLIC_STELLAR_NETWORK");
+  });
+
+  test("rejects a worker or sponsor key that is not a secret key", () => {
+    expect(() => parseEnv({ ...validEnv, WORKER_SECRET_KEY: worker.publicKey() })).toThrow("WORKER_SECRET_KEY");
+    expect(() => parseEnv({ ...validEnv, SPONSOR_SECRET_KEY: "" })).toThrow("SPONSOR_SECRET_KEY");
+  });
+
+  test("rejects a lease contract id that is not a contract address", () => {
+    expect(() => parseEnv({ ...validEnv, NEXT_PUBLIC_LEASE_CONTRACT_ID: admin })).toThrow("NEXT_PUBLIC_LEASE_CONTRACT_ID");
+  });
+
+  test("rejects a mediation key shared with the worker, the admin or the sponsor", () => {
+    for (const shared of [worker.publicKey(), admin, sponsor.publicKey()]) {
+      expect(() => parseEnv({ ...validEnv, MEDIATION_PUBLIC_KEY: shared })).toThrow("MEDIATION_PUBLIC_KEY");
+    }
   });
 
   test("ignores variables it does not use", () => {

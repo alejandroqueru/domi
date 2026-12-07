@@ -7,7 +7,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "testnet:deposit": "tsx testnet/deposit-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
@@ -22,6 +23,7 @@
     "hono": "^4.13.23",
     "postgres": "^4.2.0",
     "zod": "^4.6.7",
-    "@domi/domain": "*"
+    "@domi/domain": "*",
+    "@domi/lease-client": "*"
   }
 }

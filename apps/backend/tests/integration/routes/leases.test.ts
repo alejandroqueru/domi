@@ -54,6 +54,22 @@ describe("lease routes", () => {
     });
   });
 
+  test("only accepts leases in USDC or XLM", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const host = await insertUser(tx);
+      const property = await insertProperty(tx, host.id);
+      const cookie = await sessionCookie(host);
+      const { app } = appOn(tx);
+
+      const inColones = await app.request("/leases", jsonRequest("POST", { ...leaseTerms, propertyId: property.id, currency: "CRC" }, cookie));
+      const inXlm = await app.request("/leases", jsonRequest("POST", { ...leaseTerms, propertyId: property.id, currency: "XLM" }, cookie));
+
+      expect(inColones.status).toBe(400);
+      expect(inXlm.status).toBe(201);
+      expect(await inXlm.json()).toMatchObject({ currency: "XLM" });
+    });
+  });
+
   test("refuses a second open lease on the same apartment", async () => {
     await inRolledBackTransaction(async (tx) => {
       const { app } = appOn(tx);

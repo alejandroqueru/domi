@@ -1,10 +1,10 @@
 import type { Hono } from "hono";
 import { insertProperty, insertUser } from "../support/fixtures";
 import type { Transaction } from "../support/database";
-import { jsonRequest, sessionCookie } from "../support/app";
+import { jsonRequest, sessionCookie, withSession } from "../support/app";
 
 export const leaseTerms = {
-  currency: "USD",
+  currency: "USDC",
   rentAmount: 4_500_000_000,
   paymentDay: 5,
   startDate: "2027-01-01",
@@ -40,4 +40,13 @@ export async function inviteTenant(tx: Transaction, app: Hono, leaseId: string, 
   const tenantCookie = await sessionCookie(tenant);
 
   return { token, tenant, tenantCookie };
+}
+
+export async function acceptedLease(tx: Transaction, app: Hono) {
+  const { host, lease, hostCookie } = await createHostLease(tx, app);
+  const { token, tenant, tenantCookie } = await inviteTenant(tx, app, lease.id, hostCookie);
+  await app.request(`/invitations/${token}/accept`, withSession(tenantCookie, { method: "POST" }));
+  await app.request(`/leases/${lease.id}/accept-rules`, withSession(tenantCookie, { method: "POST" }));
+
+  return { host, hostCookie, tenant, tenantCookie, lease };
 }

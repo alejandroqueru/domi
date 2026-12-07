@@ -31,7 +31,10 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     properties: unavailable("properties"),
     leases: unavailable("leases"),
     invitations: unavailable("invitations"),
+    pendingTransactions: unavailable("pendingTransactions"),
+    escrowEvents: unavailable("escrowEvents"),
     files: unavailable("files"),
+    chain: unavailable("chain"),
     ...overrides,
   };
 }

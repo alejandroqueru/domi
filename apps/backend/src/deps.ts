@@ -1,7 +1,11 @@
+import type { LeaseCurrency } from "@domi/domain";
+import type { EscrowEventStore } from "./db/escrow-event-store";
 import type { InvitationStore } from "./db/invitation-store";
-import type { LeaseStore } from "./db/lease-store";
+import type { Lease, LeaseStore } from "./db/lease-store";
+import type { PendingTransactionStore } from "./db/pending-transaction-store";
 import type { PropertyStore } from "./db/property-store";
 import type { FileUploader } from "./lib/supabase/evidence-storage";
+import type { UnsignedTransaction } from "./lib/stellar/unsigned-transaction";
 import type { UrlSigner } from "./lib/supabase/url-signer";
 
 export type AccountSigners = { mediumThreshold: number; signers: { key: string; weight: number }[] };
@@ -14,6 +18,39 @@ export type UserStore = { findOrCreateByWallet(walletAddress: string): Promise<U
 
 export type FileStorage = { upload: FileUploader; signUrls: UrlSigner };
 
+export type LeaseChain = {
+  buildProposal(lease: Lease): Promise<UnsignedTransaction>;
+  buildAcceptance(lease: Lease): Promise<UnsignedTransaction>;
+};
+
+export type EscrowSetup = {
+  leaseId: string;
+  currency: LeaseCurrency;
+  depositAmount: number;
+  landlord: string;
+  tenant: string;
+  settlement: string;
+};
+
+export type EscrowFunding = { contractId: string; funder: string; amount: number };
+
+export type EscrowService = {
+  deploy(setup: EscrowSetup): Promise<{ contractId: string; txHash: string }>;
+  buildFunding(funding: EscrowFunding): Promise<UnsignedTransaction>;
+};
+
+export type SettlementAccounts = {
+  create(parties: { tenant: string; landlord: string }): Promise<{ address: string; txHash: string }>;
+};
+
+export type Blockchain = {
+  networkPassphrase: string;
+  lease: LeaseChain;
+  escrow: EscrowService;
+  settlements: SettlementAccounts;
+  submit(signedXdr: string): Promise<string>;
+};
+
 export type AppDeps = {
   sessionSecret: string;
   now: () => Date;
@@ -23,5 +60,8 @@ export type AppDeps = {
   properties: PropertyStore;
   leases: LeaseStore;
   invitations: InvitationStore;
+  pendingTransactions: PendingTransactionStore;
+  escrowEvents: EscrowEventStore;
   files: FileStorage;
+  chain: Blockchain;
 };

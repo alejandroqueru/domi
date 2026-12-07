@@ -1,15 +1,14 @@
-import { canStartLease, type LateFeeRule, type LeaseStatus } from "@domi/domain";
-import { and, asc, eq, getTableColumns, isNotNull } from "drizzle-orm";
+import { canStartLease, type LateFeeRule, type LeaseCurrency, type LeaseStatus } from "@domi/domain";
+import { and, asc, eq, getTableColumns, isNotNull, isNull } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Executor } from "./client";
 import { leases, properties, users } from "./schema";
 
-export type Currency = "USD" | "CRC";
-
 export type NewLease = {
   propertyId: string;
   hostId: string;
-  currency: Currency;
+  currency: LeaseCurrency;
   rentAmount: number;
   depositAmount: number;
   paymentDay: number;
@@ -29,13 +28,17 @@ export type Lease = NewLease & {
   tenantWallet: string | null;
   rulesHash: string | null;
   rulesAcceptedAt: Date | null;
+  chainProposedAt: Date | null;
+  chainAgreedAt: Date | null;
+  settlementAddress: string | null;
+  escrowContractId: string | null;
 };
 
 export type LeaseSummary = {
   id: string;
   status: LeaseStatus;
   propertyName: string;
-  currency: Currency;
+  currency: LeaseCurrency;
   rentAmount: number;
   startDate: string;
   endDate: string;
@@ -104,6 +107,10 @@ export function createLeaseStore(db: Executor) {
       tenantWallet: row.tenantWallet,
       rulesHash: row.rulesHash,
       rulesAcceptedAt: row.rulesAcceptedAt,
+      chainProposedAt: row.chainProposedAt,
+      chainAgreedAt: row.chainAgreedAt,
+      settlementAddress: row.settlementAddress,
+      escrowContractId: row.escrowContractId,
     };
   }
 
@@ -116,8 +123,38 @@ export function createLeaseStore(db: Executor) {
       .orderBy(asc(leases.createdAt));
   }
 
+  async function updated(leaseId: string, values: Partial<typeof leases.$inferInsert>, condition: SQL | undefined): Promise<boolean> {
+    const rows = await db
+      .update(leases)
+      .set(values)
+      .where(and(eq(leases.id, leaseId), condition))
+      .returning({ id: leases.id });
+
+    return rows.length > 0;
+  }
+
   return {
     findById,
+
+    markChainProposed(leaseId: string, at: Date): Promise<boolean> {
+      return updated(leaseId, { chainProposedAt: at }, and(eq(leases.status, "aceptado"), isNull(leases.chainProposedAt)));
+    },
+
+    markChainAgreed(leaseId: string, at: Date): Promise<boolean> {
+      return updated(leaseId, { chainAgreedAt: at }, and(isNotNull(leases.chainProposedAt), isNull(leases.chainAgreedAt)));
+    },
+
+    setSettlementAddress(leaseId: string, address: string): Promise<boolean> {
+      return updated(leaseId, { settlementAddress: address }, isNull(leases.settlementAddress));
+    },
+
+    setEscrowContractId(leaseId: string, contractId: string): Promise<boolean> {
+      return updated(leaseId, { escrowContractId: contractId }, isNull(leases.escrowContractId));
+    },
+
+    markDeposited(leaseId: string): Promise<boolean> {
+      return updated(leaseId, { status: "depositado" }, and(eq(leases.status, "aceptado"), isNotNull(leases.escrowContractId)));
+    },
 
     async create(input: NewLease): Promise<Lease | null> {
       const id = await db.transaction(async (tx) => {

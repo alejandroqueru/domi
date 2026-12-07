@@ -1,18 +1,24 @@
 import { createApp } from "../../../src/app";
+import { createEscrowEventStore } from "../../../src/db/escrow-event-store";
 import { createInvitationStore } from "../../../src/db/invitation-store";
 import { createLeaseStore } from "../../../src/db/lease-store";
+import { createPendingTransactionStore } from "../../../src/db/pending-transaction-store";
 import { createPropertyStore } from "../../../src/db/property-store";
 import { createUserStore } from "../../../src/db/user-store";
-import type { User } from "../../../src/deps";
+import type { Blockchain, User } from "../../../src/deps";
 import { issueSessionToken, SESSION_COOKIE } from "../../../src/lib/auth/session";
 import type { FileUploader } from "../../../src/lib/supabase/evidence-storage";
 import { TEST_NOW, TEST_SESSION_SECRET, testDeps } from "../../support/deps";
+import { fakeChain } from "./chain";
 import type { Transaction } from "./database";
 
 export const TEST_APP_URL = "https://domi.test";
 
-export function appOn(tx: Transaction, now: () => Date = () => TEST_NOW) {
+type AppOptions = { now?: () => Date; chain?: Blockchain };
+
+export function appOn(tx: Transaction, options: AppOptions = {}) {
   const uploads: Parameters<FileUploader>[0][] = [];
+  const now = options.now ?? (() => TEST_NOW);
 
   const app = createApp(
     testDeps({
@@ -22,6 +28,9 @@ export function appOn(tx: Transaction, now: () => Date = () => TEST_NOW) {
       properties: createPropertyStore(tx),
       leases: createLeaseStore(tx),
       invitations: createInvitationStore(tx),
+      pendingTransactions: createPendingTransactionStore(tx),
+      escrowEvents: createEscrowEventStore(tx),
+      chain: options.chain ?? fakeChain().chain,
       files: {
         upload: async (file) => {
           uploads.push(file);

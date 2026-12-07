@@ -9,7 +9,7 @@ function newLease(propertyId: string, hostId: string): NewLease {
   return {
     propertyId,
     hostId,
-    currency: "USD",
+    currency: "USDC",
     rentAmount: 4_500_000_000,
     depositAmount: 4_500_000_000,
     paymentDay: 5,

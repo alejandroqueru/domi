@@ -34,6 +34,9 @@ export async function leaseResponse(
     tenantWallet: lease.tenantWallet,
     rulesHash: lease.rulesHash,
     rulesAcceptedAt: lease.rulesAcceptedAt,
+    chainProposedAt: lease.chainProposedAt,
+    chainAgreedAt: lease.chainAgreedAt,
+    escrowContractId: lease.escrowContractId,
     ...(role === "host" ? { openInvitationExpiresAt: view.openInvitationExpiresAt } : {}),
     property: await propertyResponse(view.property, signUrls),
   };
