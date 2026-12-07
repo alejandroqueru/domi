@@ -14,6 +14,12 @@ export function hashClaimEvidence(evidence: ClaimEvidenceSummary): string {
   return sha256Of({ ...evidence, sha256s: [...evidence.sha256s].sort() });
 }
 
+export type RentDecisionSummary = { leaseId: string; month: string; confirmed: boolean; summary: string };
+
+export function hashRentDecision(decision: RentDecisionSummary): string {
+  return sha256Of(decision);
+}
+
 export function hashClaimDecision(decision: ClaimDecisionSummary): string {
   return sha256Of(decision);
 }

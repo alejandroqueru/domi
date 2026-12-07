@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
+import type { LeaseCurrency } from "@domi/domain";
 import { createBlockchain } from "../src/blockchain";
 import type { Lease } from "../src/db/lease-store";
 import { parseEnv } from "../src/env";
@@ -37,7 +38,6 @@ export function signedBy(xdr: string, signer: Keypair): string {
 }
 
 const terms = {
-  currency: "USDC" as const,
   rentAmount: ONE_UNIT,
   depositAmount: ONE_UNIT,
   paymentDay: 28,
@@ -49,11 +49,12 @@ const terms = {
   lateFeeGraceDays: 0,
 };
 
-export async function fundedLease() {
+export async function fundedLease(currency: LeaseCurrency = "USDC") {
   const leaseId = randomUUID();
 
   const lease: Lease = {
     ...terms,
+    currency,
     id: leaseId,
     propertyId: randomUUID(),
     hostId: randomUUID(),
@@ -63,6 +64,7 @@ export async function fundedLease() {
     tenantWallet: tenant.publicKey(),
     rulesHash: hashLeaseRules({
       ...terms,
+      currency,
       templateVersion: RULES_TEMPLATE_VERSION,
       leaseId,
       hostWallet: landlord.publicKey(),

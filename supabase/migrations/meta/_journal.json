@@ -78,6 +78,13 @@
       "when": 1796610534412,
       "tag": "20261207022854_test_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796610958197,
+      "tag": "20261207023558_rent_payment_decisions",
+      "breakpoints": true
     }
   ]
 }

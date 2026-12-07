@@ -34,6 +34,15 @@ export async function applyRent(deps: AppDeps, pending: PendingTransaction, txHa
     throw new Error(`Rent of ${month} for lease ${lease.id} has no receipt to confirm`);
   }
 
-  await deps.rent.confirmExternal(lease.id, month, paidStatus(lease, month, payment.paidAt), txHash, deps.now());
+  const status = paidStatus(lease, month, payment.paidAt);
+
+  if (pending.kind === "decide_rent") {
+    await deps.rent.confirmByPlatform(lease.id, month, status, txHash, deps.now());
+    await deps.escrowEvents.record({ leaseId: lease.id, kind: "rent_decided", txHash, details: { month } });
+
+    return;
+  }
+
+  await deps.rent.confirmExternal(lease.id, month, status, txHash, deps.now());
   await deps.escrowEvents.record({ leaseId: lease.id, kind: "rent_confirmed", txHash, details: { month } });
 }

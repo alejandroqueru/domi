@@ -7,6 +7,7 @@ import type {
   EscrowSetup,
   EvidenceRecord,
   ExternalRentConfirmation,
+  RentPaymentDecision,
   RentPaymentRequest,
 } from "../../../src/deps";
 import { describeUnsigned } from "../../../src/lib/stellar/unsigned-transaction";
@@ -28,10 +29,11 @@ export type ChainCalls = {
   resolutions: EscrowResolution[];
   rentPayments: RentPaymentRequest[];
   rentConfirmations: ExternalRentConfirmation[];
+  paymentDecisions: RentPaymentDecision[];
 };
 
 export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean; now?: () => Date } = {}) {
-  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [], disputes: [], resolutions: [], rentPayments: [], rentConfirmations: [] };
+  const calls: ChainCalls = { settlements: [], deployments: [], fundings: [], submitted: [], evidence: [], decisions: [], releases: [], outcomes: [], disputes: [], resolutions: [], rentPayments: [], rentConfirmations: [], paymentDecisions: [] };
   const unsigned = (source: string) => describeUnsigned(unsignedPayment(source, options.now?.() ?? TEST_NOW), TEST_NETWORK);
 
   const chain: Blockchain = {
@@ -58,6 +60,11 @@ export function fakeChain(options: { failSubmit?: boolean; failOutcome?: boolean
         calls.rentConfirmations.push(confirmation);
 
         return unsigned(confirmation.landlord);
+      },
+      buildPaymentDecision: async (decision) => {
+        calls.paymentDecisions.push(decision);
+
+        return unsigned(decision.mediator);
       },
       recordDepositOutcome: async (outcome) => {
         if (options.failOutcome) {

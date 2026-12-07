@@ -17,6 +17,7 @@ export type EscrowEventKind =
   | "deposit_split"
   | "rent_paid"
   | "rent_confirmed"
+  | "rent_decided"
   | "deposit_outcome_recorded";
 
 export type EscrowEvent = {

@@ -110,6 +110,7 @@ Los meses van del mes de inicio al de fin del contrato (`YYYY-MM`). Se paga en l
 | `POST /leases/:id/rent/:month/pay` | Inquilino | Con el alquiler activo, arma `pay_rent` en Domi Lease (el dinero va directo al propietario). Al enviarla, el mes queda pagado. 409 si ya está pagado. |
 | `POST /leases/:id/rent/:month/receipt` | Inquilino | Pago fuera de la app (`multipart`: `file` en foto, PDF o XML de Hacienda, y `paidAt` en ISO). El mes queda `pendiente_confirmacion`. |
 | `POST /leases/:id/rent/:month/confirm` | Anfitrión | Arma `confirm_external_payment` con la fecha de pago y la huella del comprobante. Al enviarla, el mes queda pagado y confirmado por el propietario. |
+| `POST /leases/:id/rent/:month/decision-request` | Inquilino | Si el anfitrión no confirmó el comprobante en 7 días, pide que decida la plataforma. 409 con `landlord_still_has_time` o `nothing_to_decide`. |
 
 ### Liquidación final del depósito
 
@@ -134,6 +135,8 @@ Solo la cuenta de `MEDIATION_PUBLIC_KEY` entra a estas rutas (inicia sesión con
 | `GET /mediation/claims/:id` | El reclamo con su evidencia y el estado del alquiler. |
 | `POST /mediation/claims/:id/decision` | Con `{ decidedFor: "tenant" \| "landlord", summary }` (motivo de 20 a 2000 caracteres) arma `record_claim_decision` con el hash del motivo para que el mediador lo firme. Al enviarlo: a favor del inquilino, se devuelve el 100% y el alquiler queda `cancelado`; a favor del propietario, el alquiler pasa a `activo`. |
 | `POST /mediation/claims/:id/refund` | Reintenta la devolución si la decisión quedó registrada pero la devolución falló. |
+| `GET /mediation/rent-payments` | Pagos de renta que un inquilino pidió decidir. |
+| `POST /mediation/rent-payments/:leaseId/:month/decision` | Con `{ confirmed, summary }`. Si confirma, arma `record_payment_decision` con la huella del comprobante y del motivo para que el mediador lo firme; al enviarlo, el mes queda pagado y confirmado por la plataforma. Si rechaza, el mes vuelve a quedar sin pagar (`lastReceiptRejected: true`) y el inquilino puede pagar en la app o subir otro comprobante. |
 | `GET /mediation/settlements` | Repartos que una parte pidió mediar. |
 | `POST /mediation/settlements/:leaseId/transaction` | Arma el mismo reparto ya acordado para que lo firme el mediador (peso 2) y lo envíe por `POST /transactions/:id/submit`. Al enviarlo se registra el destino en Domi Lease y el alquiler queda `liberado`. |
 
@@ -170,7 +173,7 @@ Pruebas en testnet con las cuentas de prueba:
 
 - `npm run testnet:deposit -w @domi/backend`: depósito, entrada, reclamo de entrega, decisión del mediador y devolución del 100%.
 - `npm run testnet:settlement -w @domi/backend`: disputa técnica, reparto firmado por separado por inquilino y propietario y registro del reparto en Domi Lease.
-- `npm run testnet:rent -w @domi/backend`: pago de renta en la app y confirmación de un pago por SINPE.
+- `npm run testnet:rent -w @domi/backend`: con un alquiler en XLM, pago de renta en la app, confirmación de un pago por SINPE y decisión del mediador sobre un pago no confirmado.
 
 ## Base de datos
 

@@ -84,6 +84,17 @@ export function createLeaseChain(config: ChainConfig): LeaseChain {
         }),
       ),
 
+    buildPaymentDecision: (decision) =>
+      unsigned(
+        clientFor(decision.mediator).record_payment_decision({
+          lease_id: leaseIdBytes(decision.leaseId),
+          month: chainMonth(decision.month),
+          paid_at: BigInt(Math.floor(decision.paidAt.getTime() / MILLISECONDS_PER_SECOND)),
+          receipt_hash: Buffer.from(decision.receiptHash, "hex"),
+          reason_hash: Buffer.from(decision.reasonHash, "hex"),
+        }),
+      ),
+
     async recordDepositOutcome(outcome: DepositOutcomeRecord) {
       const assembled = await operatorClient.record_deposit_outcome({
         lease_id: leaseIdBytes(outcome.leaseId),

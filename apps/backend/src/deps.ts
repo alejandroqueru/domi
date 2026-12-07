@@ -32,6 +32,8 @@ export type RentPaymentRequest = { leaseId: string; tenant: string; month: strin
 
 export type ExternalRentConfirmation = { leaseId: string; landlord: string; month: string; paidAt: Date; receiptHash: string };
 
+export type RentPaymentDecision = { leaseId: string; month: string; paidAt: Date; receiptHash: string; reasonHash: string; mediator: string };
+
 export type DepositOutcomeRecord = { leaseId: string; escrow: string; toTenant: number; toLandlord: number };
 
 export type LeaseChain = {
@@ -41,6 +43,7 @@ export type LeaseChain = {
   buildClaimDecision(decision: ClaimDecisionRecord): Promise<UnsignedTransaction>;
   buildRentPayment(payment: RentPaymentRequest): Promise<UnsignedTransaction>;
   buildExternalConfirmation(confirmation: ExternalRentConfirmation): Promise<UnsignedTransaction>;
+  buildPaymentDecision(decision: RentPaymentDecision): Promise<UnsignedTransaction>;
   recordDepositOutcome(outcome: DepositOutcomeRecord): Promise<string>;
 };
 

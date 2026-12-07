@@ -1,4 +1,4 @@
-import { leaseMonths } from "@domi/domain";
+import { addPeriods, CLAIM_RESPONSE_PERIOD, hasPassed, leaseMonths } from "@domi/domain";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -8,7 +8,7 @@ import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { MAX_PHOTO_BYTES, RECEIPT_TYPES } from "../uploads";
 import { leaseViewFor } from "./lease-access";
 import { pendingResponse } from "./pending-response";
-import { isLeaseMonth, rentMonthView } from "./rent-month";
+import { activePayment, isLeaseMonth, rentMonthView } from "./rent-month";
 
 const PAYABLE_STATUSES = ["activo", "finalizado", "en_reclamo"];
 const paidAt = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
@@ -21,7 +21,9 @@ export function createRentRoutes(deps: AppDeps) {
       return null;
     }
 
-    return { ...view, month, payment: await deps.rent.findByMonth(view.lease.id, month) };
+    const stored = await deps.rent.findByMonth(view.lease.id, month);
+
+    return { ...view, month, stored, payment: activePayment(stored) };
   }
 
   return new Hono<{ Variables: UserVariables }>()
@@ -45,11 +47,11 @@ export function createRentRoutes(deps: AppDeps) {
         return context.json({ error: "month_not_found" }, 404);
       }
 
-      const receipt = view.payment?.receipt ?? null;
+      const receipt = view.stored?.receipt ?? null;
       const [url] = receipt ? await deps.files.signUrls(EVIDENCE_BUCKET, [receipt.storagePath]) : [];
 
       return context.json({
-        ...rentMonthView(view.lease, view.month, view.payment, deps.now()),
+        ...rentMonthView(view.lease, view.month, view.stored, deps.now()),
         receipt: receipt ? { sha256: receipt.sha256, uploadedAt: receipt.uploadedAt, url: url ?? "" } : null,
       });
     })
@@ -136,6 +138,32 @@ export function createRentRoutes(deps: AppDeps) {
         return context.json(rentMonthView(view.lease, view.month, payment, deps.now()), 201);
       },
     )
+    .post("/:id/rent/:month/decision-request", async (context) => {
+      const view = await monthView(context.req.param("id"), context.req.param("month"), context.get("user").id);
+
+      if (!view) {
+        return context.json({ error: "month_not_found" }, 404);
+      }
+
+      if (view.role !== "tenant") {
+        return context.json({ error: "only_tenant" }, 403);
+      }
+
+      const payment = view.payment;
+
+      if (payment?.status !== "pendiente_confirmacion" || !payment.receipt || payment.decisionRequestedAt) {
+        return context.json({ error: "nothing_to_decide" }, 409);
+      }
+
+      if (!hasPassed(addPeriods(payment.receipt.uploadedAt, CLAIM_RESPONSE_PERIOD, deps.timeScale), deps.now())) {
+        return context.json({ error: "landlord_still_has_time" }, 409);
+      }
+
+      await deps.rent.requestDecision(view.lease.id, view.month, deps.now());
+      const saved = await deps.rent.findByMonth(view.lease.id, view.month);
+
+      return context.json(rentMonthView(view.lease, view.month, saved, deps.now()));
+    })
     .post("/:id/rent/:month/confirm", async (context) => {
       const user = context.get("user");
       const view = await monthView(context.req.param("id"), context.req.param("month"), user.id);

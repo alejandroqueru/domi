@@ -43,7 +43,7 @@ export async function applySubmitted(deps: AppDeps, pending: PendingTransaction,
     return;
   }
 
-  if (pending.kind === "pay_rent" || pending.kind === "confirm_rent") {
+  if (pending.kind === "pay_rent" || pending.kind === "confirm_rent" || pending.kind === "decide_rent") {
     await applyRent(deps, pending, txHash);
 
     return;

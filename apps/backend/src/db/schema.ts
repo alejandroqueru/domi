@@ -48,6 +48,7 @@ export const PENDING_TRANSACTION_KINDS = [
   "settle_deposit",
   "pay_rent",
   "confirm_rent",
+  "decide_rent",
 ] as const;
 export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING_TRANSACTION_KINDS);
 
@@ -212,6 +213,10 @@ export const rentPayments = pgTable(
     paidAt: moment(),
     confirmedBy: paymentConfirmer(),
     confirmedAt: moment(),
+    decisionRequestedAt: moment(),
+    rejectedAt: moment(),
+    decisionSummary: text(),
+    reasonHash: text(),
     createdAt: createdAt(),
   },
   (table) => [

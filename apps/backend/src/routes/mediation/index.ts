@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Claim } from "../../db/claim-store";
 import type { AppDeps } from "../../deps";
-import { hashClaimDecision } from "../../lib/claims/claim-hashes";
+import { hashClaimDecision, hashRentDecision } from "../../lib/claims/claim-hashes";
 import { requireMediator } from "../../middleware/require-mediator";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { claimResponse } from "../claims/claim-response";
@@ -13,6 +13,11 @@ import { buildSplit } from "../leases/deposit-closing";
 import { pendingResponse } from "../leases/pending-response";
 import { settlementResponse } from "../leases/settlement-response";
 import { isUuid, readJson } from "../request";
+
+const rentDecisionRequest = z.object({
+  confirmed: z.boolean(),
+  summary: z.string().trim().min(20).max(2000),
+});
 
 const decisionRequest = z.object({
   decidedFor: z.enum(["tenant", "landlord"]),
@@ -102,6 +107,49 @@ export function createMediationRoutes(deps: AppDeps) {
       await refundDepositToTenant(deps, view.lease.id);
 
       return context.json({ leaseStatus: "cancelado" });
+    })
+    .get("/rent-payments", async (context) => {
+      const awaiting = await deps.rent.listAwaitingDecision();
+
+      return context.json(
+        awaiting.map((payment) => ({ leaseId: payment.leaseId, month: payment.month, amount: payment.amount, paidAt: payment.paidAt, requestedAt: payment.decisionRequestedAt })),
+      );
+    })
+    .post("/rent-payments/:leaseId/:month/decision", async (context) => {
+      const parsed = rentDecisionRequest.safeParse(await readJson(context.req));
+
+      if (!parsed.success) {
+        return context.json({ error: "invalid_decision" }, 400);
+      }
+
+      const leaseId = context.req.param("leaseId");
+      const month = context.req.param("month");
+      const payment = isUuid(leaseId) ? await deps.rent.findByMonth(leaseId, month) : null;
+
+      if (!payment?.decisionRequestedAt || payment.rejectedAt || payment.status !== "pendiente_confirmacion" || !payment.receipt || !payment.paidAt) {
+        return context.json({ error: "not_awaiting_decision" }, 409);
+      }
+
+      const draft = { summary: parsed.data.summary, reasonHash: hashRentDecision({ leaseId, month, ...parsed.data }) };
+
+      if (!parsed.data.confirmed) {
+        await deps.rent.reject(leaseId, month, draft, deps.now());
+
+        return context.json({ confirmed: false, reasonHash: draft.reasonHash });
+      }
+
+      await deps.rent.setDecision(leaseId, month, draft);
+      const transaction = await deps.chain.lease.buildPaymentDecision({
+        leaseId,
+        month,
+        paidAt: new Date(Math.min(payment.paidAt.getTime(), deps.networkNow().getTime())),
+        receiptHash: payment.receipt.sha256,
+        reasonHash: draft.reasonHash,
+        mediator: deps.mediationAddress,
+      });
+      const pending = await deps.pendingTransactions.replace({ leaseId, signerId: context.get("user").id, kind: "decide_rent", rentMonth: month, transaction });
+
+      return context.json(pendingResponse(pending), 201);
     })
     .get("/settlements", async (context) => {
       const awaiting = await deps.depositSettlements.listAwaitingMediation();
