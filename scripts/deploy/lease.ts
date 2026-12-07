@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadAccounts } from "../testnet/accounts";
-import { USDC_CONTRACT_ID } from "../testnet/config";
+import { USDC_CONTRACT_ID, XLM_CONTRACT_ID } from "../testnet/config";
 import { generateLeaseClient } from "./generate-client";
 
 const DEPLOYER = "domi-deployer";
@@ -12,7 +12,7 @@ function stellar(args: string[]): string {
   return execFileSync("stellar", args, { cwd: contractsDir, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
 }
 
-const platform = loadAccounts().mediation.publicKey();
+const accounts = loadAccounts();
 
 stellar(["keys", "generate", DEPLOYER, "--network", "testnet", "--fund", "--overwrite"]);
 stellar(["contract", "build"]);
@@ -28,9 +28,13 @@ const contractId = stellar([
   "testnet",
   "--",
   "--platform",
-  platform,
-  "--token",
+  accounts.mediation.publicKey(),
+  "--operator",
+  accounts.worker.publicKey(),
+  "--usdc",
   USDC_CONTRACT_ID,
+  "--xlm",
+  XLM_CONTRACT_ID,
 ]);
 
 generateLeaseClient(contractId);

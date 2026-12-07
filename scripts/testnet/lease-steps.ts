@@ -7,6 +7,8 @@ const LEASE_MONTHS = 12;
 
 type Step<T> = Promise<AssembledTransaction<Result<T>>>;
 
+export type LeaseCurrency = "Usdc" | "Xlm";
+
 export type ProposedLease = { leaseId: Buffer; rulesHash: Buffer; firstMonth: number };
 
 export function hashOf(label: string): Buffer {
@@ -41,6 +43,7 @@ export async function proposeTestLease(
   parties: { landlord: string; tenant: string },
   rent: bigint,
   now: Date,
+  currency: LeaseCurrency = "Usdc",
 ): Promise<ProposedLease> {
   const leaseId = randomBytes(16);
   const rulesHash = hashOf("reglas");
@@ -52,7 +55,7 @@ export async function proposeTestLease(
       lease_id: leaseId,
       terms: {
         ...parties,
-        currency: { tag: "Usd", values: undefined },
+        currency: { tag: currency, values: undefined },
         rent,
         deposit: rent,
         payment_day: 28,

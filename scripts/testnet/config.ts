@@ -15,6 +15,7 @@ export const FRIENDBOT_URL = "https://friendbot.stellar.org";
 export const TRUSTLESS_WORK_API_URL = process.env.TRUSTLESS_WORK_API_URL ?? "https://beta.api.trustlesswork.com";
 export const USDC = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5");
 export const USDC_CONTRACT_ID = USDC.contractId(NETWORK_PASSPHRASE);
+export const XLM_CONTRACT_ID = Asset.native().contractId(NETWORK_PASSPHRASE);
 
 export function requireTrustlessWorkApiKey(): string {
   const apiKey = process.env.TRUSTLESS_WORK_API_KEY;
