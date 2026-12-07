@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import type { AppDeps } from "./deps";
 import { createAuthRoutes } from "./routes/auth";
 import { createInvitationRoutes } from "./routes/invitations";
@@ -23,6 +24,15 @@ export function createApp(deps: AppDeps) {
   const clock = deps.testClock;
 
   return new Hono()
+    .onError((error, context) => {
+      if (error instanceof HTTPException && error.status === 400) {
+        return context.json({ error: "malformed_body" }, 400);
+      }
+
+      console.error(error);
+
+      return context.json({ error: "internal_error" }, 500);
+    })
     .use(async (_context, next) => {
       if (clock) {
         await clock.refresh();

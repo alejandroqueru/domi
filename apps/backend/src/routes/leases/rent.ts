@@ -9,6 +9,8 @@ import { MAX_PHOTO_BYTES, RECEIPT_TYPES } from "../uploads";
 import { leaseViewFor } from "./lease-access";
 import { pendingResponse } from "./pending-response";
 import { activePayment, isLeaseMonth, rentMonthView } from "./rent-month";
+import { rentReceiptForm } from "../form-fields";
+import { formBody } from "../validated";
 
 const PAYABLE_STATUSES = ["activo", "finalizado", "en_reclamo"];
 const paidAt = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
@@ -83,6 +85,7 @@ export function createRentRoutes(deps: AppDeps) {
     .post(
       "/:id/rent/:month/receipt",
       bodyLimit({ maxSize: MAX_PHOTO_BYTES, onError: (context) => context.json({ error: "file_too_large" }, 413) }),
+      formBody(rentReceiptForm, "invalid_receipt"),
       async (context) => {
         const user = context.get("user");
         const view = await monthView(context.req.param("id"), context.req.param("month"), user.id);

@@ -8,11 +8,13 @@ import { hashClaimEvidence } from "../../lib/claims/claim-hashes";
 import { storeFile } from "../../lib/supabase/evidence-storage";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { claimResponse } from "../claims/claim-response";
-import { readJson } from "../request";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, RECEIPT_TYPES } from "../uploads";
 import { type LeaseView, leaseViewFor } from "./lease-access";
 import { pendingResponse } from "./pending-response";
 import { isLeaseMonth, rentMonthView } from "./rent-month";
+import { jsonBody } from "../validated";
+import { repairClaimForm } from "../form-fields";
+import { formBody } from "../validated";
 
 const MAX_PHOTOS = 5;
 const lateFeeRequest = z.object({ month: z.string() });
@@ -48,12 +50,8 @@ export function createLeaseClaimRoutes(deps: AppDeps) {
 
   return new Hono<{ Variables: UserVariables }>()
     .use(requireUser(deps))
-    .post("/:id/claims/late-fee", async (context) => {
-      const parsed = lateFeeRequest.safeParse(await readJson(context.req));
-
-      if (!parsed.success) {
-        return context.json({ error: "invalid_claim" }, 400);
-      }
+    .post("/:id/claims/late-fee", jsonBody(lateFeeRequest, "invalid_claim"), async (context) => {
+      const body = context.req.valid("json");
 
       const user = context.get("user");
       const view = await leaseViewFor(deps, context.req.param("id"), user.id);
@@ -73,7 +71,7 @@ export function createLeaseClaimRoutes(deps: AppDeps) {
       }
 
       const { lease } = view;
-      const { month } = parsed.data;
+      const { month } = body;
 
       if (!isLeaseMonth(lease, month)) {
         return context.json({ error: "month_not_found" }, 404);
@@ -108,6 +106,7 @@ export function createLeaseClaimRoutes(deps: AppDeps) {
     .post(
       "/:id/claims/repair",
       bodyLimit({ maxSize: (MAX_PHOTOS + 1) * MAX_PHOTO_BYTES, onError: (context) => context.json({ error: "files_too_large" }, 413) }),
+      formBody(repairClaimForm, "invalid_claim"),
       async (context) => {
         const user = context.get("user");
         const view = await leaseViewFor(deps, context.req.param("id"), user.id);

@@ -3,8 +3,9 @@ import { z } from "zod";
 import type { AppDeps } from "../../deps";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { leaseViewFor } from "../leases/lease-access";
-import { isUuid, readJson } from "../request";
+import { isUuid } from "../request";
 import { orderResponse } from "./order-response";
+import { jsonBody } from "../validated";
 
 const MIN_DOLLARS = 20;
 const MAX_DOLLARS = 2000;
@@ -32,21 +33,17 @@ export function createRampRoutes(deps: AppDeps) {
       return context.json({ ok: true });
     })
     .use(requireUser(deps))
-    .post("/orders", async (context) => {
+    .post("/orders", jsonBody(orderRequest, "invalid_order"), async (context) => {
       const ramps = deps.ramps;
 
       if (!ramps) {
         return context.json({ error: "ramps_not_configured" }, 503);
       }
 
-      const parsed = orderRequest.safeParse(await readJson(context.req));
-
-      if (!parsed.success) {
-        return context.json({ error: "invalid_order" }, 400);
-      }
+      const body = context.req.valid("json");
 
       const user = context.get("user");
-      const { leaseId } = parsed.data;
+      const { leaseId } = body;
 
       if (leaseId && !(await leaseViewFor(deps, leaseId, user.id))) {
         return context.json({ error: "lease_not_found" }, 404);
@@ -57,7 +54,7 @@ export function createRampRoutes(deps: AppDeps) {
         leaseId: leaseId ?? null,
         walletAddress: user.walletAddress,
         currencyCode: deps.rampCurrency,
-        fiatCents: parsed.data.dollars * CENTS_PER_DOLLAR,
+        fiatCents: body.dollars * CENTS_PER_DOLLAR,
       });
       const widgetUrl = ramps.widgetUrl({ ...order, fiatCents: order.fiatCents ?? 0 });
 

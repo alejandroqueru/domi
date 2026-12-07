@@ -3,20 +3,17 @@ import { z } from "zod";
 import type { AppDeps } from "../../deps";
 import { isSignedVersionOf } from "../../lib/stellar/unsigned-transaction";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
-import { isUuid, readJson } from "../request";
+import { isUuid } from "../request";
 import { applySubmitted } from "./effects";
+import { jsonBody } from "../validated";
 
 const submitRequest = z.object({ signedXdr: z.string().min(1) });
 
 export function createTransactionRoutes(deps: AppDeps) {
   return new Hono<{ Variables: UserVariables }>()
     .use(requireUser(deps))
-    .post("/:id/submit", async (context) => {
-      const parsed = submitRequest.safeParse(await readJson(context.req));
-
-      if (!parsed.success) {
-        return context.json({ error: "invalid_transaction" }, 400);
-      }
+    .post("/:id/submit", jsonBody(submitRequest, "invalid_transaction"), async (context) => {
+      const body = context.req.valid("json");
 
       const id = context.req.param("id");
       const pending = isUuid(id) ? await deps.pendingTransactions.findById(id) : null;
@@ -33,7 +30,7 @@ export function createTransactionRoutes(deps: AppDeps) {
         return context.json({ error: "transaction_expired" }, 410);
       }
 
-      if (!isSignedVersionOf(parsed.data.signedXdr, pending.txHash, deps.chain.networkPassphrase)) {
+      if (!isSignedVersionOf(body.signedXdr, pending.txHash, deps.chain.networkPassphrase)) {
         return context.json({ error: "transaction_mismatch" }, 422);
       }
 
@@ -44,7 +41,7 @@ export function createTransactionRoutes(deps: AppDeps) {
       let txHash: string;
 
       try {
-        txHash = await deps.chain.submit(parsed.data.signedXdr);
+        txHash = await deps.chain.submit(body.signedXdr);
       } catch (error) {
         await deps.pendingTransactions.release(pending.id);
         console.error(`Submitting transaction ${pending.id} failed`, error);

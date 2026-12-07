@@ -1,5 +1,7 @@
+import { zValidator } from "@hono/zod-validator";
 import type { Context } from "hono";
 import { z } from "zod";
+import { inventoryPhotoForm } from "../form-fields";
 import { PHOTO_TYPES } from "../uploads";
 
 const MAX_SPACE_LENGTH = 60;
@@ -8,6 +10,14 @@ const MAX_NOTE_LENGTH = 500;
 const fields = z.object({
   space: z.string().trim().min(1).max(MAX_SPACE_LENGTH),
   note: z.string().trim().max(MAX_NOTE_LENGTH).optional(),
+});
+
+export const inventoryPhotoBody = zValidator("form", inventoryPhotoForm, (result, context) => {
+  if (!result.success) {
+    const fileIsWrong = result.error.issues.some((issue) => issue.path[0] === "file");
+
+    return context.json({ error: fileIsWrong ? "photo_missing" : "invalid_space" }, 400);
+  }
 });
 
 export type InventoryPhoto = { bytes: Uint8Array; contentType: string; space: string; note: string | null };

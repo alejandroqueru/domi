@@ -12,7 +12,8 @@ import { findClaim } from "../claims/claim-access";
 import { buildSplit } from "../leases/deposit-closing";
 import { pendingResponse } from "../leases/pending-response";
 import { settlementResponse } from "../leases/settlement-response";
-import { isUuid, readJson } from "../request";
+import { isUuid } from "../request";
+import { jsonBody } from "../validated";
 
 const rentDecisionRequest = z.object({
   confirmed: z.boolean(),
@@ -55,12 +56,8 @@ export function createMediationRoutes(deps: AppDeps) {
         inventory: { entry: entry.length, annexes: annexes.length },
       });
     })
-    .post("/claims/:id/decision", async (context) => {
-      const parsed = decisionRequest.safeParse(await readJson(context.req));
-
-      if (!parsed.success) {
-        return context.json({ error: "invalid_decision" }, 400);
-      }
+    .post("/claims/:id/decision", jsonBody(decisionRequest, "invalid_decision"), async (context) => {
+      const body = context.req.valid("json");
 
       const view = await findClaim(deps, context.req.param("id"));
 
@@ -72,8 +69,8 @@ export function createMediationRoutes(deps: AppDeps) {
         return context.json({ error: "not_awaiting_mediation" }, 409);
       }
 
-      const reasonHash = hashClaimDecision({ claimId: view.claim.id, ...parsed.data });
-      await deps.claims.setDecision(view.claim.id, { decidedFor: parsed.data.decidedFor, summary: parsed.data.summary, reasonHash });
+      const reasonHash = hashClaimDecision({ claimId: view.claim.id, ...body });
+      await deps.claims.setDecision(view.claim.id, { decidedFor: body.decidedFor, summary: body.summary, reasonHash });
 
       const transaction = await deps.chain.lease.buildClaimDecision({
         leaseId: view.lease.id,
@@ -115,12 +112,8 @@ export function createMediationRoutes(deps: AppDeps) {
         awaiting.map((payment) => ({ leaseId: payment.leaseId, month: payment.month, amount: payment.amount, paidAt: payment.paidAt, requestedAt: payment.decisionRequestedAt })),
       );
     })
-    .post("/rent-payments/:leaseId/:month/decision", async (context) => {
-      const parsed = rentDecisionRequest.safeParse(await readJson(context.req));
-
-      if (!parsed.success) {
-        return context.json({ error: "invalid_decision" }, 400);
-      }
+    .post("/rent-payments/:leaseId/:month/decision", jsonBody(rentDecisionRequest, "invalid_decision"), async (context) => {
+      const body = context.req.valid("json");
 
       const leaseId = context.req.param("leaseId");
       const month = context.req.param("month");
@@ -130,9 +123,9 @@ export function createMediationRoutes(deps: AppDeps) {
         return context.json({ error: "not_awaiting_decision" }, 409);
       }
 
-      const draft = { summary: parsed.data.summary, reasonHash: hashRentDecision({ leaseId, month, ...parsed.data }) };
+      const draft = { summary: body.summary, reasonHash: hashRentDecision({ leaseId, month, ...body }) };
 
-      if (!parsed.data.confirmed) {
+      if (!body.confirmed) {
         await deps.rent.reject(leaseId, month, draft, deps.now());
 
         return context.json({ confirmed: false, reasonHash: draft.reasonHash });

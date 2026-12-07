@@ -11,9 +11,10 @@ import { z } from "zod";
 import type { AppDeps } from "../../deps";
 import { hashLeaseRules, RULES_TEMPLATE_VERSION } from "../../lib/leases/rules-hash";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
-import { isUuid, readJson } from "../request";
+import { isUuid } from "../request";
 import { leaseViewFor } from "./lease-access";
 import { leaseResponse } from "./lease-response";
+import { jsonBody } from "../validated";
 
 const lateFeeRequest = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("fixed"), amount: z.number().int() }),
@@ -37,14 +38,10 @@ const createLeaseRequest = z.object({
 export function createLeaseRoutes(deps: AppDeps) {
   return new Hono<{ Variables: UserVariables }>()
     .use(requireUser(deps))
-    .post("/", async (context) => {
-      const parsed = createLeaseRequest.safeParse(await readJson(context.req));
+    .post("/", jsonBody(createLeaseRequest, "invalid_lease"), async (context) => {
+      const body = context.req.valid("json");
 
-      if (!parsed.success) {
-        return context.json({ error: "invalid_lease" }, 400);
-      }
-
-      const { propertyId, depositAmount, ...request } = parsed.data;
+      const { propertyId, depositAmount, ...request } = body;
       const hostId = context.get("user").id;
       const property = isUuid(propertyId) ? await deps.properties.findById(propertyId) : null;
 

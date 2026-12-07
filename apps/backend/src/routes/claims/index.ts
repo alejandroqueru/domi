@@ -7,6 +7,8 @@ import { MAX_PHOTO_BYTES, RECEIPT_TYPES } from "../uploads";
 import { claimForParty, responderOf } from "./claim-access";
 import { claimResponse } from "./claim-response";
 import { refundDepositToTenant } from "./refund";
+import { receiptForm } from "../form-fields";
+import { formBody } from "../validated";
 
 const LEASE_CLAIM_TYPES: readonly string[] = ["multa_atraso", "arreglo"];
 
@@ -110,6 +112,7 @@ export function createClaimRoutes(deps: AppDeps) {
     .post(
       "/:id/payment",
       bodyLimit({ maxSize: MAX_PHOTO_BYTES, onError: (context) => context.json({ error: "file_too_large" }, 413) }),
+      formBody(receiptForm, "invalid_receipt"),
       async (context) => {
         const user = context.get("user");
         const view = await leaseClaimForTenant(context.req.param("id"), user.id);

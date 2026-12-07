@@ -11,6 +11,8 @@ import { MAX_PHOTO_BYTES, PHOTO_TYPES } from "../uploads";
 import { leaseViewFor } from "./lease-access";
 import { pendingResponse } from "./pending-response";
 import { reviewDeadline } from "./review-deadline";
+import { deliveryClaimForm } from "../form-fields";
+import { formBody } from "../validated";
 
 const MAX_FILES = 5;
 const description = z.string().trim().min(10).max(1000);
@@ -19,6 +21,7 @@ export function createDeliveryClaimRoutes(deps: AppDeps) {
   return new Hono<{ Variables: UserVariables }>().use(requireUser(deps)).post(
     "/:id/claims/delivery",
     bodyLimit({ maxSize: MAX_FILES * MAX_PHOTO_BYTES, onError: (context) => context.json({ error: "files_too_large" }, 413) }),
+    formBody(deliveryClaimForm, "invalid_claim"),
     async (context) => {
       const user = context.get("user");
       const view = await leaseViewFor(deps, context.req.param("id"), user.id);

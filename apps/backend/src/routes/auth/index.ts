@@ -8,6 +8,7 @@ import { createChallenge, readChallenge } from "../../lib/auth/challenge";
 import { issueSessionToken, SESSION_COOKIE, SESSION_MAX_AGE } from "../../lib/auth/session";
 import { verifyWalletSignature } from "../../lib/auth/wallet-signature";
 import { requireUser } from "../../middleware/require-user";
+import { jsonBody } from "../validated";
 
 const stellarAddress = z.string().refine((value) => StrKey.isValidEd25519PublicKey(value), "Invalid Stellar address");
 
@@ -23,23 +24,15 @@ const verifyRequest = z.object({
 
 export function createAuthRoutes(deps: AppDeps) {
   return new Hono()
-    .post("/challenge", async (context) => {
-      const parsed = challengeRequest.safeParse(await context.req.json());
+    .post("/challenge", jsonBody(challengeRequest, "invalid_address"), async (context) => {
+      const body = context.req.valid("json");
 
-      if (!parsed.success) {
-        return context.json({ error: "invalid_address" }, 400);
-      }
-
-      return context.json(createChallenge(parsed.data.address, deps.now(), deps.sessionSecret));
+      return context.json(createChallenge(body.address, deps.now(), deps.sessionSecret));
     })
-    .post("/verify", async (context) => {
-      const parsed = verifyRequest.safeParse(await context.req.json());
+    .post("/verify", jsonBody(verifyRequest, "invalid_request"), async (context) => {
+      const body = context.req.valid("json");
 
-      if (!parsed.success) {
-        return context.json({ error: "invalid_request" }, 400);
-      }
-
-      const request = parsed.data;
+      const request = body;
       const challenge = readChallenge(request, deps.sessionSecret, deps.now());
 
       if (!challenge.ok) {

@@ -5,8 +5,11 @@ import { z } from "zod";
 import type { AppDeps } from "../../deps";
 import { PROPERTY_PHOTOS_BUCKET, planFile, storeFile } from "../../lib/supabase/evidence-storage";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
-import { isUuid, readJson } from "../request";
+import { isUuid } from "../request";
 import { propertyResponse } from "./property-response";
+import { jsonBody } from "../validated";
+import { photoForm } from "../form-fields";
+import { formBody } from "../validated";
 
 
 const requiredText = z.string().trim().min(1);
@@ -34,14 +37,10 @@ export function createPropertyRoutes(deps: AppDeps) {
 
   return new Hono<{ Variables: UserVariables }>()
     .use(requireUser(deps))
-    .post("/", async (context) => {
-      const parsed = propertyRequest.safeParse(await readJson(context.req));
+    .post("/", jsonBody(propertyRequest, "invalid_property"), async (context) => {
+      const body = context.req.valid("json");
 
-      if (!parsed.success) {
-        return context.json({ error: "invalid_property" }, 400);
-      }
-
-      const property = await deps.properties.create(context.get("user").id, parsed.data);
+      const property = await deps.properties.create(context.get("user").id, body);
 
       return context.json(await propertyResponse(property, deps.files.signUrls), 201);
     })
@@ -59,26 +58,23 @@ export function createPropertyRoutes(deps: AppDeps) {
 
       return context.json(await propertyResponse(property, deps.files.signUrls));
     })
-    .patch("/:id", async (context) => {
+    .patch("/:id", jsonBody(propertyRequest, "invalid_property"), async (context) => {
       const property = await findOwnProperty(context.req.param("id"), context.get("user").id);
 
       if (!property) {
         return context.json({ error: "property_not_found" }, 404);
       }
 
-      const parsed = propertyRequest.safeParse(await readJson(context.req));
+      const body = context.req.valid("json");
 
-      if (!parsed.success) {
-        return context.json({ error: "invalid_property" }, 400);
-      }
-
-      const updated = await deps.properties.update(property.id, parsed.data);
+      const updated = await deps.properties.update(property.id, body);
 
       return context.json(await propertyResponse(updated, deps.files.signUrls));
     })
     .post(
       "/:id/photos",
       bodyLimit({ maxSize: MAX_PHOTO_BYTES, onError: (context) => context.json({ error: "photo_too_large" }, 413) }),
+      formBody(photoForm, "photo_missing"),
       async (context) => {
         const property = await findOwnProperty(context.req.param("id"), context.get("user").id);
 
@@ -115,15 +111,14 @@ export function createPropertyRoutes(deps: AppDeps) {
         return context.json({ id: photo.id, position: photo.position, url: url ?? "" }, 201);
       },
     )
-    .put("/:id/photos/order", async (context) => {
+    .put("/:id/photos/order", jsonBody(photoOrderRequest, "invalid_photo_order"), async (context) => {
       const property = await findOwnProperty(context.req.param("id"), context.get("user").id);
 
       if (!property) {
         return context.json({ error: "property_not_found" }, 404);
       }
 
-      const parsed = photoOrderRequest.safeParse(await readJson(context.req));
-      const isReordered = parsed.success && (await deps.properties.reorderPhotos(property.id, parsed.data.photoIds));
+      const isReordered = await deps.properties.reorderPhotos(property.id, context.req.valid("json").photoIds);
 
       if (!isReordered) {
         return context.json({ error: "invalid_photo_order" }, 400);

@@ -2,6 +2,9 @@
   "name": "@domi/backend",
   "private": true,
   "type": "module",
+  "exports": {
+    "./client": "./src/client.ts"
+  },
   "scripts": {
     "dev": "tsx watch src/dev.ts",
     "test": "vitest run",
@@ -18,14 +21,15 @@
     "tsx": "^4.23.15"
   },
   "dependencies": {
+    "@domi/domain": "*",
+    "@domi/lease-client": "*",
     "@hono/node-server": "^2.1.11",
+    "@hono/zod-validator": "^0.9.1",
     "@stellar/stellar-sdk": "^16.4.1",
     "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "postgres": "^4.2.0",
-    "zod": "^4.6.7",
-    "@domi/domain": "*",
-    "@domi/lease-client": "*"
+    "zod": "^4.6.7"
   }
 }

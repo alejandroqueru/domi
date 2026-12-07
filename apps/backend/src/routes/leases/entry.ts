@@ -8,7 +8,7 @@ import { hashInventoryManifest } from "../../lib/leases/inventory-manifest";
 import { EVIDENCE_BUCKET, planFile, storeFile } from "../../lib/supabase/evidence-storage";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { MAX_PHOTO_BYTES } from "../uploads";
-import { readInventoryPhoto } from "./inventory-photo";
+import { inventoryPhotoBody, readInventoryPhoto } from "./inventory-photo";
 import { leaseViewFor } from "./lease-access";
 import { pendingResponse } from "./pending-response";
 import { reviewDeadline } from "./review-deadline";
@@ -81,7 +81,7 @@ export function createLeaseEntryRoutes(deps: AppDeps) {
         reviewDeadline: reviewDeadline(view.lease, deps.timeScale),
       });
     })
-    .post("/:id/inventory", photoLimit, async (context) => {
+    .post("/:id/inventory", photoLimit, inventoryPhotoBody, async (context) => {
       const view = await leaseViewFor(deps, context.req.param("id"), context.get("user").id);
 
       if (!view) {
@@ -134,7 +134,7 @@ export function createLeaseEntryRoutes(deps: AppDeps) {
 
       return context.json(pendingResponse(pending), 201);
     })
-    .post("/:id/inventory/annexes", photoLimit, async (context) => {
+    .post("/:id/inventory/annexes", photoLimit, inventoryPhotoBody, async (context) => {
       const view = await leaseViewFor(deps, context.req.param("id"), context.get("user").id);
 
       if (!view) {

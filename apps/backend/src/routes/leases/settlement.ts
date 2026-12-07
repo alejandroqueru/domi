@@ -5,10 +5,10 @@ import type { AppDeps } from "../../deps";
 import { isSignedBy, mergeSignatures } from "../../lib/stellar/signatures";
 import { isSignedVersionOf } from "../../lib/stellar/unsigned-transaction";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
-import { readJson } from "../request";
 import { closeDeposit, finishSplit } from "./deposit-closing";
 import { leaseViewFor } from "./lease-access";
 import { settlementResponse } from "./settlement-response";
+import { jsonBody } from "../validated";
 
 const signRequest = z.object({ signedXdr: z.string().min(1) });
 
@@ -62,12 +62,8 @@ export function createSettlementRoutes(deps: AppDeps) {
 
       return context.json(settlementResponse(view.settlement));
     })
-    .post("/:id/settlement/sign", async (context) => {
-      const parsed = signRequest.safeParse(await readJson(context.req));
-
-      if (!parsed.success) {
-        return context.json({ error: "invalid_transaction" }, 400);
-      }
+    .post("/:id/settlement/sign", jsonBody(signRequest, "invalid_transaction"), async (context) => {
+      const body = context.req.valid("json");
 
       const user = context.get("user");
       const view = await partyView(context.req.param("id"), user.id);
@@ -86,7 +82,7 @@ export function createSettlementRoutes(deps: AppDeps) {
       }
 
       const { networkPassphrase } = deps.chain;
-      const { signedXdr } = parsed.data;
+      const { signedXdr } = body;
 
       if (!isSignedVersionOf(signedXdr, settlement.txHash, networkPassphrase) || !isSignedBy(signedXdr, user.walletAddress, networkPassphrase)) {
         return context.json({ error: "transaction_mismatch" }, 422);
