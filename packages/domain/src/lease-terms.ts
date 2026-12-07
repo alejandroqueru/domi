@@ -2,6 +2,10 @@ import { isNonNegativeAmount, isPositiveAmount } from "./amounts";
 import { type Check, failed, passed } from "./check";
 import type { LateFeeRule } from "./late-fee";
 
+export const LEASE_CURRENCIES = ["USDC", "XLM"] as const;
+
+export type LeaseCurrency = (typeof LEASE_CURRENCIES)[number];
+
 export const DEFAULT_REVIEW_PERIOD_DAYS = 3;
 export const DEFAULT_CLAIM_PERIOD_DAYS = 15;
 
