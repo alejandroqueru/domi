@@ -9,5 +9,6 @@ export * from "./lease-terms";
 export * from "./lease-status";
 export * from "./properties";
 export * from "./rent";
+export * from "./rent-calendar";
 export * from "./roles";
 export * from "./settlement";
