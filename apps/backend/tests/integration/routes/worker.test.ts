@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { claims, leases } from "../../../src/db/schema";
+import { claims, depositSettlements, leases } from "../../../src/db/schema";
 import { TEST_CRON_SECRET, TEST_NOW } from "../../support/deps";
 import { appOn, jsonRequest, withSession } from "../support/app";
 import { type ChainCalls, fakeChain } from "../support/chain";
@@ -99,6 +99,65 @@ describe("worker run", () => {
       expect(report).toMatchObject({ inClaim: 1, escalatedClaims: 1, refunded: 0 });
       expect(claim?.status).toBe("en_mediacion");
       expect(await statusOf(tx, leaseId)).toBe("en_reclamo");
+    });
+  });
+});
+
+async function settlementOf(tx: Transaction, leaseId: string) {
+  const [row] = await tx
+    .select({
+      requestedBy: depositSettlements.mediationRequestedBy,
+      requestedAt: depositSettlements.mediationRequestedAt,
+      tenantSignedAt: depositSettlements.tenantSignedAt,
+      expiresAt: depositSettlements.expiresAt,
+    })
+    .from(depositSettlements)
+    .where(eq(depositSettlements.leaseId, leaseId));
+
+  return row;
+}
+
+async function splitAfterClaimPeriod(tx: Transaction) {
+  const context = await setup(tx);
+  await tx.update(leases).set({ status: "finalizado" }).where(eq(leases.id, context.leaseId));
+  await tx.insert(claims).values({ leaseId: context.leaseId, openedBy: context.host.id, type: "arreglo", amount: 100, status: "resuelto", resolution: "descuento_deposito" });
+
+  context.clock.now = AFTER_CLAIM_PERIOD;
+  await runWorker(context.app);
+
+  return context;
+}
+
+describe("unsigned splits", () => {
+  test("sends a split that only one party signed to mediation once the signing window ends", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app, clock, tenant, leaseId } = await splitAfterClaimPeriod(tx);
+      await tx.update(depositSettlements).set({ tenantSignedAt: AFTER_CLAIM_PERIOD }).where(eq(depositSettlements.leaseId, leaseId));
+      const opened = await settlementOf(tx, leaseId);
+
+      clock.now = new Date(AFTER_CLAIM_PERIOD.getTime() + 8 * DAY_MS);
+      await runWorker(app);
+      const escalated = await settlementOf(tx, leaseId);
+      clock.now = new Date(clock.now.getTime() + DAY_MS);
+      await runWorker(app);
+
+      expect(opened?.requestedBy).toBeNull();
+      expect(escalated).toMatchObject({ requestedBy: tenant.id, tenantSignedAt: AFTER_CLAIM_PERIOD, expiresAt: opened?.expiresAt });
+      expect(await settlementOf(tx, leaseId)).toEqual(escalated);
+    });
+  });
+
+  test("renews a split nobody signed instead of sending it to mediation", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app, clock, leaseId } = await splitAfterClaimPeriod(tx);
+      const opened = await settlementOf(tx, leaseId);
+
+      clock.now = new Date(AFTER_CLAIM_PERIOD.getTime() + 8 * DAY_MS);
+      await runWorker(app);
+      const renewed = await settlementOf(tx, leaseId);
+
+      expect(renewed?.requestedBy).toBeNull();
+      expect(renewed?.expiresAt.getTime()).toBeGreaterThan(opened?.expiresAt.getTime() ?? Infinity);
     });
   });
 });

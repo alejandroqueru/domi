@@ -155,6 +155,7 @@ Vercel Cron llama `GET /worker/run` cada hora (`vercel.json`) con `Authorization
 | `inClaim` | Alquileres finalizados con reclamos abiertos que pasaron a `en_reclamo`. |
 | `refunded` | Depósitos devueltos al 100% al vencer el plazo de reclamos. |
 | `awaitingSignatures` | Repartos armados que esperan la firma de las partes. |
+| `escalatedSettlements` | Repartos que solo una parte firmó y que pasaron a mediación al vencer el plazo de firma, a nombre de quien firmó. Si nadie firmó, el reparto se vuelve a armar con un plazo nuevo. |
 | `failed` | Alquileres cuyo cierre falló; se reintenta en la próxima corrida. |
 
 Las rentas vencidas y las invitaciones vencidas no necesitan al worker: su estado se calcula al leerlas.

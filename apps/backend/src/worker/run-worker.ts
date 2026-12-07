@@ -3,6 +3,7 @@ import type { Lease } from "../db/lease-store";
 import type { AppDeps } from "../deps";
 import { closeDeposit } from "../routes/leases/deposit-closing";
 import { reviewDeadline } from "../routes/leases/review-deadline";
+import { escalateHalfSignedSettlement } from "./escalate-settlement";
 
 export type WorkerReport = {
   activated: number;
@@ -10,6 +11,7 @@ export type WorkerReport = {
   inClaim: number;
   refunded: number;
   awaitingSignatures: number;
+  escalatedSettlements: number;
   escalatedClaims: number;
   failed: string[];
 };
@@ -56,6 +58,10 @@ async function closeFinishedDeposits(deps: AppDeps, report: WorkerReport): Promi
         report.awaitingSignatures += 1;
       }
 
+      if (closing.ok && closing.kind === "split" && (await escalateHalfSignedSettlement(deps, lease, closing.settlement))) {
+        report.escalatedSettlements += 1;
+      }
+
       if (!closing.ok && closing.reason === "open_claims" && (await deps.leases.markInClaim(lease.id))) {
         report.inClaim += 1;
       }
@@ -67,7 +73,7 @@ async function closeFinishedDeposits(deps: AppDeps, report: WorkerReport): Promi
 }
 
 export async function runWorker(deps: AppDeps): Promise<WorkerReport> {
-  const report: WorkerReport = { activated: 0, finished: 0, inClaim: 0, refunded: 0, awaitingSignatures: 0, escalatedClaims: 0, failed: [] };
+  const report: WorkerReport = { activated: 0, finished: 0, inClaim: 0, refunded: 0, awaitingSignatures: 0, escalatedSettlements: 0, escalatedClaims: 0, failed: [] };
 
   await activateReviewedLeases(deps, report);
   await finishEndedLeases(deps, report);
