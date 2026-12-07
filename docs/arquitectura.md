@@ -129,6 +129,7 @@ Un reparto vale solo si **firman inquilino y propietario juntos**, o si **firma 
 - No hay liberación por tiempo: alguien con `releaseSigner` siempre firma.
 - Cada liberación o reparto cobra **0,3%** de protocolo.
 - Todos los endpoints devuelven XDR sin firmar; se envía firmado a `/stellar/send-transaction`.
+- El XDR de `resolve-dispute` vence en minutos. Como las dos partes firman en momentos distintos, el backend le pone un plazo de 7 días (solo cambia el límite de tiempo del sobre, sin tocar los datos de Soroban ni la comisión) antes de que nadie firme. Probado en testnet con `npm run testnet:settlement -w @domi/backend`.
 
 ## 4. Flujo de un alquiler
 
@@ -245,7 +246,7 @@ Ejemplo: depósito de US$450, multa de US$30 descontada en marzo y otra de US$20
 | Situación | Qué pasa |
 |---|---|
 | Sin descuentos ni reclamos pendientes al vencer el plazo | El worker aprueba y libera: el inquilino recibe el 100% menos 0,3%. Automático, porque las dos partes lo autorizaron al aceptar las reglas. |
-| Con descuentos aceptados o decididos | El worker abre la disputa técnica ("liquidación final") y arma el reparto. Inquilino y propietario lo confirman con un clic. Si alguno no firma a tiempo, la otra parte puede solicitarlo y la plataforma firma el mismo reparto ya aceptado. |
+| Con descuentos aceptados o decididos | El worker abre la disputa técnica ("liquidación final") y arma el reparto. Inquilino y propietario lo firman cada uno cuando quieran dentro de 7 días; el backend junta las dos firmas y lo envía con fee-bump. Si alguno no firma a tiempo, la parte que firmó puede solicitarlo y la plataforma firma el mismo reparto ya aceptado. Después el worker registra el reparto en Domi Lease (`record_deposit_outcome`) y el alquiler queda `liberado`. |
 | Con reclamo pendiente | Se espera la decisión de la plataforma como mediadora y luego se sigue como en la fila anterior. |
 
 **Garantías explícitas:**
