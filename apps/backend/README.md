@@ -26,6 +26,10 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 
 Las reglas del negocio no se escriben aquí: vienen de `packages/domain`.
 
+## Cliente tipado para la app
+
+`@domi/backend/client` exporta `createDomiClient(baseUrl)` (cliente `hc` de Hono con `credentials: "include"`), `AppType`, `InferRequestType` e `InferResponseType`. Los cuerpos JSON y los formularios se validan con `zValidator`, así que la app recibe tipados las rutas, los parámetros, las entradas y las respuestas. Un JSON mal formado responde `400 { error: "malformed_body" }`. Cómo usarlo desde la app: [docs/frontend.md](../../docs/frontend.md).
+
 ## Variables de entorno
 
 En el `.env.local` de la raíz:

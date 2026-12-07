@@ -10,6 +10,7 @@ Read before working:
 - [docs/contexto.md](docs/contexto.md): product, flows, priorities.
 - [docs/arquitectura.md](docs/arquitectura.md): agreed decisions. It overrides contexto.md where they differ.
 - [docs/plan.md](docs/plan.md): build order for backend and contracts.
+- [docs/frontend.md](docs/frontend.md): how `apps/app` connects to the backend (typed client, session, signing). Required before any work in `apps/app`.
 
 ## Product rules
 
