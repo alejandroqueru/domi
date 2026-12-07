@@ -337,7 +337,9 @@ Costo: 1,5 XLM bloqueados por usuario (1 por la cuenta y 0,5 por la trustline), 
   2. Al vencer el plazo de revisión de entrada sin reportes: da el inventario de entrada por aceptado y pasa el alquiler a `activo`.
   3. Pasa a la plataforma los reclamos sin respuesta tras 7 días.
   4. Al vencer el plazo de reclamos: libera el 100% o prepara el reparto final.
-- **Modo de pruebas:** "adelantar tiempo" mueve el reloj de la app y ejecuta el worker al instante.
+- **Modo de pruebas:** "adelantar tiempo" mueve el reloj de la app y ejecuta el worker al instante. El desfase se guarda en la base para que valga en todas las instancias de Vercel; la red sigue con su hora real.
+- Las rentas e invitaciones vencidas no las marca el worker: su estado se calcula al leerlas. Los reclamos sin respuesta pasan a `en_mediacion` y el alquiler terminado con reclamos abiertos pasa a `en_reclamo`.
+- En el plan Hobby de Vercel un cron corre como máximo una vez al día; para cada hora hace falta el plan Pro. En el modo de pruebas no importa, porque "adelantar tiempo" corre el worker.
 
 ## 9. Estructura del repositorio
 
