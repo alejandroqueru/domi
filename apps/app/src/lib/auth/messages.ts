@@ -11,6 +11,10 @@ const MESSAGES: Record<string, string> = {
   challenge_invalid: "El código de acceso no es válido. Solicite uno nuevo.",
   missing_cavos_app_id: "Falta la configuración de acceso por correo. Avise al equipo de Fidu.",
   cavos_wallet_unavailable: "No se pudo abrir su cuenta. Inténtelo de nuevo.",
+  email_account_mismatch:
+    "Este correo no corresponde a la cuenta de este dispositivo. Use el correo registrado o cree la cuenta en otro navegador.",
+  account_not_found: "No encontramos una cuenta con ese correo. Cree una cuenta para continuar.",
+  profile_update_failed: "No se pudo guardar su perfil. Inténtelo de nuevo.",
   property_create_failed: "No se pudo crear la vivienda. Inténtelo de nuevo.",
   lease_create_failed: "La vivienda se creó, pero no se pudo abrir el alquiler.",
   property_has_open_lease: "Esta vivienda ya tiene un alquiler abierto.",

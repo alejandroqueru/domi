@@ -5,8 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 import { NavIcon } from "@/components/shell/nav-icon";
 import { navItemsForRole, type ShellNavId } from "@/components/shell/nav-items";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api } from "@/lib/api";
 import type { AccountRole } from "@/lib/auth/create-account";
-import { readPreferredRole, readProfileDraft } from "@/lib/auth/preferred-role";
+import { fetchAccountSummary } from "@/lib/auth/account-summary";
+import { readPreferredRole, savePreferredRole } from "@/lib/auth/preferred-role";
 
 type AppShellProps = {
   active: ShellNavId;
@@ -15,15 +18,33 @@ type AppShellProps = {
 
 export function AppShell({ active, children }: AppShellProps) {
   const [role, setRole] = useState<AccountRole | null>(null);
-  const [displayName, setDisplayName] = useState("Su cuenta");
+  const [displayName, setDisplayName] = useState("");
+  const [profileLoading, setProfileLoading] = useState(true);
 
   useEffect(() => {
-    setRole(readPreferredRole());
-    const profile = readProfileDraft();
+    void fetchAccountSummary(api)
+      .then((summary) => {
+        if (!summary) {
+          setRole(readPreferredRole());
+          setProfileLoading(false);
+          return;
+        }
 
-    if (profile?.fullName.trim()) {
-      setDisplayName(profile.fullName.trim());
-    }
+        setDisplayName(summary.displayName);
+
+        if (summary.role) {
+          savePreferredRole(summary.role);
+          setRole(summary.role);
+        } else {
+          setRole(readPreferredRole());
+        }
+
+        setProfileLoading(false);
+      })
+      .catch(() => {
+        setRole(readPreferredRole());
+        setProfileLoading(false);
+      });
   }, []);
 
   const items = navItemsForRole(role);
@@ -63,20 +84,36 @@ export function AppShell({ active, children }: AppShellProps) {
         </div>
 
         <div className="flex items-center gap-2 rounded-[20px] border border-line bg-mist p-3">
-          <div
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e6f1e8] font-sans text-xs font-semibold text-forest"
-            aria-hidden
-          >
-            {initials || "F"}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate font-sans text-xs font-semibold tracking-[0.25px] text-forest">
-              {displayName}
-            </p>
-            <p className="font-mono text-[11px] text-muted">
-              {role === "host" ? "Arrendador" : "Inquilino"}
-            </p>
-          </div>
+          {profileLoading ? (
+            <div
+              className="flex w-full items-center gap-2"
+              aria-busy="true"
+              aria-label="Cargando su cuenta"
+            >
+              <Skeleton className="size-9 shrink-0 rounded-full" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <Skeleton className="h-3 w-28 max-w-full" />
+                <Skeleton className="h-2.5 w-16" />
+              </div>
+            </div>
+          ) : (
+            <>
+              <div
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e6f1e8] font-sans text-xs font-semibold text-forest"
+                aria-hidden
+              >
+                {initials || "F"}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate font-sans text-xs font-semibold tracking-[0.25px] text-forest">
+                  {displayName || "Su cuenta"}
+                </p>
+                <p className="font-mono text-[11px] text-muted">
+                  {role === "host" ? "Arrendador" : "Inquilino"}
+                </p>
+              </div>
+            </>
+          )}
         </div>
       </aside>
 

@@ -1,6 +1,6 @@
 import { Cavos, CavosAuth } from "@cavos/kit";
-
-const APP_SALT = "domi";
+import { normalizeEmail } from "@/lib/auth/email";
+import { cavosAppSalt } from "@/lib/wallets/cavos-app-salt";
 
 function requireAppId(): string {
   const appId = process.env.NEXT_PUBLIC_CAVOS_APP_ID;
@@ -28,22 +28,29 @@ export function createCavosAuth(): CavosAuth {
 
 export async function sendCavosCode(email: string): Promise<void> {
   const auth = createCavosAuth();
+  const normalized = normalizeEmail(email);
+  const stored = auth.restoreIdentity();
+  const storedEmail = typeof stored?.email === "string" ? normalizeEmail(stored.email) : null;
 
-  auth.clearStoredIdentity();
-  await auth.sendOtp(email);
+  if (storedEmail && storedEmail !== normalized) {
+    auth.clearStoredIdentity();
+  }
+
+  await auth.sendOtp(normalized);
 }
 
 export async function connectCavosWithCode(email: string, code: string) {
   const auth = createCavosAuth();
   const appId = requireAppId();
+  const normalized = normalizeEmail(email);
 
-  await auth.verifyOtp(email, code);
+  await auth.verifyOtp(normalized, code);
 
   const session = await Cavos.connect({
     chains: ["stellar"],
     defaultChain: "stellar",
     network: "testnet",
-    appSalt: APP_SALT,
+    appSalt: cavosAppSalt(normalized),
     auth,
     appId,
   });

@@ -1,9 +1,26 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
-import { AppShell } from "@/components/shell/app-shell";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const fetchAccountSummary = vi.fn();
+
+vi.mock("@/lib/auth/account-summary", () => ({
+  fetchAccountSummary,
+}));
+
+vi.mock("@/lib/api", () => ({
+  api: {},
+}));
 
 describe("AppShell", () => {
-  test("exposes the same destinations in desktop and mobile navigation", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    fetchAccountSummary.mockReset();
+    fetchAccountSummary.mockResolvedValue(null);
+  });
+
+  test("exposes the same destinations in desktop and mobile navigation", async () => {
+    const { AppShell } = await import("@/components/shell/app-shell");
+
     render(
       <AppShell active="settings">
         <p>Contenido</p>
@@ -19,5 +36,38 @@ describe("AppShell", () => {
     expect(within(mobileNav).getByRole("link", { name: "Mi hogar" })).toBeInTheDocument();
     expect(within(mobileNav).getByRole("link", { name: "Depósito" })).toBeInTheDocument();
     expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+  });
+
+  test("shows a profile skeleton until the account summary loads", async () => {
+    let resolveSummary: (value: unknown) => void = () => undefined;
+    fetchAccountSummary.mockReturnValue(
+      new Promise((resolve) => {
+        resolveSummary = resolve;
+      }),
+    );
+
+    const { AppShell } = await import("@/components/shell/app-shell");
+
+    render(
+      <AppShell active="settings">
+        <p>Contenido</p>
+      </AppShell>,
+    );
+
+    expect(screen.getByLabelText("Cargando su cuenta")).toBeInTheDocument();
+    expect(screen.queryByText("Su cuenta")).not.toBeInTheDocument();
+
+    resolveSummary({
+      displayName: "Santiago Lobo Ulloa",
+      email: "slobo.coding@gmail.com",
+      role: "host",
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("Santiago Lobo Ulloa")).toBeInTheDocument();
+    });
+
+    expect(screen.getAllByText("Arrendador").length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText("Cargando su cuenta")).not.toBeInTheDocument();
   });
 });

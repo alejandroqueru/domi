@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { AccountRole } from "@/lib/auth/create-account";
 import type { ThemePreference } from "@/lib/theme/preference";
 
@@ -9,7 +10,7 @@ type SettingsScreenProps = {
   preferredRole: AccountRole;
   displayName: string;
   email: string | null;
-  onPreferredRoleChange: (role: AccountRole) => void;
+  profileLoading: boolean;
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
   onSignOut?: () => Promise<void>;
@@ -19,7 +20,7 @@ export function SettingsScreen({
   preferredRole,
   displayName,
   email,
-  onPreferredRoleChange,
+  profileLoading,
   theme,
   onThemeChange,
   onSignOut,
@@ -39,25 +40,44 @@ export function SettingsScreen({
         </header>
 
         <section className="animate-rise-delayed flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-line bg-white p-[25px]">
-          <div className="flex items-center gap-4">
+          {profileLoading ? (
             <div
-              className="size-16 shrink-0 rounded-full border border-line bg-mist"
-              aria-hidden
-            />
-            <div className="flex flex-col gap-1">
-              <h2 className="font-display text-lg font-semibold text-forest">{displayName}</h2>
-              <p className="font-sans text-sm text-muted">
-                {email ?? "Correo no guardado en este dispositivo"}
-              </p>
-              <span className="w-fit rounded-full bg-[#d2f4e5] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
-                {roleLabel}
-              </span>
+              className="flex w-full items-center gap-4"
+              aria-busy="true"
+              aria-label="Cargando su perfil"
+            >
+              <Skeleton className="size-16 shrink-0 rounded-full" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-5 w-48 max-w-full" />
+                <Skeleton className="h-4 w-56 max-w-full" />
+                <Skeleton className="h-5 w-24" />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <div
+                className="size-16 shrink-0 rounded-full border border-line bg-mist"
+                aria-hidden
+              />
+              <div className="flex flex-col gap-1">
+                <h2 className="font-display text-lg font-semibold text-forest">{displayName}</h2>
+                <p className="font-sans text-sm text-muted">
+                  {email ?? "Correo no guardado en este dispositivo"}
+                </p>
+                <span className="w-fit rounded-full bg-[#d2f4e5] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
+                  {roleLabel}
+                </span>
+              </div>
+            </div>
+          )}
         </section>
 
+        <p className="font-sans text-sm text-muted">
+          El rol se elige al crear la cuenta y define su panel inicial.
+        </p>
+
         <div className="animate-rise-delayed grid gap-6 lg:grid-cols-2">
-          <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-[25px]">
+          <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-lg font-semibold text-forest">Cuentas de pago</h2>
               <span className="rounded-full bg-[#88d498] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
@@ -151,25 +171,6 @@ export function SettingsScreen({
               label="Oscuro"
               active={theme === "dark"}
               onClick={() => onThemeChange("dark")}
-            />
-          </div>
-        </section>
-
-        <section className="rounded-[24px] border border-line bg-white p-6">
-          <h2 className="font-display text-lg font-semibold text-forest">Rol preferido</h2>
-          <p className="mt-2 font-sans text-sm text-muted">
-            Define el panel inicial. En cada alquiler usted puede ser anfitrión o inquilino.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <ChoiceButton
-              label="Inquilino"
-              active={preferredRole === "tenant"}
-              onClick={() => onPreferredRoleChange("tenant")}
-            />
-            <ChoiceButton
-              label="Arrendador"
-              active={preferredRole === "host"}
-              onClick={() => onPreferredRoleChange("host")}
             />
           </div>
         </section>

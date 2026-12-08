@@ -19,3 +19,11 @@ export function readWalletMethod(): WalletMethod | null {
 
   return value === "cavos" || value === "freighter" ? value : null;
 }
+
+export function clearWalletMethod(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.sessionStorage.removeItem(STORAGE_KEY);
+}

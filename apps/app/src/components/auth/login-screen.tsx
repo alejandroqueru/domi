@@ -4,9 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { LoginBrandPanel } from "@/components/auth/login-brand-panel";
 import { LoginForm } from "@/components/auth/login-form";
+import { api } from "@/lib/api";
+import { assertCanRequestLoginCode } from "@/lib/auth/assert-can-request-login-code";
 import { establishSession } from "@/lib/auth/session";
+import { syncProfileAfterLogin } from "@/lib/auth/sync-profile-after-login";
 import { rememberWalletMethod } from "@/lib/auth/wallet-method";
 import { connectCavosWithCode, sendCavosCode, signCavosMessage } from "@/lib/wallets/cavos";
+import { ensureCavosWalletDeployed } from "@/lib/wallets/ensure-cavos-wallet";
 import { connectFreighterAddress, signFreighterMessage } from "@/lib/wallets/freighter";
 
 function safeNextPath(value: string | null): string {
@@ -31,10 +35,13 @@ function LoginScreenContent() {
           initialEmail={emailFromSignup}
           initialStep={emailFromSignup ? "code" : "email"}
           onRequestCode={async (email) => {
+            await assertCanRequestLoginCode(api, email);
             await sendCavosCode(email);
           }}
           onVerifyCode={async (email, code) => {
             const wallet = await connectCavosWithCode(email, code);
+
+            await ensureCavosWalletDeployed(wallet);
 
             await establishSession({
               address: wallet.address,
@@ -43,7 +50,9 @@ function LoginScreenContent() {
             });
 
             rememberWalletMethod("cavos");
-            router.push(nextPath);
+            await syncProfileAfterLogin(api, email);
+            router.replace(nextPath);
+            router.refresh();
           }}
           onWalletSignIn={async () => {
             const address = await connectFreighterAddress();
@@ -59,7 +68,8 @@ function LoginScreenContent() {
             });
 
             rememberWalletMethod("freighter");
-            router.push(nextPath);
+            router.replace(nextPath);
+            router.refresh();
           }}
         />
       </section>

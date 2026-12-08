@@ -1,6 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
+
+vi.mock("@/lib/auth/account-summary", () => ({
+  fetchAccountSummary: vi.fn().mockResolvedValue(null),
+}));
+
+vi.mock("@/lib/api", () => ({
+  api: {},
+}));
+
 import { SettingsScreen } from "@/components/settings/settings-screen";
 
 describe("SettingsScreen", () => {
@@ -8,9 +17,9 @@ describe("SettingsScreen", () => {
     render(
       <SettingsScreen
         preferredRole="tenant"
-        displayName="Su cuenta"
-        email={null}
-        onPreferredRoleChange={() => undefined}
+        displayName="Santiago Lobo Ulloa"
+        email="slobo.coding@gmail.com"
+        profileLoading={false}
         theme="light"
         onThemeChange={() => undefined}
       />,
@@ -19,28 +28,45 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("heading", { name: "Cuentas de pago" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Moneda y avisos" })).toBeInTheDocument();
     expect(screen.getByText("Apariencia")).toBeInTheDocument();
-    expect(screen.getByText("Rol preferido")).toBeInTheDocument();
     expect(screen.getByText("Notificaciones")).toBeInTheDocument();
   });
 
-  test("lets the user switch preferred role", async () => {
-    const user = userEvent.setup();
-    const onPreferredRoleChange = vi.fn();
-
+  test("shows the account role as read-only without a switcher", () => {
     render(
       <SettingsScreen
-        preferredRole="tenant"
-        displayName="Su cuenta"
-        email={null}
-        onPreferredRoleChange={onPreferredRoleChange}
+        preferredRole="host"
+        displayName="Santiago Lobo Ulloa"
+        email="slobo.coding@gmail.com"
+        profileLoading={false}
         theme="light"
         onThemeChange={() => undefined}
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Arrendador" }));
+    expect(screen.queryByRole("heading", { name: "Rol preferido" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Inquilino" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Arrendador" })).not.toBeInTheDocument();
+    expect(screen.getByText("Arrendador")).toBeInTheDocument();
+    expect(
+      screen.getByText("El rol se elige al crear la cuenta y define su panel inicial."),
+    ).toBeInTheDocument();
+  });
 
-    expect(onPreferredRoleChange).toHaveBeenCalledWith("host");
+  test("shows an account skeleton while the profile is loading", () => {
+    render(
+      <SettingsScreen
+        preferredRole="tenant"
+        displayName="Su cuenta"
+        email={null}
+        profileLoading
+        theme="light"
+        onThemeChange={() => undefined}
+      />,
+    );
+
+    expect(screen.getByLabelText("Cargando su perfil")).toBeInTheDocument();
+    expect(screen.queryByText("Su cuenta")).not.toBeInTheDocument();
+    expect(screen.queryByText("Correo no guardado en este dispositivo")).not.toBeInTheDocument();
   });
 
   test("lets the user enable dark mode", async () => {
@@ -50,9 +76,9 @@ describe("SettingsScreen", () => {
     render(
       <SettingsScreen
         preferredRole="tenant"
-        displayName="Su cuenta"
-        email={null}
-        onPreferredRoleChange={() => undefined}
+        displayName="Santiago Lobo Ulloa"
+        email="slobo.coding@gmail.com"
+        profileLoading={false}
         theme="light"
         onThemeChange={onThemeChange}
       />,
