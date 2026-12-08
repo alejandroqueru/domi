@@ -160,7 +160,7 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
                 </Link>
               ) : null}
               <Link
-                href="/mi-hogar/pagar-renta"
+                href={`/alquiler/${lease.id}/renta`}
                 className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
               >
                 Enviar renta

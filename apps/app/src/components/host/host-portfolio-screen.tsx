@@ -128,13 +128,15 @@ export function HostPortfolioScreen({ listings }: HostPortfolioScreenProps) {
                           ? `/alquiler/${listing.leaseId}/entrada`
                           : listing.nextActionLabel === "Ver ingreso" && listing.leaseId
                             ? `/alquiler/${listing.leaseId}/entrada`
-                            : listing.status === "occupied"
-                              ? "/deposito"
-                              : listing.nextActionLabel === "Continuar formalización" && listing.leaseId
-                                ? `/alquiler/${listing.leaseId}/formalizacion`
-                                : listing.leaseId
-                                  ? `/arrendador/${listing.leaseId}/invitacion`
-                                  : "/arrendador"
+                            : listing.nextActionLabel === "Ver alquiler mensual" && listing.leaseId
+                              ? `/alquiler/${listing.leaseId}/renta`
+                              : listing.status === "occupied"
+                                ? "/deposito"
+                                : listing.nextActionLabel === "Continuar formalización" && listing.leaseId
+                                  ? `/alquiler/${listing.leaseId}/formalizacion`
+                                  : listing.leaseId
+                                    ? `/arrendador/${listing.leaseId}/invitacion`
+                                    : "/arrendador"
                     }
                     className="btn mt-auto h-10 min-h-0 rounded-full border border-line bg-mist font-sans text-xs font-semibold text-forest"
                   >

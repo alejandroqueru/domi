@@ -40,7 +40,8 @@ function listingFromProperty(property: PropertyView, hostLeases: LeaseSummary[])
       leaseId: lease.id,
       status: "occupied",
       occupancyLabel: "Con inquilino",
-      nextActionLabel: lease.status === "en_revision_entrada" ? "Ver ingreso" : "Ver depósito",
+      nextActionLabel:
+        lease.status === "en_revision_entrada" ? "Ver ingreso" : "Ver alquiler mensual",
       monthlyRentDollars: minorUnitsToDollars(lease.rentAmount),
     };
   }

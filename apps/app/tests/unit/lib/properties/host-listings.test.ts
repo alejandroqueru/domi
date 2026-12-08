@@ -64,7 +64,7 @@ describe("loadHostListings", () => {
         leaseId: "lease-1",
         status: "occupied",
         monthlyRentDollars: 1850,
-        nextActionLabel: "Ver depósito",
+        nextActionLabel: "Ver alquiler mensual",
       }),
     ]);
   });
