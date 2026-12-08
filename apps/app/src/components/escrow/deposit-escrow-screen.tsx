@@ -5,6 +5,8 @@ import { AppShell } from "@/components/shell/app-shell";
 import type { LeaseView } from "@/lib/leases/types";
 import { formatDollars } from "@/lib/money/format";
 import { minorUnitsToDollars } from "@/lib/money/units";
+import { settlementPath } from "@/lib/settlement/settlement-paths";
+
 
 type DepositEscrowScreenProps = {
   lease: LeaseView;
@@ -46,10 +48,10 @@ export function DepositEscrowScreen({ lease }: DepositEscrowScreenProps) {
               Volver a Mi hogar
             </Link>
             <Link
-              href="/mi-hogar/salida"
+              href={settlementPath(lease.id)}
               className="btn h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest"
             >
-              Ver salida
+              Cierre del depósito
             </Link>
           </div>
         </section>

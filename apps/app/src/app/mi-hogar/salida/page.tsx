@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
-import { MoveOutPage } from "@/components/home/move-out-page";
 import { createServerDomiClient } from "@/lib/api/server";
 import { loadTenantHome } from "@/lib/leases/tenant-home";
+import { settlementPath } from "@/lib/settlement/settlement-paths";
 
 export default async function SalidaPage() {
   const api = await createServerDomiClient();
@@ -15,5 +15,5 @@ export default async function SalidaPage() {
     notFound();
   }
 
-  return <MoveOutPage lease={home.lease} />;
+  redirect(settlementPath(home.lease.id));
 }
