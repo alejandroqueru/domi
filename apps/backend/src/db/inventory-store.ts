@@ -61,6 +61,22 @@ export function createInventoryStore(db: Executor) {
 
       return rows.length > 0;
     },
+
+    async removeEntryItem(leaseId: string, itemId: string): Promise<boolean> {
+      const rows = await db
+        .delete(inventoryItems)
+        .where(
+          and(
+            eq(inventoryItems.id, itemId),
+            eq(inventoryItems.leaseId, leaseId),
+            eq(inventoryItems.phase, "entrada"),
+            eq(inventoryItems.isAnnex, false),
+          ),
+        )
+        .returning({ id: inventoryItems.id });
+
+      return rows.length > 0;
+    },
   };
 }
 

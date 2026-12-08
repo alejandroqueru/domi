@@ -91,6 +91,7 @@ Cada paso que firma un usuario devuelve `{ transactionId, xdr, expiresAt }`. La 
 | `POST /transactions/:id/submit` | Quien debe firmar | Envía la transacción firmada. 404 si no es suya, 409 si ya se envió, 410 si venció, 422 si no es la que armó el backend, 502 si la red la rechaza (se puede reintentar). Al depositar, el alquiler pasa a `depositado`. |
 
 | `POST /leases/:id/inventory` | Anfitrión | Con el depósito hecho, sube una foto del inventario de entrada (`multipart`: `file`, `space` y `note` opcional). Guarda su SHA-256 y la hora del servidor. |
+| `DELETE /leases/:id/inventory/:itemId` | Anfitrión | Mientras el inventario esté abierto (antes de registrar las llaves), elimina un elemento de entrada por error. |
 | `GET /leases/:id/inventory` | Anfitrión o inquilino | Inventario de entrada, anexos del inquilino y `reviewDeadline` (fin del plazo de revisión). |
 | `POST /leases/:id/keys` | Anfitrión | Marca la entrega de llaves: cierra el inventario (ya no acepta fotos) y arma `record_evidence` con su huella. Al enviarla, el alquiler pasa a `en_revision_entrada`. |
 | `POST /leases/:id/inventory/annexes` | Inquilino | Dentro del plazo de revisión, agrega una foto de un detalle como anexo (estado previo: no se le puede cobrar al salir). |

@@ -7,6 +7,7 @@ import type { AppDeps } from "../../deps";
 import { hashInventoryManifest } from "../../lib/leases/inventory-manifest";
 import { EVIDENCE_BUCKET, planFile, storeFile } from "../../lib/supabase/evidence-storage";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
+import { isUuid } from "../request";
 import { MAX_PHOTO_BYTES } from "../uploads";
 import { inventoryPhotoBody, readInventoryPhoto } from "./inventory-photo";
 import { leaseViewFor } from "./lease-access";
@@ -101,6 +102,39 @@ export function createLeaseEntryRoutes(deps: AppDeps) {
       }
 
       return addPhoto(context, view.lease, false);
+    })
+    .delete("/:id/inventory/:itemId", async (context) => {
+      const view = await leaseViewFor(deps, context.req.param("id"), context.get("user").id);
+
+      if (!view) {
+        return context.json({ error: "lease_not_found" }, 404);
+      }
+
+      if (view.role !== "host") {
+        return context.json({ error: "only_host_uploads_inventory" }, 403);
+      }
+
+      if (view.lease.entryInventoryHash) {
+        return context.json({ error: "inventory_closed" }, 409);
+      }
+
+      if (view.lease.status !== "depositado") {
+        return context.json({ error: "not_deposited" }, 409);
+      }
+
+      const itemId = context.req.param("itemId");
+
+      if (!isUuid(itemId)) {
+        return context.json({ error: "item_not_found" }, 404);
+      }
+
+      const removed = await deps.inventory.removeEntryItem(view.lease.id, itemId);
+
+      if (!removed) {
+        return context.json({ error: "item_not_found" }, 404);
+      }
+
+      return context.json({ ok: true });
     })
     .post("/:id/keys", async (context) => {
       const user = context.get("user");

@@ -29,8 +29,8 @@ function upload(app: Hono, path: string, cookie: string, form: FormData) {
 }
 
 type InventoryBody = {
-  entry: { space: string; note: string | null; sha256: string; url: string }[];
-  annexes: { space: string; note: string | null }[];
+  entry: { id: string; space: string; note: string | null; sha256: string; url: string }[];
+  annexes: { id: string; space: string; note: string | null }[];
   reviewDeadline: string | null;
 };
 
@@ -92,6 +92,54 @@ describe("entry inventory", () => {
       const response = await upload(app, `/leases/${parties.lease.id}/inventory`, parties.hostCookie, photoForm(" ", "a"));
 
       expect(response.status).toBe(400);
+    });
+  });
+
+  test("the host can remove an entry item before the inventory closes", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app } = appOn(tx);
+      const parties = await deposited(tx, app);
+      const created = await upload(
+        app,
+        `/leases/${parties.lease.id}/inventory`,
+        parties.hostCookie,
+        photoForm("sala", "sala-1"),
+      );
+      const item = (await created.json()) as { id: string };
+
+      const removed = await app.request(
+        `/leases/${parties.lease.id}/inventory/${item.id}`,
+        withSession(parties.hostCookie, { method: "DELETE" }),
+      );
+      const listed = await inventoryOf(app, parties.lease.id, parties.hostCookie);
+
+      expect(created.status).toBe(201);
+      expect(removed.status).toBe(200);
+      expect(listed.entry).toEqual([]);
+    });
+  });
+
+  test("rejects removing inventory after keys are delivered", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app } = appOn(tx);
+      const parties = await deposited(tx, app);
+      const created = await upload(
+        app,
+        `/leases/${parties.lease.id}/inventory`,
+        parties.hostCookie,
+        photoForm("sala", "sala-1"),
+      );
+      const item = (await created.json()) as { id: string };
+      const keys = await sign(app, `/leases/${parties.lease.id}/keys`, parties.hostCookie);
+      await submit(app, keys.pending, parties.hostCookie);
+
+      const response = await app.request(
+        `/leases/${parties.lease.id}/inventory/${item.id}`,
+        withSession(parties.hostCookie, { method: "DELETE" }),
+      );
+
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ error: "inventory_closed" });
     });
   });
 });

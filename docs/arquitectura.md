@@ -227,7 +227,7 @@ Hay cuatro tipos de archivos, separados entre sí:
 Reglas para todos los tipos salvo las fotos del apartamento:
 
 - Fecha y hora del servidor al subirlos, y SHA-256 guardado en ese momento.
-- No se editan ni se borran. El inventario de entrada solo admite **anexos** del inquilino durante la revisión de entrada.
+- No se editan. Mientras el inventario de entrada esté abierto (antes de registrar las llaves), el anfitrión puede **quitar** un elemento cargado por error; al cerrarlo queda inmutable. El inventario de entrada solo admite **anexos** del inquilino durante la revisión de entrada.
 - Los archivos y datos personales van en Supabase Storage; en la cadena solo el hash.
 
 ### Reclamos durante el contrato

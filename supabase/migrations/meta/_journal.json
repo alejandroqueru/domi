@@ -113,6 +113,13 @@
       "when": 1796757066640,
       "tag": "20261208191106_user_role",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796764200000,
+      "tag": "20261208233000_open_inventory_item_delete",
+      "breakpoints": true
     }
   ]
 }
