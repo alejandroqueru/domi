@@ -18,4 +18,10 @@ describe("CreateAccountForm fields", () => {
       );
     }
   });
+
+  test("keeps the email field rounded", () => {
+    render(<CreateAccountForm onSubmit={vi.fn()} />);
+
+    expect(screen.getByPlaceholderText("mateo@fidu.cr").className).toMatch(/rounded-\[10px\]/);
+  });
 });

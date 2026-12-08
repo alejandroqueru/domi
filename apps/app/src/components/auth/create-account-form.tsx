@@ -131,7 +131,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
               placeholder="mateo@fidu.cr"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="input input-bordered h-11 rounded-[10px] border border-line bg-mist px-3 font-sans text-sm font-normal text-forest"
+              className="input input-bordered h-11 !rounded-[10px] border border-line bg-mist px-3 font-sans text-sm font-normal text-forest"
             />
             {fieldErrors.email ? (
               <span className="font-normal text-[#8b1e1e]" role="alert">
