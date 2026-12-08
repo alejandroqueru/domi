@@ -8,10 +8,19 @@ import { establishSession } from "@/lib/auth/session";
 import { connectCavosWithCode, sendCavosCode, signCavosMessage } from "@/lib/wallets/cavos";
 import { connectFreighterAddress, signFreighterMessage } from "@/lib/wallets/freighter";
 
+function safeNextPath(value: string | null): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+    return "/hub";
+  }
+
+  return value;
+}
+
 function LoginScreenContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const emailFromSignup = searchParams.get("email") ?? "";
+  const nextPath = safeNextPath(searchParams.get("next"));
 
   return (
     <main className="flex min-h-screen flex-col bg-mist lg:flex-row">
@@ -32,7 +41,7 @@ function LoginScreenContent() {
               signMessage: async (message) => signCavosMessage(wallet, message),
             });
 
-            router.push("/hub");
+            router.push(nextPath);
           }}
           onWalletSignIn={async () => {
             const address = await connectFreighterAddress();
@@ -47,7 +56,7 @@ function LoginScreenContent() {
               },
             });
 
-            router.push("/hub");
+            router.push(nextPath);
           }}
         />
       </section>
