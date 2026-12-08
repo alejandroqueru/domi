@@ -58,7 +58,10 @@ export const pendingTransactionKind = pgEnum("pending_transaction_kind", PENDING
 export const users = pgTable("users", {
   id: id(),
   walletAddress: text().notNull().unique("users_wallet_address_unique"),
-  fullName: text(),
+  firstName: text(),
+  lastNames: text(),
+  email: text(),
+  photoPath: text(),
   documentType: identityDocument(),
   documentNumber: text(),
   createdAt: createdAt(),
