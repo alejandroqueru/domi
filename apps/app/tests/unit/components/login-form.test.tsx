@@ -39,4 +39,12 @@ describe("LoginForm", () => {
 
     expect(screen.getByRole("link", { name: "Crear una cuenta" })).toHaveAttribute("href", "/crear-cuenta");
   });
+
+  test("keeps the email field rounded", () => {
+    render(<LoginForm onRequestCode={vi.fn()} onVerifyCode={vi.fn()} onWalletSignIn={vi.fn()} />);
+
+    expect(screen.getByLabelText("Correo electrónico").className).toMatch(/rounded-\[10px\]/);
+    expect(screen.getByLabelText("Correo electrónico").className).not.toContain("rounded-none");
+  });
 });
+
