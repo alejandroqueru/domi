@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 
 vi.mock("@/lib/auth/account-summary", () => ({
   fetchAccountSummary: vi.fn().mockResolvedValue(null),
+  readCachedAccountSummary: vi.fn(() => null),
 }));
 
 vi.mock("@/lib/api", () => ({

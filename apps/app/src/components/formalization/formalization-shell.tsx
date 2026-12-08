@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ThemedWordmark } from "@/components/brand/themed-wordmark";
+import { BrandHomeLink } from "@/components/brand/brand-home-link";
 import { FormalizationStepper } from "@/components/formalization/formalization-stepper";
 import type { FormalizationStepView } from "@/lib/leases/formalization-steps";
 
@@ -13,7 +13,7 @@ export function FormalizationShell({ roleLabel, steps, children }: Formalization
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <header className="flex items-center justify-between border-b border-line px-5 py-5 sm:px-[72px]">
-        <ThemedWordmark />
+        <BrandHomeLink />
         <div className="flex items-center gap-2.5">
           <p className="hidden font-sans text-[13px] text-signature sm:block">
             Formalización del alquiler

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AnimatedDomi } from "@/components/brand/animated-domi";
-import { ThemedWordmark } from "@/components/brand/themed-wordmark";
+import { BrandHomeLink } from "@/components/brand/brand-home-link";
 
 type RampReadyScreenProps = {
   depositHref: string | null;
@@ -10,7 +10,7 @@ export function RampReadyScreen({ depositHref }: RampReadyScreenProps) {
   return (
     <div className="flex min-h-screen flex-col bg-mist">
       <header className="flex items-center justify-between border-b border-line bg-white px-5 py-5 sm:px-[72px]">
-        <ThemedWordmark />
+        <BrandHomeLink />
         <span className="rounded-full bg-[#e6f1e8] px-2.5 py-1.5 font-sans text-xs font-semibold text-forest">
           Fondos listos
         </span>

@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ThemedWordmark } from "@/components/brand/themed-wordmark";
+import { BrandHomeLink } from "@/components/brand/brand-home-link";
 
 export function DomiReviewScreen() {
   return (
     <div className="min-h-screen bg-mist px-4 py-8 sm:px-8">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <ThemedWordmark />
+        <BrandHomeLink />
         <header className="animate-rise flex flex-col gap-1.5">
           <p className="font-mono text-xs font-medium tracking-[0.65px] text-signature">
             CONFIGURACIÓN / DOMI

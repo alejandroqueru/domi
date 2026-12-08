@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ThemedWordmark } from "@/components/brand/themed-wordmark";
+import { BrandHomeLink } from "@/components/brand/brand-home-link";
 
 type InvitationShellProps = {
   navLabel: string;
@@ -10,7 +10,7 @@ export function InvitationShell({ navLabel, children }: InvitationShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <header className="flex items-center justify-between border-b border-line bg-white px-5 py-5 sm:px-[72px]">
-        <ThemedWordmark />
+        <BrandHomeLink />
         <p className="font-sans text-[13px] font-semibold text-forest">
           {navLabel}
           <span className="ml-2 font-mono text-xs font-medium text-signature">/ CR</span>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ThemedWordmark } from "@/components/brand/themed-wordmark";
+import { BrandHomeLink } from "@/components/brand/brand-home-link";
 
 type RentShellProps = {
   roleLabel: string;
@@ -11,7 +11,7 @@ export function RentShell({ roleLabel, propertyName, children }: RentShellProps)
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <header className="flex items-center justify-between border-b border-line px-5 py-5 sm:px-[72px]">
-        <ThemedWordmark />
+        <BrandHomeLink />
         <div className="flex items-center gap-2.5">
           <p className="hidden font-sans text-[13px] text-signature sm:block">Alquiler mensual</p>
           <span className="rounded-full bg-[#e6f1e8] px-2.5 py-1.5 font-sans text-xs font-semibold text-forest">

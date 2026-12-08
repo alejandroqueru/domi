@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { ThemedWordmark } from "@/components/brand/themed-wordmark";
+import { BrandHomeLink } from "@/components/brand/brand-home-link";
 import { NavIcon } from "@/components/shell/nav-icon";
 import { navItemsForRole, type ShellNavId } from "@/components/shell/nav-items";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -75,9 +75,7 @@ export function AppShell({ active, children }: AppShellProps) {
     <div className="flex min-h-screen bg-mist">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white px-6 py-6 lg:flex">
         <div className="flex flex-col gap-8">
-          <Link href="/hub" aria-label="Fidu">
-            <ThemedWordmark />
-          </Link>
+          <BrandHomeLink />
           <nav aria-label="Principal" className="flex flex-col gap-1">
             {items.map((item) => {
               const isActive = item.id === active;
@@ -135,9 +133,7 @@ export function AppShell({ active, children }: AppShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
-          <Link href="/hub" aria-label="Fidu">
-            <ThemedWordmark />
-          </Link>
+          <BrandHomeLink />
           <Link
             href="/ajustes"
             className="rounded-full border border-line bg-mist px-3 py-1 font-sans text-[11px] font-semibold text-forest"
