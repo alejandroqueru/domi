@@ -19,4 +19,14 @@ describe("ensureCavosWalletDeployed", () => {
 
     expect(create).not.toHaveBeenCalled();
   });
+
+  test("rejects a wallet that still needs device approval", async () => {
+    const create = vi.fn().mockResolvedValue(undefined);
+    const wallet = { status: "needs-device-approval" as const, create };
+
+    await expect(ensureCavosWalletDeployed(wallet)).rejects.toThrow(
+      "cavos_device_approval_required",
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
 });

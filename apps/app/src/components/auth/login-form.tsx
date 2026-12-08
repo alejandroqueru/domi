@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { APP_NAME } from "@/lib/app-name";
 import { normalizeEmail, validateEmail } from "@/lib/auth/email";
 import { authErrorMessage } from "@/lib/auth/messages";
+import { normalizeOtpCode } from "@/lib/auth/otp-code";
 
 type LoginFormProps = {
   onRequestCode: (email: string) => Promise<void>;
@@ -14,6 +15,7 @@ type LoginFormProps = {
   onUseAnotherEmail?: () => void;
   initialEmail?: string;
   initialStep?: Step;
+  nextPath?: string;
 };
 
 type Step = "email" | "code";
@@ -25,12 +27,17 @@ export function LoginForm({
   onUseAnotherEmail,
   initialEmail = "",
   initialStep = "email",
+  nextPath,
 }: LoginFormProps) {
   const [step, setStep] = useState<Step>(initialStep);
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const createAccountHref =
+    nextPath && nextPath !== "/hub"
+      ? `/crear-cuenta?next=${encodeURIComponent(nextPath)}`
+      : "/crear-cuenta";
 
   async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,7 +67,9 @@ export function LoginForm({
   async function handleCodeSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!code.trim()) {
+    const normalizedCode = normalizeOtpCode(code);
+
+    if (!normalizedCode) {
       setError(authErrorMessage("code_required"));
       return;
     }
@@ -69,7 +78,7 @@ export function LoginForm({
     setError(null);
 
     try {
-      await onVerifyCode(email, code.trim());
+      await onVerifyCode(email, normalizedCode);
     } catch (caught) {
       setError(authErrorMessage(caught instanceof Error ? caught.message : "unknown"));
     } finally {
@@ -132,12 +141,15 @@ export function LoginForm({
             <input
               type="text"
               name="code"
-              inputMode="numeric"
+              inputMode="text"
               autoComplete="one-time-code"
-              placeholder="Código de 6 dígitos"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="Código de 9 caracteres"
               value={code}
               onChange={(event) => setCode(event.target.value)}
-              className="input input-bordered h-auto rounded-[10px] border border-line bg-mist px-[17px] py-3 font-mono text-sm tracking-[0.35em] text-forest placeholder:tracking-normal placeholder:text-[#6b7280]"
+              className="input input-bordered h-auto rounded-[10px] border border-line bg-mist px-[17px] py-3 font-mono text-sm tracking-[0.2em] text-forest placeholder:tracking-normal placeholder:text-[#6b7280]"
             />
           </label>
           <button
@@ -188,7 +200,10 @@ export function LoginForm({
 
       <p className="text-center font-sans text-xs text-muted">
         ¿Primera vez en {APP_NAME}?{" "}
-        <Link href="/crear-cuenta" className="font-semibold text-signature hover:underline">
+        <Link
+          href={createAccountHref}
+          className="font-semibold text-signature hover:underline"
+        >
           Crear una cuenta
         </Link>
       </p>

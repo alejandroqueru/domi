@@ -1,15 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { CreateAccountForm } from "@/components/auth/create-account-form";
 import { CreateAccountPreview } from "@/components/auth/create-account-preview";
 import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 import { saveProfileDraft } from "@/lib/auth/preferred-role";
 import { sendCavosCode } from "@/lib/wallets/cavos";
 
-export function CreateAccountScreen() {
+function safeNextPath(value: string | null): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+    return null;
+  }
+
+  return value;
+}
+
+function CreateAccountScreenContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
 
   return (
     <main className="flex min-h-screen flex-col bg-mist px-6 sm:px-10 lg:px-20">
@@ -22,7 +33,11 @@ export function CreateAccountScreen() {
             CONFIGURACIÓN DE CUENTA
           </span>
           <Link
-            href="/iniciar-sesion"
+            href={
+              nextPath
+                ? `/iniciar-sesion?next=${encodeURIComponent(nextPath)}`
+                : "/iniciar-sesion"
+            }
             className="btn h-11 min-h-0 rounded-full border border-line bg-white px-[18px] font-sans text-sm font-semibold text-forest hover:bg-white"
           >
             Iniciar sesión
@@ -47,7 +62,14 @@ export function CreateAccountScreen() {
               });
 
               await sendCavosCode(input.email);
-              router.push(`/iniciar-sesion?email=${encodeURIComponent(input.email)}`);
+
+              const params = new URLSearchParams({ email: input.email });
+
+              if (nextPath) {
+                params.set("next", nextPath);
+              }
+
+              router.push(`/iniciar-sesion?${params.toString()}`);
             }}
           />
         </div>
@@ -61,5 +83,19 @@ export function CreateAccountScreen() {
         </div>
       </footer>
     </main>
+  );
+}
+
+export function CreateAccountScreen() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-mist font-sans text-muted">
+          Cargando…
+        </main>
+      }
+    >
+      <CreateAccountScreenContent />
+    </Suspense>
   );
 }

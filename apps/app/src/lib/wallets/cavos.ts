@@ -1,5 +1,6 @@
 import { Cavos, CavosAuth } from "@cavos/kit";
 import { normalizeEmail } from "@/lib/auth/email";
+import { normalizeOtpCode } from "@/lib/auth/otp-code";
 import { cavosAppSalt } from "@/lib/wallets/cavos-app-salt";
 
 function requireAppId(): string {
@@ -22,6 +23,40 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+function mapCavosAuthError(error: unknown): Error {
+  const message = error instanceof Error ? error.message : "";
+
+  if (message.includes("wrong or has expired") || message.includes("code_rejected")) {
+    return new Error("code_rejected");
+  }
+
+  if (message.includes("Wait a minute") || message.includes("code_cooldown")) {
+    return new Error("code_cooldown");
+  }
+
+  if (message.includes("Too many attempts") || message.includes("rate_limited")) {
+    return new Error("rate_limited");
+  }
+
+  if (message.includes("provider is not supported") || message.includes("email_undeliverable")) {
+    return new Error("email_undeliverable");
+  }
+
+  if (message.includes("unavailable right now")) {
+    return new Error("email_unavailable");
+  }
+
+  if (message.includes("no sign-in in progress")) {
+    return new Error("otp_session_missing");
+  }
+
+  if (error instanceof Error) {
+    return error;
+  }
+
+  return new Error("unknown");
+}
+
 export function createCavosAuth(): CavosAuth {
   return new CavosAuth({ appId: requireAppId() });
 }
@@ -36,15 +71,24 @@ export async function sendCavosCode(email: string): Promise<void> {
     auth.clearStoredIdentity();
   }
 
-  await auth.sendOtp(normalized);
+  try {
+    await auth.sendOtp(normalized);
+  } catch (error) {
+    throw mapCavosAuthError(error);
+  }
 }
 
 export async function connectCavosWithCode(email: string, code: string) {
   const auth = createCavosAuth();
   const appId = requireAppId();
   const normalized = normalizeEmail(email);
+  const normalizedCode = normalizeOtpCode(code);
 
-  await auth.verifyOtp(normalized, code);
+  try {
+    await auth.verifyOtp(normalized, normalizedCode);
+  } catch (error) {
+    throw mapCavosAuthError(error);
+  }
 
   const session = await Cavos.connect({
     chains: ["stellar"],
@@ -75,4 +119,3 @@ export async function signCavosMessage(
     signature: bytesToBase64(signed.signature),
   };
 }
-

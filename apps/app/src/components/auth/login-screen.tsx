@@ -34,6 +34,7 @@ function LoginScreenContent() {
         <LoginForm
           initialEmail={emailFromSignup}
           initialStep={emailFromSignup ? "code" : "email"}
+          nextPath={nextPath}
           onRequestCode={async (email) => {
             await assertCanRequestLoginCode(api, email);
             await sendCavosCode(email);
