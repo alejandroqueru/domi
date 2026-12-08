@@ -13,12 +13,26 @@ import { stellarAddress, walletProof } from "../wallet-proof";
 
 const challengeRequest = z.object({ address: stellarAddress });
 
+const emailLookupRequest = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+});
+
 export function createAuthRoutes(deps: AppDeps) {
   return new Hono()
     .post("/challenge", jsonBody(challengeRequest, "invalid_address"), async (context) => {
       const body = context.req.valid("json");
 
       return context.json(createChallenge(body.address, deps.networkNow(), deps.sessionSecret));
+    })
+    .post("/email", jsonBody(emailLookupRequest, "invalid_email"), async (context) => {
+      const body = context.req.valid("json");
+      const registered = await deps.profiles.isEmailRegistered(body.email);
+
+      if (!registered) {
+        return context.json({ error: "account_not_found" }, 404);
+      }
+
+      return context.json({ registered: true });
     })
     .post("/verify", jsonBody(walletProof, "invalid_request"), async (context) => {
       const body = context.req.valid("json");

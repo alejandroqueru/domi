@@ -77,6 +77,13 @@ export function createProfileStore(db: Executor) {
       return owner !== undefined;
     },
 
+    async isEmailRegistered(email: string): Promise<boolean> {
+      const normalized = email.trim().toLowerCase();
+      const [owner] = await db.select({ id: users.id }).from(users).where(eq(users.email, normalized));
+
+      return owner !== undefined;
+    },
+
     changeWallet: (userId: string, walletAddress: string) => updated(userId, { walletAddress }),
   };
 }
