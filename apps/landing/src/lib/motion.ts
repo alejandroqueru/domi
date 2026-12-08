@@ -39,6 +39,31 @@ function playIntro(): void {
   });
 }
 
+function climbSteps(stairs: boolean): void {
+  const grid = document.querySelector(".gsap-steps-grid");
+  if (!grid) return;
+  const cards = gsap.utils.toArray<HTMLElement>(".gsap-step-card");
+
+  if (!stairs) {
+    cards.forEach((card) => {
+      const timeline = gsap.timeline({ scrollTrigger: onScroll(card, "top 85%") });
+      timeline
+        .from(card, { y: 64, autoAlpha: 0, duration: 0.9, ease: "power3.out" })
+        .from(card.querySelectorAll(".gsap-step-inner"), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: "power2.out" }, 0.25);
+    });
+    return;
+  }
+
+  const heading = grid.closest("section")?.querySelector("h2") ?? grid;
+  const timeline = gsap.timeline({ scrollTrigger: { trigger: heading, start: "top 50%", toggleActions: REVERSIBLE, invalidateOnRefresh: true } });
+  cards.forEach((card, index) => {
+    const at = index * 0.32;
+    timeline
+      .fromTo(card, { y: () => window.innerHeight, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.3, ease: "power4.out" }, at)
+      .from(card.querySelectorAll(".gsap-step-inner"), { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.08, ease: "power2.out" }, at + 0.55);
+  });
+}
+
 function revealSections(): void {
   gsap.utils.toArray<HTMLElement>(".gsap-reveal").forEach((element) => {
     gsap.from(element, { y: 32, autoAlpha: 0, duration: 0.9, ease: "power3.out", scrollTrigger: onArrival(element, "top 75%") });
@@ -81,15 +106,17 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
       media.add(
         {
           motion: "(prefers-reduced-motion: no-preference)",
+          stairs: "(min-width: 1280px)",
         },
         (context) => {
-          const { motion } = context.conditions ?? {};
+          const { motion, stairs } = context.conditions ?? {};
           if (!motion) return;
           const wrapper = scope.current;
           const content = wrapper?.firstElementChild;
           if (wrapper && content) ScrollSmoother.create({ wrapper, content, smooth: 1.1, effects: true, smoothTouch: 0.1 });
           playIntro();
           revealSections();
+          climbSteps(Boolean(stairs));
           ScrollTrigger.refresh();
         },
       );
