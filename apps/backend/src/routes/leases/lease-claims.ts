@@ -7,7 +7,7 @@ import type { AppDeps, User } from "../../deps";
 import { hashClaimEvidence } from "../../lib/claims/claim-hashes";
 import { storeFile } from "../../lib/supabase/evidence-storage";
 import { requireUser, type UserVariables } from "../../middleware/require-user";
-import { claimResponse } from "../claims/claim-response";
+import { claimResponse, claimSummaryResponse } from "../claims/claim-response";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, RECEIPT_TYPES } from "../uploads";
 import { type LeaseView, leaseViewFor } from "./lease-access";
 import { pendingResponse } from "./pending-response";
@@ -50,6 +50,17 @@ export function createLeaseClaimRoutes(deps: AppDeps) {
 
   return new Hono<{ Variables: UserVariables }>()
     .use(requireUser(deps))
+    .get("/:id/claims", async (context) => {
+      const view = await leaseViewFor(deps, context.req.param("id"), context.get("user").id);
+
+      if (!view) {
+        return context.json({ error: "lease_not_found" }, 404);
+      }
+
+      const listed = await deps.claims.listForLease(view.lease.id);
+
+      return context.json(listed.map(claimSummaryResponse));
+    })
     .post("/:id/claims/late-fee", jsonBody(lateFeeRequest, "invalid_claim"), async (context) => {
       const body = context.req.valid("json");
 
