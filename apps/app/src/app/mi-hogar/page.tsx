@@ -1,13 +1,15 @@
+import { redirect } from "next/navigation";
 import { TenantHomeScreen } from "@/components/home/tenant-home-screen";
-import { demoActiveLease } from "@/lib/demo/lease";
+import { createServerDomiClient } from "@/lib/api/server";
+import { loadTenantHome } from "@/lib/leases/tenant-home";
 
-type MiHogarPageProps = {
-  searchParams: Promise<{ vacio?: string }>;
-};
+export default async function MiHogarPage() {
+  const api = await createServerDomiClient();
+  const home = await loadTenantHome(api);
 
-export default async function MiHogarPage({ searchParams }: MiHogarPageProps) {
-  const params = await searchParams;
-  const lease = params.vacio === "1" ? null : demoActiveLease();
+  if (home === "unauthorized") {
+    redirect("/iniciar-sesion");
+  }
 
-  return <TenantHomeScreen lease={lease} />;
+  return <TenantHomeScreen home={home} />;
 }

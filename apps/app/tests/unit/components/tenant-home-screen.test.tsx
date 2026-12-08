@@ -1,50 +1,51 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { TenantHomeScreen } from "@/components/home/tenant-home-screen";
-import { demoActiveLease } from "@/lib/demo/lease";
+import type { TenantHomeView } from "@/lib/leases/types";
+
+const home: TenantHomeView = {
+  lease: {
+    id: "lease-1",
+    role: "tenant",
+    status: "activo",
+    currency: "USDC",
+    rentAmount: 18_500_000_000,
+    depositAmount: 18_500_000_000,
+    paymentDay: 5,
+    startDate: "2026-02-05",
+    endDate: "2029-02-04",
+    property: {
+      id: "prop-1",
+      name: "Casa Los Laureles",
+      province: "San José",
+      canton: "Escazú",
+      district: "San Rafael",
+      addressLine: null,
+      photos: [],
+    },
+  },
+  nextRent: {
+    month: "2026-05",
+    dueDate: "2026-05-05",
+    amount: 18_500_000_000,
+    status: "pendiente",
+    lateFee: null,
+  },
+};
 
 describe("TenantHomeScreen", () => {
-  test("shows the wallet hero, linked home and rent ledger", () => {
-    const lease = demoActiveLease();
-
-    render(<TenantHomeScreen lease={lease} />);
+  test("shows the empty first-run state without a lease", () => {
+    render(<TenantHomeScreen home={null} />);
 
     expect(screen.getByRole("heading", { name: "Mi hogar y saldo" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Pagar renta de mayo/i })).toHaveAttribute(
-      "href",
-      "/mi-hogar/pagar-renta",
-    );
-    expect(screen.getByText("Saldo en Fidu")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Enviar renta" })).toHaveAttribute(
-      "href",
-      "/mi-hogar/pagar-renta",
-    );
-    expect(screen.getByRole("link", { name: "Reportar un arreglo" })).toHaveAttribute(
-      "href",
-      "/mi-hogar/reporte",
-    );
-    expect(screen.getByRole("button", { name: "Agregar fondos" })).toBeDisabled();
-    expect(screen.getByText("Activo")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Historial de renta y depósito" })).toBeInTheDocument();
-    expect(screen.getByText("Fecha")).toBeInTheDocument();
-    expect(screen.getByText("Concepto")).toBeInTheDocument();
+    expect(screen.getByText(/enlace de invitación/i)).toBeInTheDocument();
   });
 
-  test("shows the first-run empty home when there is no lease", () => {
-    render(<TenantHomeScreen lease={null} />);
+  test("shows the active lease summary from the backend", () => {
+    render(<TenantHomeScreen home={home} />);
 
-    expect(screen.getByRole("heading", { name: "Mi hogar y saldo" })).toBeInTheDocument();
-    expect(screen.getByText("Aún no tiene un alquiler activo.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explorar viviendas" })).toHaveAttribute("href", "/hub");
-    expect(screen.getByText("Terminar la configuración")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Configurar" })).toHaveAttribute(
-      "href",
-      "/onboarding/pagos",
-    );
-    expect(screen.getByRole("link", { name: "Revisar" })).toHaveAttribute(
-      "href",
-      "/onboarding/domi",
-    );
-    expect(screen.getByText("Alquiler y pagos")).toBeInTheDocument();
+    expect(screen.getByText("Casa Los Laureles")).toBeInTheDocument();
+    expect(screen.getByText(/Pagar renta de mayo/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver depósito" })).toHaveAttribute("href", "/deposito");
   });
 });
