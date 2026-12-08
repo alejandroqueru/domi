@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { LoginBrandPanel } from "@/components/auth/login-brand-panel";
 import { LoginForm } from "@/components/auth/login-form";
 import { establishSession } from "@/lib/auth/session";
+import { rememberWalletMethod } from "@/lib/auth/wallet-method";
 import { connectCavosWithCode, sendCavosCode, signCavosMessage } from "@/lib/wallets/cavos";
 import { connectFreighterAddress, signFreighterMessage } from "@/lib/wallets/freighter";
 
@@ -41,6 +42,7 @@ function LoginScreenContent() {
               signMessage: async (message) => signCavosMessage(wallet, message),
             });
 
+            rememberWalletMethod("cavos");
             router.push(nextPath);
           }}
           onWalletSignIn={async () => {
@@ -56,6 +58,7 @@ function LoginScreenContent() {
               },
             });
 
+            rememberWalletMethod("freighter");
             router.push(nextPath);
           }}
         />
