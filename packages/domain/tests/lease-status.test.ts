@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { canTransition } from "../src/lease-status";
+import { canPayRent, canTransition, isDepositSecured } from "../src/lease-status";
 
 describe("lease status transitions", () => {
   test.each([
@@ -31,3 +31,19 @@ describe("lease status transitions", () => {
     expect(canTransition(from, to)).toBe(false);
   });
 });
+
+describe("deposit and rent readiness", () => {
+  test("marks the deposit as secured once it is funded", () => {
+    expect(isDepositSecured("aceptado")).toBe(false);
+    expect(isDepositSecured("depositado")).toBe(true);
+    expect(isDepositSecured("activo")).toBe(true);
+  });
+
+  test("allows rent payment only after the lease is active", () => {
+    expect(canPayRent("depositado")).toBe(false);
+    expect(canPayRent("en_revision_entrada")).toBe(false);
+    expect(canPayRent("activo")).toBe(true);
+    expect(canPayRent("en_reclamo")).toBe(true);
+  });
+});
+
