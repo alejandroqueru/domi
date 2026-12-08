@@ -28,19 +28,23 @@ export function AnimatedDomi({ className }: AnimatedDomiProps) {
           d="M16.576 35.8588L38.416 20.1249C41.104 18.1734 43.792 18.1734 46.48 20.1249L69.664 36.9565C70.784 37.9323 70.672 38.6641 69.328 39.152C66.64 40.1277 62.944 40.2497 58.24 39.5179L44.464 30.0043C42.896 29.0286 41.216 29.1506 39.424 30.3702L21.616 41.3474C17.584 42.5671 15.344 42.0792 14.896 39.8838C14.672 38.6641 15.232 37.3224 16.576 35.8588Z"
           fill="#0E6B4E"
         />
-        <path
+        <rect
           className="animated-domi__eye"
-          d="M30.3519 45.7382C33.0399 48.6655 35.8399 48.6655 38.7519 45.7382"
-          strokeWidth="3.024"
-          strokeLinecap="round"
-          stroke="#0A3324"
+          x="30.8"
+          y="41.8"
+          width="7.6"
+          height="10.4"
+          rx="3.8"
+          fill="#0A3324"
         />
-        <path
+        <rect
           className="animated-domi__eye animated-domi__eye--right"
-          d="M45.136 44.2745C47.376 46.7139 49.504 46.7139 51.52 44.2745"
-          strokeWidth="2.688"
-          strokeLinecap="round"
-          stroke="#0A3324"
+          x="44.6"
+          y="40.9"
+          width="6.6"
+          height="9.2"
+          rx="3.3"
+          fill="#0A3324"
         />
         <path
           className="animated-domi__deposit"

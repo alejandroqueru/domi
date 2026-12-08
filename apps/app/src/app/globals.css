@@ -287,29 +287,29 @@ html.dark .select::placeholder {
 }
 
 .animated-domi__body {
-  animation: domi-bob 2.8s ease-in-out infinite;
+  animation: domi-bob 3.4s ease-in-out infinite;
   transform-origin: 45px 60px;
   transform-box: fill-box;
 }
 
 .animated-domi__roof {
-  animation: domi-tip 3.6s ease-in-out infinite;
+  animation: domi-tip 5.2s ease-in-out infinite;
   transform-origin: 43px 30px;
   transform-box: fill-box;
 }
 
 .animated-domi__eye {
-  animation: domi-blink 4.8s ease-in-out infinite;
+  animation: domi-blink 4.2s ease-in-out infinite;
   transform-origin: center;
   transform-box: fill-box;
 }
 
 .animated-domi__eye--right {
-  animation-delay: 0.12s;
+  animation-delay: 0.1s;
 }
 
 .animated-domi__deposit {
-  animation: domi-glow 2.2s ease-in-out infinite;
+  animation: domi-glow 2.8s ease-in-out infinite;
   transform-origin: 64px 41px;
   transform-box: fill-box;
 }
@@ -321,7 +321,7 @@ html.dark .select::placeholder {
   }
 
   50% {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
 }
 
@@ -331,27 +331,22 @@ html.dark .select::placeholder {
     transform: rotate(0deg);
   }
 
-  40% {
-    transform: rotate(-1.4deg);
-  }
-
-  70% {
-    transform: rotate(1deg);
+  50% {
+    transform: rotate(-0.8deg);
   }
 }
 
 @keyframes domi-blink {
   0%,
-  42%,
-  48%,
+  38%,
+  46%,
   100% {
     transform: scaleY(1);
-    opacity: 1;
   }
 
-  45% {
-    transform: scaleY(0.15);
-    opacity: 0.85;
+  41%,
+  43% {
+    transform: scaleY(0.18);
   }
 }
 
@@ -360,10 +355,12 @@ html.dark .select::placeholder {
   100% {
     transform: scale(1);
     opacity: 1;
+    filter: drop-shadow(0 0 0 rgba(184, 242, 91, 0));
   }
 
   50% {
-    transform: scale(1.12);
-    opacity: 0.88;
+    transform: scale(1.08);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 4px rgba(184, 242, 91, 0.55));
   }
 }
