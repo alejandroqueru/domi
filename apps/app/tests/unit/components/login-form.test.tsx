@@ -53,5 +53,26 @@ describe("LoginForm", () => {
     expect(screen.getByLabelText("Correo electrónico").className).toMatch(/rounded-\[10px\]/);
     expect(screen.getByLabelText("Correo electrónico").className).not.toContain("rounded-none");
   });
+
+  test("clears the email when the user chooses another address", async () => {
+    const user = userEvent.setup();
+    const onUseAnotherEmail = vi.fn();
+
+    render(
+      <LoginForm
+        initialEmail="lobo09.slu@gmail.com"
+        initialStep="code"
+        onRequestCode={vi.fn()}
+        onVerifyCode={vi.fn()}
+        onWalletSignIn={vi.fn()}
+        onUseAnotherEmail={onUseAnotherEmail}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Usar otro correo" }));
+
+    expect(screen.getByLabelText("Correo electrónico")).toHaveValue("");
+    expect(onUseAnotherEmail).toHaveBeenCalledOnce();
+  });
 });
 

@@ -27,7 +27,10 @@ export function createCavosAuth(): CavosAuth {
 }
 
 export async function sendCavosCode(email: string): Promise<void> {
-  await createCavosAuth().sendOtp(email);
+  const auth = createCavosAuth();
+
+  auth.clearStoredIdentity();
+  await auth.sendOtp(email);
 }
 
 export async function connectCavosWithCode(email: string, code: string) {

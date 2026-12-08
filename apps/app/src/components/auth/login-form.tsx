@@ -11,6 +11,7 @@ type LoginFormProps = {
   onRequestCode: (email: string) => Promise<void>;
   onVerifyCode: (email: string, code: string) => Promise<void>;
   onWalletSignIn: () => Promise<void>;
+  onUseAnotherEmail?: () => void;
   initialEmail?: string;
   initialStep?: Step;
 };
@@ -21,6 +22,7 @@ export function LoginForm({
   onRequestCode,
   onVerifyCode,
   onWalletSignIn,
+  onUseAnotherEmail,
   initialEmail = "",
   initialStep = "email",
 }: LoginFormProps) {
@@ -92,7 +94,7 @@ export function LoginForm({
     <div className="animate-rise flex w-full max-w-[448px] flex-col gap-4 rounded-[28px] border border-line bg-white p-8 shadow-[0_24px_60px_rgba(10,51,36,0.06)]">
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-[28px] font-semibold tracking-[-0.25px] text-forest">
-          Inicie sesión en {APP_NAME.toLowerCase()}
+          Inicie sesión en {APP_NAME}
         </h1>
         <p className="font-sans text-sm text-muted">
           {step === "email"
@@ -109,7 +111,7 @@ export function LoginForm({
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="Su correo electrónico"
+              placeholder="Correo electrónico"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="input input-bordered h-auto rounded-[10px] border border-line bg-mist px-[17px] py-3 font-sans text-sm font-normal text-forest placeholder:text-[#6b7280]"
@@ -150,8 +152,10 @@ export function LoginForm({
             className="btn btn-ghost h-auto min-h-0 self-start px-0 py-1 font-sans text-[11px] font-semibold tracking-[0.3px] text-signature"
             onClick={() => {
               setStep("email");
+              setEmail("");
               setCode("");
               setError(null);
+              onUseAnotherEmail?.();
             }}
             disabled={busy}
           >
@@ -183,7 +187,7 @@ export function LoginForm({
       </button>
 
       <p className="text-center font-sans text-xs text-muted">
-        ¿Primera vez en {APP_NAME.toLowerCase()}?{" "}
+        ¿Primera vez en {APP_NAME}?{" "}
         <Link href="/crear-cuenta" className="font-semibold text-signature hover:underline">
           Crear una cuenta
         </Link>
