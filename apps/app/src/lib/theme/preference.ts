@@ -18,4 +18,5 @@ export function saveThemePreference(theme: ThemePreference): void {
 
 export function applyThemePreference(theme: ThemePreference): void {
   document.documentElement.classList.toggle("dark", theme === "dark");
+  document.documentElement.dataset.theme = theme === "dark" ? "fidu-dark" : "fidu";
 }

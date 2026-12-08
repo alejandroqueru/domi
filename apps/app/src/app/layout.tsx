@@ -5,7 +5,7 @@ import { ThemeBoot } from "@/components/theme/theme-boot";
 import { APP_NAME } from "@/lib/app-name";
 import "./globals.css";
 
-const themeBootScript = `(function(){try{var t=localStorage.getItem("fidu_theme");if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}})();`;
+const themeBootScript = `(function(){try{var t=localStorage.getItem("fidu_theme");if(t==="dark"){document.documentElement.classList.add("dark");document.documentElement.dataset.theme="fidu-dark"}else{document.documentElement.dataset.theme="fidu"}}catch(e){}})();`;
 
 const display = Wix_Madefor_Display({
   subsets: ["latin"],

@@ -13,11 +13,19 @@ import {
 
 export function SettingsPage() {
   const [preferredRole, setPreferredRole] = useState<AccountRole>("tenant");
-  const [theme, setTheme] = useState<ThemePreference>("light");
+  const [theme, setTheme] = useState<ThemePreference>(() => {
+    if (typeof window === "undefined") {
+      return "light";
+    }
+
+    return readThemePreference();
+  });
 
   useEffect(() => {
     setPreferredRole(readPreferredRole() ?? "tenant");
-    setTheme(readThemePreference());
+    const nextTheme = readThemePreference();
+    setTheme(nextTheme);
+    applyThemePreference(nextTheme);
   }, []);
 
   return (

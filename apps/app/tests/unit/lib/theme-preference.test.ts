@@ -22,13 +22,17 @@ describe("theme preference", () => {
 
     expect(readThemePreference()).toBe("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe("fidu-dark");
   });
 
   test("removes the dark class for light preference", () => {
     document.documentElement.classList.add("dark");
+    document.documentElement.dataset.theme = "fidu-dark";
 
     applyThemePreference("light");
 
     expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.dataset.theme).toBe("fidu");
   });
 });
+
