@@ -51,7 +51,7 @@ export function CheckoutConfirmedScreen({ property }: CheckoutConfirmedScreenPro
             <SummaryRow label="Total pagado" value={formatDollars(totals.totalDollars)} />
 
             <Link
-              href="#"
+              href="/mi-hogar"
               className="btn h-11 min-h-0 w-fit rounded-full border-none bg-forest px-[17px] font-sans text-sm font-semibold text-white hover:bg-signature"
             >
               Ir a Mi hogar

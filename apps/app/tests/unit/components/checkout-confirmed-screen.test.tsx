@@ -12,7 +12,7 @@ describe("CheckoutConfirmedScreen", () => {
     expect(screen.getByRole("heading", { name: "Su alquiler ya está activo" })).toBeInTheDocument();
     expect(screen.getByText("Pago confirmado")).toBeInTheDocument();
     expect(screen.getByText("Ya puede preparar la entrada.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ir a Mi hogar" })).toHaveAttribute("href", "#");
+    expect(screen.getByRole("link", { name: "Ir a Mi hogar" })).toHaveAttribute("href", "/mi-hogar");
   });
 
   test("offers documents for the signed lease and receipt", () => {

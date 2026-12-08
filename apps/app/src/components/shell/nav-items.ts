@@ -12,10 +12,10 @@ export type ShellNavItem = {
 
 export const SHELL_NAV_ITEMS: ShellNavItem[] = [
   { id: "hub", href: "/hub", label: "Hub", icon: "hub" },
-  { id: "home", href: "#", label: "Mi hogar", icon: "home" },
-  { id: "portfolio", href: "#", label: "Arrendador", icon: "portfolio", hostOnly: true },
-  { id: "escrow", href: "#", label: "Depósito con Domi", icon: "escrow" },
-  { id: "settings", href: "#", label: "Ajustes", icon: "settings" },
+  { id: "home", href: "/mi-hogar", label: "Mi hogar", icon: "home" },
+  { id: "portfolio", href: "/arrendador", label: "Arrendador", icon: "portfolio", hostOnly: true },
+  { id: "escrow", href: "/deposito", label: "Depósito con Domi", icon: "escrow" },
+  { id: "settings", href: "/ajustes", label: "Ajustes", icon: "settings" },
 ];
 
 export function navItemsForRole(role: AccountRole | null): ShellNavItem[] {
