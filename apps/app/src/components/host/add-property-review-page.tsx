@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation";
 import { AddPropertyReviewScreen } from "@/components/host/add-property-review-screen";
 import type { AddPropertyDraft } from "@/components/host/add-property-screen";
 import { AppShell } from "@/components/shell/app-shell";
+import { authErrorMessage } from "@/lib/auth/messages";
 import { clearPropertyDraft, readPropertyDraft } from "@/lib/demo/property-draft";
+import { publishPropertyDraft } from "@/lib/properties/publish";
 
 export function AddPropertyReviewPage() {
   const router = useRouter();
   const [draft, setDraft] = useState<AddPropertyDraft | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setDraft(readPropertyDraft());
@@ -38,9 +42,29 @@ export function AddPropertyReviewPage() {
   return (
     <AddPropertyReviewScreen
       draft={draft}
-      onPublish={() => {
-        clearPropertyDraft();
-        router.push("/arrendador");
+      busy={busy}
+      error={error}
+      onPublish={async () => {
+        setBusy(true);
+        setError(null);
+
+        try {
+          await publishPropertyDraft(draft);
+          clearPropertyDraft();
+          router.push("/arrendador");
+          router.refresh();
+        } catch (caught) {
+          const code = caught instanceof Error ? caught.message : "unknown";
+
+          if (code === "unauthorized") {
+            router.push("/iniciar-sesion");
+            return;
+          }
+
+          setError(authErrorMessage(code));
+        } finally {
+          setBusy(false);
+        }
       }}
     />
   );

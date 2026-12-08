@@ -7,10 +7,17 @@ import { formatDollars } from "@/lib/money/format";
 
 type AddPropertyReviewScreenProps = {
   draft: AddPropertyDraft;
-  onPublish: () => void;
+  onPublish: () => Promise<void>;
+  busy?: boolean;
+  error?: string | null;
 };
 
-export function AddPropertyReviewScreen({ draft, onPublish }: AddPropertyReviewScreenProps) {
+export function AddPropertyReviewScreen({
+  draft,
+  onPublish,
+  busy = false,
+  error = null,
+}: AddPropertyReviewScreenProps) {
   return (
     <AppShell active="portfolio">
       <div className="flex max-w-3xl flex-col gap-5">
@@ -40,13 +47,21 @@ export function AddPropertyReviewScreen({ draft, onPublish }: AddPropertyReviewS
           {draft.description ? (
             <p className="mt-5 font-sans text-sm leading-6 text-muted">{draft.description}</p>
           ) : null}
+          {error ? (
+            <p className="mt-4 rounded-xl bg-[#fde8e8] px-3 py-2 font-sans text-sm text-[#8b1e1e]" role="alert">
+              {error}
+            </p>
+          ) : null}
           <div className="mt-6 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={onPublish}
-              className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white hover:bg-signature"
+              onClick={() => {
+                void onPublish();
+              }}
+              disabled={busy}
+              className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white hover:bg-signature disabled:opacity-60"
             >
-              Publicar vivienda
+              {busy ? "Publicando…" : "Publicar vivienda"}
             </button>
             <Link
               href="/arrendador/nueva"
