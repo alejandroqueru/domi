@@ -1,4 +1,4 @@
-import { FiduWordmark } from "@/components/brand/fidu-wordmark";
+import { BrandLandingLink } from "@/components/brand/brand-landing-link";
 import { APP_NAME } from "@/lib/app-name";
 
 export function LoginBrandPanel() {
@@ -10,7 +10,7 @@ export function LoginBrandPanel() {
       </div>
 
       <div className="relative z-10 flex items-center justify-between gap-4">
-        <FiduWordmark variant="light" />
+        <BrandLandingLink variant="light" />
         <span className="rounded-full border border-white/15 bg-[#124734] px-3 py-1.5 font-mono text-[11px] font-medium text-sage">
           Costa Rica
         </span>

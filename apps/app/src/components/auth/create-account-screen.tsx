@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { CreateAccountForm } from "@/components/auth/create-account-form";
 import { CreateAccountPreview } from "@/components/auth/create-account-preview";
-import { ThemedWordmark } from "@/components/brand/themed-wordmark";
+import { BrandLandingLink } from "@/components/brand/brand-landing-link";
 import { saveProfileDraft } from "@/lib/auth/preferred-role";
 import { sendCavosCode } from "@/lib/wallets/cavos";
 
@@ -25,9 +25,7 @@ function CreateAccountScreenContent() {
   return (
     <main className="flex min-h-screen flex-col bg-mist px-6 sm:px-10 lg:px-20">
       <header className="flex h-20 items-center justify-between">
-        <Link href="/" aria-label="Fidu">
-          <ThemedWordmark />
-        </Link>
+        <BrandLandingLink />
         <div className="flex items-center gap-4">
           <span className="hidden font-mono text-xs font-medium tracking-[0.65px] text-signature sm:inline">
             CONFIGURACIÓN DE CUENTA
