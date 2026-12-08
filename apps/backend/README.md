@@ -96,6 +96,7 @@ El anfitrión los abre con el alquiler `activo`, o `finalizado` / `en_reclamo` d
 
 | Ruta | Quién | Qué hace |
 |---|---|---|
+| `GET /leases/:id/claims` | Anfitrión o inquilino | Todos los reclamos del alquiler (entrega, multa y arreglo), del más viejo al más nuevo, sin evidencia. Para el detalle, `GET /claims/:id`. |
 | `POST /leases/:id/claims/late-fee` | Anfitrión | Con `{ month }`, cobra la multa pactada de un mes pagado con atraso o vencido. El monto sale del registro de rentas, no se escribe. 409 con `no_clause`, `rent_not_late` o `claim_already_open` (una por mes). |
 | `POST /leases/:id/claims/repair` | Anfitrión | `multipart`: `description`, `amount`, `itemId` (espacio del inventario de entrada), de 1 a 5 fotos en `files` y la factura de Hacienda o cotización en `invoice`. 422 con `no_entry_reference`, `preexisting_damage` (el daño está en un anexo de entrada) o `missing_invoice`. |
 | `POST /claims/:id/discount` | Inquilino | Acepta y lo descuenta del depósito al final. |
@@ -173,7 +174,7 @@ Con `TEST_MODE=true`, los plazos corren en minutos y el reloj de la app se puede
 | `GET /test-mode/clock` | Cualquiera | `{ testMode, timeScale, now }`. |
 | `POST /test-mode/advance` | Con sesión | Con `{ minutes }` (hasta un año) adelanta el reloj y corre el worker al instante. Responde `{ now, worker }`. 404 sin modo de pruebas. |
 
-El reloj adelantado solo mueve los plazos de la app. La red sigue con su hora real: el vencimiento de las transacciones firmadas se compara con la hora real, y la fecha de un pago externo nunca se registra en Domi Lease después de la hora real.
+El reloj adelantado solo mueve los plazos de la app. La red sigue con su hora real: el vencimiento de las transacciones firmadas se compara con la hora real, y la fecha de un pago externo nunca se registra en Domi Lease después de la hora real. Las sesiones también vencen con la hora real, así que adelantar el reloj no cierra la sesión de nadie.
 
 Pruebas en testnet con las cuentas de prueba:
 

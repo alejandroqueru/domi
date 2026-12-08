@@ -8,7 +8,7 @@ export type UserVariables = { user: User };
 export function requireUser(deps: AppDeps) {
   return createMiddleware<{ Variables: UserVariables }>(async (context, next) => {
     const token = getCookie(context, SESSION_COOKIE);
-    const user = token ? await readSessionToken(token, deps.sessionSecret, deps.now()) : null;
+    const user = token ? await readSessionToken(token, deps.sessionSecret, deps.networkNow()) : null;
 
     if (!user || !(await deps.users.exists(user))) {
       return context.json({ error: "unauthorized" }, 401);

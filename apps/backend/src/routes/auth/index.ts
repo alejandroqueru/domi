@@ -27,13 +27,13 @@ export function createAuthRoutes(deps: AppDeps) {
     .post("/challenge", jsonBody(challengeRequest, "invalid_address"), async (context) => {
       const body = context.req.valid("json");
 
-      return context.json(createChallenge(body.address, deps.now(), deps.sessionSecret));
+      return context.json(createChallenge(body.address, deps.networkNow(), deps.sessionSecret));
     })
     .post("/verify", jsonBody(verifyRequest, "invalid_request"), async (context) => {
       const body = context.req.valid("json");
 
       const request = body;
-      const challenge = readChallenge(request, deps.sessionSecret, deps.now());
+      const challenge = readChallenge(request, deps.sessionSecret, deps.networkNow());
 
       if (!challenge.ok) {
         return context.json({ error: `challenge_${challenge.reason}` }, 401);
@@ -47,7 +47,7 @@ export function createAuthRoutes(deps: AppDeps) {
       }
 
       const user = await deps.users.findOrCreateByWallet(challenge.address);
-      const token = await issueSessionToken(user, deps.sessionSecret, deps.now());
+      const token = await issueSessionToken(user, deps.sessionSecret, deps.networkNow());
 
       setCookie(context, SESSION_COOKIE, token, {
         httpOnly: true,
