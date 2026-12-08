@@ -236,6 +236,58 @@ function drawDeposit(): void {
     .fromTo(right, { drawSVG: "0%" }, { drawSVG: "100%", duration: 1, ease: "none" });
 }
 
+function flowTimeline(horizontal: boolean): void {
+  const section = document.querySelector<HTMLElement>(".gsap-flow");
+  const track = document.querySelector<HTMLElement>(".gsap-flow-track");
+  const viewport = document.querySelector<HTMLElement>(".gsap-flow-viewport");
+  if (!section || !track || !viewport) return;
+  const stages = gsap.utils.toArray<HTMLElement>(".gsap-flow-stage");
+
+  gsap.from(".gsap-flow-text > *", {
+    y: 44,
+    autoAlpha: 0,
+    duration: 0.9,
+    stagger: 0.12,
+    ease: "power3.out",
+    scrollTrigger: onArrival(section),
+  });
+
+  if (!horizontal) {
+    stages.forEach((stage) => {
+      gsap.from(stage, { y: 48, autoAlpha: 0, duration: 0.8, ease: "power3.out", scrollTrigger: onScroll(stage, "top 85%") });
+    });
+    return;
+  }
+
+  const [first, ...rest] = stages;
+  if (!first) return;
+  gsap.set(rest, { xPercent: 115, autoAlpha: 0, scale: 0.92 });
+  gsap.from(first.children, { y: 28, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: "power3.out", scrollTrigger: onArrival(section) });
+
+  const steps = stages.length - 1;
+  const timeline = gsap.timeline({
+    defaults: { duration: 1, ease: "power2.inOut" },
+    scrollTrigger: {
+      trigger: section,
+      start: "top top",
+      end: () => `+=${window.innerHeight * steps * 0.9}`,
+      pin: true,
+      scrub: 0.8,
+      invalidateOnRefresh: true,
+    },
+  });
+  stages.forEach((stage, index) => {
+    const next = stages[index + 1];
+    if (!next) return;
+    const at = index * 1.4 + 0.2;
+    timeline
+      .to(stage, { xPercent: -115, autoAlpha: 0, scale: 0.92, rotate: -2 }, at)
+      .fromTo(next, { xPercent: 115, autoAlpha: 0, scale: 0.92, rotate: 2 }, { xPercent: 0, autoAlpha: 1, scale: 1, rotate: 0 }, at + 0.15)
+      .from(next.children, { x: 60, autoAlpha: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }, at + 0.45);
+  });
+  timeline.to({}, { duration: 0.2 });
+}
+
 export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
   useGSAP(
     (_context, contextSafe) => {
@@ -245,9 +297,10 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
           motion: "(prefers-reduced-motion: no-preference)",
           wide: "(min-width: 768px)",
           stairs: "(min-width: 1280px)",
+          horizontal: "(min-width: 1024px)",
         },
         (context) => {
-          const { motion, wide, stairs } = context.conditions ?? {};
+          const { motion, wide, stairs, horizontal } = context.conditions ?? {};
           if (!motion) return;
           const wrapper = scope.current;
           const content = wrapper?.firstElementChild;
@@ -257,6 +310,7 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
           climbSteps(Boolean(stairs));
           stackProtections(Boolean(wide));
           drawDeposit();
+          flowTimeline(Boolean(horizontal));
           ScrollTrigger.refresh();
         },
       );
