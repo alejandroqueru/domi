@@ -7,8 +7,10 @@ describe("HubScreen", () => {
     render(<HubScreen />);
 
     expect(screen.getByRole("heading", { name: "Hub de alquileres" })).toBeInTheDocument();
-    expect(screen.getByText(/no publica un catálogo abierto/i)).toBeInTheDocument();
+    expect(screen.getByText(/PRÓXIMA FUNCIÓN/i)).toBeInTheDocument();
+    expect(screen.getByText(/anticipación/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ir a Mi hogar" })).toHaveAttribute("href", "/mi-hogar");
     expect(screen.getByRole("link", { name: "Ir a Arrendador" })).toHaveAttribute("href", "/arrendador");
   });
 });
+

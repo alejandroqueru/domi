@@ -8,6 +8,8 @@ describe("SettingsScreen", () => {
     render(
       <SettingsScreen
         preferredRole="tenant"
+        displayName="Su cuenta"
+        email={null}
         onPreferredRoleChange={() => undefined}
         theme="light"
         onThemeChange={() => undefined}
@@ -28,6 +30,8 @@ describe("SettingsScreen", () => {
     render(
       <SettingsScreen
         preferredRole="tenant"
+        displayName="Su cuenta"
+        email={null}
         onPreferredRoleChange={onPreferredRoleChange}
         theme="light"
         onThemeChange={() => undefined}
@@ -46,6 +50,8 @@ describe("SettingsScreen", () => {
     render(
       <SettingsScreen
         preferredRole="tenant"
+        displayName="Su cuenta"
+        email={null}
         onPreferredRoleChange={() => undefined}
         theme="light"
         onThemeChange={onThemeChange}

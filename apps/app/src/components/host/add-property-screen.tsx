@@ -111,8 +111,7 @@ export function AddPropertyScreen({ initial, onContinue }: AddPropertyScreenProp
             />
           </label>
           <p className="font-sans text-xs text-muted">
-            Las fotos se cargarán cuando conectemos el almacenamiento. En la demo usamos una
-            imagen de muestra.
+            Podrá agregar fotos de la vivienda en un siguiente paso.
           </p>
           <div className="flex flex-wrap gap-3">
             <button

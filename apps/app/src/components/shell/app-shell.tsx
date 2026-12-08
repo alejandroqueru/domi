@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 import { NavIcon } from "@/components/shell/nav-icon";
 import { navItemsForRole, type ShellNavId } from "@/components/shell/nav-items";
 import type { AccountRole } from "@/lib/auth/create-account";
-import { readPreferredRole } from "@/lib/auth/preferred-role";
+import { readPreferredRole, readProfileDraft } from "@/lib/auth/preferred-role";
 
 type AppShellProps = {
   active: ShellNavId;
@@ -16,12 +15,24 @@ type AppShellProps = {
 
 export function AppShell({ active, children }: AppShellProps) {
   const [role, setRole] = useState<AccountRole | null>(null);
+  const [displayName, setDisplayName] = useState("Su cuenta");
 
   useEffect(() => {
     setRole(readPreferredRole());
+    const profile = readProfileDraft();
+
+    if (profile?.fullName.trim()) {
+      setDisplayName(profile.fullName.trim());
+    }
   }, []);
 
   const items = navItemsForRole(role);
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 
   return (
     <div className="flex min-h-screen bg-mist">
@@ -52,15 +63,16 @@ export function AppShell({ active, children }: AppShellProps) {
         </div>
 
         <div className="flex items-center gap-2 rounded-[20px] border border-line bg-mist p-3">
-          <Image
-            src="/figma/hub/mateo.jpg"
-            alt=""
-            width={36}
-            height={36}
-            className="size-9 rounded-full object-cover"
-          />
+          <div
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e6f1e8] font-sans text-xs font-semibold text-forest"
+            aria-hidden
+          >
+            {initials || "F"}
+          </div>
           <div className="min-w-0">
-            <p className="truncate font-sans text-xs font-semibold tracking-[0.25px] text-forest">Mateo Vargas</p>
+            <p className="truncate font-sans text-xs font-semibold tracking-[0.25px] text-forest">
+              {displayName}
+            </p>
             <p className="font-mono text-[11px] text-muted">
               {role === "host" ? "Arrendador" : "Inquilino"}
             </p>

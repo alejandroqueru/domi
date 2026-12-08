@@ -37,7 +37,7 @@ export function PaymentPreferencesScreen() {
             Preferencias de pago
           </h1>
           <p className="font-sans text-base leading-[22px] text-muted">
-            Elija cómo prefiere mover dinero en esta demo.
+            Elija cómo prefiere mover dinero en Fidu.
           </p>
         </header>
 

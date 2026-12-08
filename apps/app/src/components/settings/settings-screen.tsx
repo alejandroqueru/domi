@@ -7,6 +7,8 @@ import type { ThemePreference } from "@/lib/theme/preference";
 
 type SettingsScreenProps = {
   preferredRole: AccountRole;
+  displayName: string;
+  email: string | null;
   onPreferredRoleChange: (role: AccountRole) => void;
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -15,11 +17,15 @@ type SettingsScreenProps = {
 
 export function SettingsScreen({
   preferredRole,
+  displayName,
+  email,
   onPreferredRoleChange,
   theme,
   onThemeChange,
   onSignOut,
 }: SettingsScreenProps) {
+  const roleLabel = preferredRole === "host" ? "Arrendador" : "Inquilino";
+
   return (
     <AppShell active="settings">
       <div className="flex max-w-[1000px] flex-col gap-6">
@@ -39,19 +45,15 @@ export function SettingsScreen({
               aria-hidden
             />
             <div className="flex flex-col gap-1">
-              <h2 className="font-display text-lg font-semibold text-forest">Mateo Vargas</h2>
-              <p className="font-sans text-sm text-muted">mateo@fidu.cr · Cédula / DIMEX verificada</p>
+              <h2 className="font-display text-lg font-semibold text-forest">{displayName}</h2>
+              <p className="font-sans text-sm text-muted">
+                {email ?? "Correo no guardado en este dispositivo"}
+              </p>
               <span className="w-fit rounded-full bg-[#d2f4e5] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
-                Inquilino activo · Escazú
+                {roleLabel}
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            className="btn h-11 min-h-0 rounded-full border border-line bg-[#ebf2ee] px-[17px] font-sans text-xs font-semibold tracking-[0.25px] text-forest hover:bg-mist"
-          >
-            Editar perfil
-          </button>
         </section>
 
         <div className="animate-rise-delayed grid gap-6 lg:grid-cols-2">
@@ -68,21 +70,17 @@ export function SettingsScreen({
                 <p className="font-sans text-xs font-semibold tracking-[0.25px] text-forest">
                   Cuenta Fidu · Principal
                 </p>
-                <p className="font-mono text-[13px] text-muted">GABCD…9XYZ</p>
+                <p className="font-sans text-[13px] text-muted">
+                  Su billetera queda vinculada al iniciar sesión.
+                </p>
               </div>
-              <button
-                type="button"
-                className="btn h-9 min-h-0 rounded-full border border-line bg-white px-3 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest"
-              >
-                Vincular cuenta existente
-              </button>
             </div>
 
             <label className="flex flex-col gap-1 font-sans text-xs font-semibold tracking-[0.25px] text-forest">
               SINPE Móvil de respaldo
               <input
                 type="tel"
-                defaultValue="+506 8842-1904"
+                placeholder="Número de teléfono"
                 className="input input-bordered h-11 rounded-[10px] border border-line bg-[#ebf2ee] px-3 font-mono text-sm font-medium text-forest"
               />
             </label>

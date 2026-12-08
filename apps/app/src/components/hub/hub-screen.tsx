@@ -8,11 +8,15 @@ export function HubScreen() {
     <AppShell active="hub">
       <div className="flex max-w-3xl flex-col gap-6">
         <header className="animate-rise flex flex-col gap-1.5">
+          <p className="font-mono text-xs font-medium tracking-[0.65px] text-signature">
+            PRÓXIMA FUNCIÓN
+          </p>
           <h1 className="font-display text-[28px] font-semibold tracking-[-0.25px] text-forest">
             Hub de alquileres
           </h1>
           <p className="font-sans text-sm text-muted">
-            Fidu no publica un catálogo abierto. Los alquileres empiezan con una invitación del anfitrión.
+            Esta vista es solo una anticipación. Por ahora los alquileres empiezan con una
+            invitación directa del anfitrión.
           </p>
         </header>
 

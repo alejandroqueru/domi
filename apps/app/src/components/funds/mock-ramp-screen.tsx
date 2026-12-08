@@ -55,7 +55,7 @@ export function MockRampScreen({ order }: MockRampScreenProps) {
             Simulación de compra
           </h1>
           <p className="font-sans text-base text-muted">
-            En la demo, complete el pago de {formatDollars(dollars)} para acreditar el saldo.
+            Complete el pago simulado de {formatDollars(dollars)} para acreditar el saldo.
           </p>
           <button
             type="button"

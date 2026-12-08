@@ -11,7 +11,7 @@ export default function HomePage() {
 
       <div className="relative z-10 flex max-w-xl flex-col items-center gap-6 text-center">
         <p className="animate-rise rounded-full border border-line bg-white px-3 py-1 font-mono text-xs tracking-[0.65px] text-signature">
-          COSTA RICA · DEMO UI
+          COSTA RICA
         </p>
         <h1 className="animate-rise-delayed font-display text-5xl font-semibold tracking-[-1.3px] text-forest sm:text-6xl">
           {APP_NAME}
@@ -21,20 +21,8 @@ export default function HomePage() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/hub"
-            className="btn h-12 min-h-0 rounded-full border-none bg-signature px-6 font-sans text-sm font-semibold text-white hover:bg-forest"
-          >
-            Ver demo del Hub
-          </Link>
-          <Link
-            href="/mi-hogar"
-            className="btn h-12 min-h-0 rounded-full border border-line bg-white px-6 font-sans text-sm font-semibold text-forest hover:bg-white"
-          >
-            Mi hogar
-          </Link>
-          <Link
             href="/iniciar-sesion"
-            className="btn h-12 min-h-0 rounded-full border border-line bg-white px-6 font-sans text-sm font-semibold text-forest hover:bg-white"
+            className="btn h-12 min-h-0 rounded-full border-none bg-signature px-6 font-sans text-sm font-semibold text-white hover:bg-forest"
           >
             Iniciar sesión
           </Link>
@@ -43,6 +31,12 @@ export default function HomePage() {
             className="btn h-12 min-h-0 rounded-full border border-line bg-white px-6 font-sans text-sm font-semibold text-forest hover:bg-white"
           >
             Crear cuenta
+          </Link>
+          <Link
+            href="/mi-hogar"
+            className="btn h-12 min-h-0 rounded-full border border-line bg-white px-6 font-sans text-sm font-semibold text-forest hover:bg-white"
+          >
+            Mi hogar
           </Link>
         </div>
       </div>

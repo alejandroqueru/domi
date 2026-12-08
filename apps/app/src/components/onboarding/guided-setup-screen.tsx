@@ -23,7 +23,7 @@ export function GuidedSetupScreen({ role }: GuidedSetupScreenProps) {
             {isHost ? "Configure su cuenta de arrendador" : "Configure su cuenta de inquilino"}
           </h1>
           <p className="font-sans text-base leading-[22px] text-muted">
-            Unos pasos cortos para dejar lista su cuenta demo.
+            Unos pasos cortos para dejar lista su cuenta.
           </p>
         </header>
 
