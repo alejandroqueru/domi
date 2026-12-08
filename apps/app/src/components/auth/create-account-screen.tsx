@@ -24,7 +24,7 @@ export function CreateAccountScreen() {
           </span>
           <Link
             href="/iniciar-sesion"
-            className="btn h-11 min-h-0 rounded-full border border-[#d6e3dd] bg-white px-[18px] font-sans text-sm font-semibold text-forest hover:bg-white"
+            className="btn h-11 min-h-0 rounded-full border border-line bg-white px-[18px] font-sans text-sm font-semibold text-forest hover:bg-white"
           >
             Iniciar sesión
           </Link>
@@ -60,7 +60,7 @@ export function CreateAccountScreen() {
       </section>
 
       <footer className="mt-auto">
-        <div className="h-px w-full bg-[#d6e3dd]" />
+        <div className="h-px w-full bg-line" />
         <div className="flex h-[60px] items-center justify-between gap-4 text-muted">
           <p className="font-mono text-xs font-medium tracking-[0.65px]">FIDU / COSTA RICA</p>
           <p className="font-sans text-[13px]">Configuración de cuenta de alquiler</p>

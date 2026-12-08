@@ -35,7 +35,7 @@ export function RolePicker({ value, onChange }: RolePickerProps) {
               className={[
                 "flex h-[132px] cursor-pointer flex-col gap-1.5 rounded-[14px] border p-3.5 transition-all duration-300",
                 selected
-                  ? "border-signature bg-[#e3f5eb] shadow-[0_0_0_1px_rgba(14,107,78,0.2)]"
+                  ? "border-signature bg-sage shadow-[0_0_0_1px_rgba(14,107,78,0.2)]"
                   : "border-line bg-mist hover:border-signature/40",
               ].join(" ")}
             >

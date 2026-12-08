@@ -19,10 +19,10 @@ export function CreateAccountPreview() {
         />
       </div>
 
-      <span className="relative z-10 w-fit animate-rise rounded-full bg-lime px-2.5 py-1 font-sans text-xs font-semibold text-forest">
+      <span className="relative z-10 w-fit animate-rise rounded-full bg-lime px-2.5 py-1 font-sans text-xs font-semibold text-[#0a3324]">
         SU CUENTA FIDU
       </span>
-      <h2 className="relative z-10 animate-rise-delayed font-display text-[56px] font-semibold leading-[57px] tracking-[-1.3px]">
+      <h2 className="relative z-10 animate-rise-delayed font-display text-[56px] font-semibold leading-[57px] tracking-[-1.3px] text-white">
         Una mejor forma
         <br />
         de alquilar.
@@ -31,7 +31,7 @@ export function CreateAccountPreview() {
         Una sola cuenta para su alquiler, pagos y depósito.
       </p>
 
-      <div className="relative z-10 mt-auto flex w-full max-w-[346px] flex-col gap-[11px] rounded-2xl border border-[#396453] bg-forest/90 p-[18px] backdrop-blur-sm">
+      <div className="relative z-10 mt-auto flex w-full max-w-[346px] flex-col gap-[11px] rounded-2xl border border-[#396453] bg-[#0a3324]/90 p-[18px] backdrop-blur-sm">
         <p className="font-mono text-xs font-medium tracking-[0.65px] text-[#c3dacf]">LO QUE PUEDE CONFIGURAR</p>
         {SETUP_ITEMS.map((item, index) => (
           <div

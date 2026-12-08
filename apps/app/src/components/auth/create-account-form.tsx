@@ -67,7 +67,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
 
   return (
     <form
-      className="animate-rise flex h-full min-h-[712px] flex-col justify-between gap-6 rounded-3xl border border-[#d6e3dd] bg-white p-[26px]"
+      className="animate-rise flex h-full min-h-[712px] flex-col justify-between gap-6 rounded-3xl border border-line bg-white p-[26px]"
       onSubmit={handleSubmit}
       noValidate
     >
@@ -83,7 +83,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
 
       <RolePicker value={role} onChange={setRole} />
 
-      <div className="h-px w-full bg-[#d6e3dd]" />
+      <div className="h-px w-full bg-line" />
 
       <div className="flex flex-col gap-2.5">
         <h2 className="font-display text-xl font-semibold tracking-[-0.4px] text-forest">Su perfil</h2>
@@ -97,7 +97,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
               placeholder="Mateo Vargas"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
-              className="input input-bordered h-11 rounded-[10px] border-[#d6e3dd] bg-mist px-3 font-sans text-sm font-normal text-forest"
+              className="input input-bordered h-11 rounded-[10px] border-line bg-mist px-3 font-sans text-sm font-normal text-forest"
             />
             {fieldErrors.fullName ? (
               <span className="font-normal text-[#8b1e1e]" role="alert">
@@ -114,7 +114,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
               placeholder="1-1642-0891"
               value={documentNumber}
               onChange={(event) => setDocumentNumber(event.target.value)}
-              className="input input-bordered h-11 rounded-[10px] border-[#d6e3dd] bg-mist px-3 font-mono text-sm font-medium tracking-[0.65px] text-forest"
+              className="input input-bordered h-11 rounded-[10px] border-line bg-mist px-3 font-mono text-sm font-medium tracking-[0.65px] text-forest"
             />
             {fieldErrors.documentNumber ? (
               <span className="font-normal font-sans tracking-normal text-[#8b1e1e]" role="alert">
@@ -131,7 +131,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
               placeholder="mateo@fidu.cr"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="input input-bordered h-11 rounded-[10px] border-[#d6e3dd] bg-mist px-3 font-sans text-sm font-normal text-forest"
+              className="input input-bordered h-11 rounded-[10px] border-line bg-mist px-3 font-sans text-sm font-normal text-forest"
             />
             {fieldErrors.email ? (
               <span className="font-normal text-[#8b1e1e]" role="alert">
