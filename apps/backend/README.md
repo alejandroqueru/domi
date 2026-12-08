@@ -5,6 +5,7 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 | Carpeta | Qué va aquí |
 |---|---|
 | `src/routes/auth` | Inicio de sesión con firma de billetera: `POST /auth/challenge`, `POST /auth/verify`, `POST /auth/logout`, `GET /auth/me`. |
+| `src/routes/users` | Perfil del usuario: nombre, apellidos, correo, foto y cambio de billetera. |
 | `src/routes/properties` | Apartamentos del anfitrión y sus fotos. |
 | `src/routes/leases` | Crear alquiler de un apartamento, aceptación de reglas, entrega de llaves, revisión de entrada. Lista los alquileres del usuario como anfitrión y como inquilino. |
 | `src/routes/invitations` | Generar, anular y aceptar la invitación (enlace y QR, un solo uso, con vencimiento). Al aceptarla, el alquiler queda ligado a la cuenta del inquilino. |
@@ -45,6 +46,16 @@ En el `.env.local` de la raíz:
 2. El usuario firma el mensaje con su billetera: Freighter con `signMessage` (SEP-53, `scheme: "sep53"`) o Cavos con `wallet.signMessage` (`scheme: "cavos"`; firma la llave de control, que es firmante de la cuenta).
 3. La app envía `POST /auth/verify` con el mensaje, el token, la firma en base64, el firmante y el esquema. El backend verifica la firma y, si el firmante no es la cuenta misma, que sea firmante de la cuenta en Horizon con peso suficiente.
 4. La sesión queda en la cookie `domi_session` (httpOnly, 7 días). La app debe llamar al backend desde su mismo dominio (por ejemplo con un rewrite de Next.js de `/api/*` al backend) para que la cookie funcione.
+
+## Perfil
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /users/me` | Perfil: `id`, `walletAddress`, `firstName`, `lastNames`, `email`, `photoUrl` (URL firmada o `null`). |
+| `PATCH /users/me` | Cambia solo los campos enviados (`firstName`, `lastNames`, `email`); `null` los borra. El correo se guarda en minúsculas y todavía no se verifica. Error: `400 invalid_profile`. |
+| `PUT /users/me/photo` | Sube o reemplaza la foto (formulario con `file`, JPEG, PNG, WebP o HEIC, máximo 10 MB) en el bucket privado `profile-photos`. |
+| `DELETE /users/me/photo` | Quita la foto. |
+| `PUT /users/me/wallet` | Mueve la cuenta a otra billetera. Se pide `POST /auth/challenge` con la dirección nueva, se firma con esa billetera y se envía el mismo cuerpo que `POST /auth/verify`. Renueva la cookie; la sesión anterior deja de servir. Errores: `401 invalid_signature`, `409 same_wallet`, `409 wallet_taken`, `409 lease_in_progress` (algún alquiler está entre `invitado` y `en_reclamo`; el depósito y el acuerdo en la red siguen atados a la dirección vieja). |
 
 ## Apartamentos, alquileres e invitaciones
 
