@@ -201,16 +201,16 @@ export function PropertyDetailScreen({ property }: PropertyDetailScreenProps) {
               </div>
             </div>
 
-            <button
-              type="button"
+            <Link
+              href={`/hub/${property.id}/revisar`}
               className="btn h-auto min-h-0 w-full rounded-full border-none bg-[#88d498] py-4 font-sans text-sm font-semibold text-forest hover:bg-lime"
             >
               Depositar y firmar el alquiler
-            </button>
+            </Link>
 
             <p className="text-center font-sans text-xs leading-4 tracking-[0.1px] text-sage">
-              El depósito queda aparte para reparaciones y el cierre del contrato. En esta demo el botón
-              aún no mueve dinero.
+              El depósito queda aparte para reparaciones y el cierre del contrato. En esta demo el
+              flujo es visual y aún no mueve dinero.
             </p>
           </aside>
         </div>

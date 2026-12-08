@@ -15,7 +15,10 @@ describe("PropertyDetailScreen", () => {
     expect(screen.getByRole("heading", { name: "Casa Los Laureles" })).toBeInTheDocument();
     expect(screen.getByText("Checkout con Domi")).toBeInTheDocument();
     expect(screen.getByText("Total a pagar hoy")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Depositar y firmar el alquiler" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Depositar y firmar el alquiler" })).toHaveAttribute(
+      "href",
+      "/hub/casa-los-laureles/revisar",
+    );
   });
 
   test("shows Encuentra24-style detail sections for the tenant", () => {
