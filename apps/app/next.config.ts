@@ -1,4 +1,12 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
+
+const rootEnvFile = fileURLToPath(new URL("../../.env.local", import.meta.url));
+
+if (existsSync(rootEnvFile)) {
+  process.loadEnvFile(rootEnvFile);
+}
 
 const backendUrl = process.env.BACKEND_URL ?? "http://localhost:4000";
 
