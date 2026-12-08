@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
+import { DepositEmptyScreen } from "@/components/escrow/deposit-empty-screen";
 import { DepositEscrowScreen } from "@/components/escrow/deposit-escrow-screen";
 import { createServerDomiClient } from "@/lib/api/server";
 import { depositPath } from "@/lib/deposit/deposit-phase";
@@ -9,11 +10,11 @@ export default async function DepositoPage() {
   const home = await loadTenantHome(api);
 
   if (home === "unauthorized") {
-    redirect("/iniciar-sesion");
+    redirect("/iniciar-sesion?next=/deposito");
   }
 
   if (!home) {
-    notFound();
+    return <DepositEmptyScreen />;
   }
 
   if (home.lease.chainAgreedAt && home.lease.status === "aceptado") {
