@@ -7,7 +7,16 @@ import { appOn, jsonRequest, sessionCookie, withSession } from "../support/app";
 import { inRolledBackTransaction } from "../support/database";
 import { insertAcceptedLease, insertUser } from "../support/fixtures";
 
-type ProfileBody = { id: string; walletAddress: string; firstName: string | null; lastNames: string | null; email: string | null; photoUrl: string | null };
+type ProfileBody = {
+  id: string;
+  walletAddress: string;
+  firstName: string | null;
+  lastNames: string | null;
+  email: string | null;
+  documentType: string | null;
+  documentNumber: string | null;
+  photoUrl: string | null;
+};
 
 function photoForm(bytes: string, type = "image/jpeg"): FormData {
   const form = new FormData();
@@ -42,10 +51,23 @@ describe("profile", () => {
       const saved = await app.request("/users/me", jsonRequest("PATCH", { firstName: " Ana ", lastNames: "Mora Solís", email: "Ana@Correo.com" }, cookie));
       const partial = await app.request("/users/me", jsonRequest("PATCH", { email: null }, cookie));
 
-      expect(empty).toEqual({ id: user.id, walletAddress: user.walletAddress, firstName: null, lastNames: null, email: null, photoUrl: null });
+      expect(empty).toEqual({ id: user.id, walletAddress: user.walletAddress, firstName: null, lastNames: null, email: null, documentType: null, documentNumber: null, photoUrl: null });
       expect(saved.status).toBe(200);
       expect(await saved.json()).toMatchObject({ firstName: "Ana", lastNames: "Mora Solís", email: "ana@correo.com" });
       expect(await partial.json()).toMatchObject({ firstName: "Ana", lastNames: "Mora Solís", email: null });
+    });
+  });
+
+  test("keeps the identity document", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app } = appOn(tx);
+      const cookie = await sessionCookie(await insertUser(tx));
+
+      const saved = await app.request("/users/me", jsonRequest("PATCH", { documentType: "cedula", documentNumber: " 1-1234-0567 " }, cookie));
+      const unknownType = await app.request("/users/me", jsonRequest("PATCH", { documentType: "licencia" }, cookie));
+
+      expect(await saved.json()).toMatchObject({ documentType: "cedula", documentNumber: "1-1234-0567" });
+      expect(unknownType.status).toBe(400);
     });
   });
 

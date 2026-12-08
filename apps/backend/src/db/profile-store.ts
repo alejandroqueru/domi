@@ -1,9 +1,19 @@
 import type { LeaseStatus } from "@domi/domain";
 import { eq, or } from "drizzle-orm";
 import type { Executor } from "./client";
-import { leases, users } from "./schema";
+import { identityDocument, leases, users } from "./schema";
 
-export type ProfileChanges = { firstName?: string | null | undefined; lastNames?: string | null | undefined; email?: string | null | undefined };
+type Optional<T> = T | null | undefined;
+
+export type IdentityDocument = (typeof identityDocument.enumValues)[number];
+
+export type ProfileChanges = {
+  firstName?: Optional<string>;
+  lastNames?: Optional<string>;
+  email?: Optional<string>;
+  documentType?: Optional<IdentityDocument>;
+  documentNumber?: Optional<string>;
+};
 
 const profileColumns = {
   id: users.id,
@@ -11,6 +21,8 @@ const profileColumns = {
   firstName: users.firstName,
   lastNames: users.lastNames,
   email: users.email,
+  documentType: users.documentType,
+  documentNumber: users.documentNumber,
   photoPath: users.photoPath,
 };
 

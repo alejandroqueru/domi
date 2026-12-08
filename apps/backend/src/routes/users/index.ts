@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { Profile } from "../../db/profile-store";
+import { identityDocument } from "../../db/schema";
 import type { AppDeps } from "../../deps";
 import { controlsAccount } from "../../lib/auth/account-control";
 import { readChallenge } from "../../lib/auth/challenge";
@@ -21,6 +22,8 @@ const profileRequest = z.object({
   firstName: name,
   lastNames: name,
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)).nullable().optional(),
+  documentType: z.enum(identityDocument.enumValues).nullable().optional(),
+  documentNumber: z.string().trim().min(1).max(30).nullable().optional(),
 });
 
 export function createUserRoutes(deps: AppDeps) {
@@ -33,6 +36,8 @@ export function createUserRoutes(deps: AppDeps) {
       firstName: profile.firstName,
       lastNames: profile.lastNames,
       email: profile.email,
+      documentType: profile.documentType,
+      documentNumber: profile.documentNumber,
       photoUrl: photoUrl ?? null,
     };
   }
