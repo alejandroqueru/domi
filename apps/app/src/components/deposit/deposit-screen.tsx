@@ -14,11 +14,13 @@ type DepositScreenProps = {
   lease: FormalizationLease;
   phase: DepositPhase;
   availableBalance: number;
+  offerXlmConversion: boolean;
   busy: boolean;
   error: string | null;
   onStartPay: () => void;
   onConfirmPay: () => Promise<void>;
   onBuyFunds: () => Promise<void>;
+  onConvertXlm: () => Promise<void>;
   onBackFromSigning: () => void;
 };
 
@@ -64,11 +66,13 @@ export function DepositScreen({
   lease,
   phase,
   availableBalance,
+  offerXlmConversion,
   busy,
   error,
   onStartPay,
   onConfirmPay,
   onBuyFunds,
+  onConvertXlm,
   onBackFromSigning,
 }: DepositScreenProps) {
   const copy = copyForPhase(phase);
@@ -156,7 +160,7 @@ export function DepositScreen({
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     <button
                       type="button"
                       disabled
@@ -164,6 +168,16 @@ export function DepositScreen({
                     >
                       Pagar depósito 🔒
                     </button>
+                    {offerXlmConversion ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void onConvertXlm()}
+                        className="btn h-12 min-h-0 flex-1 rounded-full border-none bg-forest font-sans text-sm font-semibold text-white"
+                      >
+                        Convertir XLM a dólares digitales
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       disabled={busy}

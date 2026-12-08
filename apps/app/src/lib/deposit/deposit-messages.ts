@@ -13,6 +13,10 @@ const MESSAGES: Record<string, string> = {
   invalid_order: "Revise el monto e inténtelo de nuevo.",
   order_not_found: "No encontramos esa compra.",
   mock_off: "Esta compra simulada no está disponible.",
+  lease_not_in_usdc: "Este alquiler no usa dólares digitales USDC.",
+  amount_above_lease_needs: "Ese monto supera lo que este alquiler necesita.",
+  conversion_unavailable: "No se pudo armar la conversión. Inténtelo de nuevo.",
+  invalid_conversion: "Revise el monto a convertir e inténtelo de nuevo.",
 };
 
 export function depositErrorMessage(code: string): string {

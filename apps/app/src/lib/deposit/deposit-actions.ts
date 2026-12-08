@@ -33,6 +33,34 @@ export async function fundLeaseDeposit(api: DomiClient, leaseId: string): Promis
   return { status: "ok" };
 }
 
+export async function convertXlmToUsdc(
+  api: DomiClient,
+  leaseId: string,
+  usdcAmount: number,
+): Promise<ActionResult> {
+  const response = await api.leases[":id"].conversions.$post({
+    param: { id: leaseId },
+    json: { usdcAmount },
+  });
+
+  if (!response.ok) {
+    return { status: "error", code: await readError(response) };
+  }
+
+  const pending = (await response.json()) as PendingBody;
+  const signedXdr = await signLeaseTransaction(pending.xdr);
+  const submit = await api.transactions[":id"].submit.$post({
+    param: { id: pending.transactionId },
+    json: { signedXdr },
+  });
+
+  if (!submit.ok) {
+    return { status: "error", code: await readError(submit) };
+  }
+
+  return { status: "ok" };
+}
+
 export async function loadDepositLease(
   api: DomiClient,
   leaseId: string,

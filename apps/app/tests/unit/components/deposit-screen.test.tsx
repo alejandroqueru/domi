@@ -34,6 +34,7 @@ const handlers = {
   onStartPay: () => undefined,
   onConfirmPay: async () => undefined,
   onBuyFunds: async () => undefined,
+  onConvertXlm: async () => undefined,
   onBackFromSigning: () => undefined,
 };
 
@@ -44,6 +45,7 @@ describe("DepositScreen", () => {
         lease={lease}
         phase="insufficient"
         availableBalance={13_000_000_000}
+        offerXlmConversion
         busy={false}
         error={null}
         {...handlers}
@@ -53,6 +55,9 @@ describe("DepositScreen", () => {
     expect(screen.getByRole("heading", { name: "Depósito de garantía" })).toBeInTheDocument();
     expect(screen.getByText(/SALDO INSUFICIENTE/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Pagar depósito/ })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /Convertir XLM a dólares digitales/ }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Domi" })).toBeInTheDocument();
   });
 
@@ -62,6 +67,7 @@ describe("DepositScreen", () => {
         lease={lease}
         phase="ready"
         availableBalance={20_000_000_000}
+        offerXlmConversion={false}
         busy={false}
         error={null}
         {...handlers}
@@ -78,6 +84,7 @@ describe("DepositScreen", () => {
         lease={{ ...lease, status: "depositado" }}
         phase="confirmed"
         availableBalance={1_500_000_000}
+        offerXlmConversion={false}
         busy={false}
         error={null}
         {...handlers}
