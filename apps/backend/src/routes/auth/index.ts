@@ -1,39 +1,30 @@
-import { StrKey } from "@stellar/stellar-sdk";
 import { Hono } from "hono";
-import { deleteCookie, setCookie } from "hono/cookie";
+import { deleteCookie } from "hono/cookie";
 import { z } from "zod";
 import type { AppDeps } from "../../deps";
 import { controlsAccount } from "../../lib/auth/account-control";
 import { createChallenge, readChallenge } from "../../lib/auth/challenge";
-import { issueSessionToken, SESSION_COOKIE, SESSION_MAX_AGE } from "../../lib/auth/session";
+import { SESSION_COOKIE } from "../../lib/auth/session";
 import { verifyWalletSignature } from "../../lib/auth/wallet-signature";
 import { requireUser } from "../../middleware/require-user";
+import { startSession } from "../session-cookie";
 import { jsonBody } from "../validated";
-
-const stellarAddress = z.string().refine((value) => StrKey.isValidEd25519PublicKey(value), "Invalid Stellar address");
+import { stellarAddress, walletProof } from "../wallet-proof";
 
 const challengeRequest = z.object({ address: stellarAddress });
-
-const verifyRequest = z.object({
-  message: z.string(),
-  token: z.string(),
-  scheme: z.enum(["sep53", "cavos"]),
-  signer: stellarAddress,
-  signature: z.string(),
-});
 
 export function createAuthRoutes(deps: AppDeps) {
   return new Hono()
     .post("/challenge", jsonBody(challengeRequest, "invalid_address"), async (context) => {
       const body = context.req.valid("json");
 
-      return context.json(createChallenge(body.address, deps.now(), deps.sessionSecret));
+      return context.json(createChallenge(body.address, deps.networkNow(), deps.sessionSecret));
     })
-    .post("/verify", jsonBody(verifyRequest, "invalid_request"), async (context) => {
+    .post("/verify", jsonBody(walletProof, "invalid_request"), async (context) => {
       const body = context.req.valid("json");
 
       const request = body;
-      const challenge = readChallenge(request, deps.sessionSecret, deps.now());
+      const challenge = readChallenge(request, deps.sessionSecret, deps.networkNow());
 
       if (!challenge.ok) {
         return context.json({ error: `challenge_${challenge.reason}` }, 401);
@@ -47,15 +38,7 @@ export function createAuthRoutes(deps: AppDeps) {
       }
 
       const user = await deps.users.findOrCreateByWallet(challenge.address);
-      const token = await issueSessionToken(user, deps.sessionSecret, deps.now());
-
-      setCookie(context, SESSION_COOKIE, token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "Lax",
-        path: "/",
-        maxAge: SESSION_MAX_AGE,
-      });
+      await startSession(context, user, deps);
 
       return context.json(user);
     })

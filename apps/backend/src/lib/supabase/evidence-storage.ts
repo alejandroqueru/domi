@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export type FileKind = "inventory" | "claim" | "receipt" | "property-photo";
+export type FileKind = "inventory" | "claim" | "receipt" | "property-photo" | "profile-photo";
 
 export type FileToStore = { kind: FileKind; folderId: string; bytes: Uint8Array; contentType: string };
 
@@ -27,6 +27,9 @@ const EXTENSIONS: Record<string, string> = {
 
 export const PROPERTY_PHOTOS_BUCKET = "property-photos";
 export const EVIDENCE_BUCKET = "evidence";
+export const PROFILE_PHOTOS_BUCKET = "profile-photos";
+
+const BUCKETS: Partial<Record<FileKind, string>> = { "property-photo": PROPERTY_PHOTOS_BUCKET, "profile-photo": PROFILE_PHOTOS_BUCKET };
 
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -44,7 +47,7 @@ export function planFile(file: FileToStore): PlannedFile {
   }
 
   const sha256 = sha256Hex(file.bytes);
-  const bucket = file.kind === "property-photo" ? PROPERTY_PHOTOS_BUCKET : EVIDENCE_BUCKET;
+  const bucket = BUCKETS[file.kind] ?? EVIDENCE_BUCKET;
 
   return { bucket, storagePath: `${file.folderId}/${file.kind}/${sha256}.${extension}`, sha256 };
 }

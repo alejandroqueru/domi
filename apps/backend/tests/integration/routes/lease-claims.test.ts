@@ -157,6 +157,37 @@ describe("repair claims", () => {
   });
 });
 
+describe("listing a lease's claims", () => {
+  test("both parties see every claim of the lease, oldest first", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app, clock, item, leaseId, hostCookie, tenantCookie, claim: lateFeeClaim } = await openedLateFee(tx);
+      clock.now = new Date(MARCH_20.getTime() + 60_000);
+      const repaired = (await (await repair(app, leaseId, hostCookie, repairForm({ description: "Hueco en la pared de la cocina", amount: "200000000", itemId: item.id }))).json()) as OpenedBody;
+
+      const asTenant = await app.request(`/leases/${leaseId}/claims`, withSession(tenantCookie));
+      const asHost = await app.request(`/leases/${leaseId}/claims`, withSession(hostCookie));
+      const listed = (await asTenant.json()) as ClaimBody[];
+
+      expect(asTenant.status).toBe(200);
+      expect(listed.map((claim) => claim.id)).toEqual([lateFeeClaim.id, repaired.claim.id]);
+      expect(listed[0]).toMatchObject({ type: "multa_atraso", status: "abierto", amount: LATE_FEE, rentMonth: "2027-02" });
+      expect(await asHost.json()).toEqual(listed);
+    });
+  });
+
+  test("is hidden from anyone outside the lease", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app, leaseId } = await openedLateFee(tx);
+      const outsider = await mediatorUser(tx);
+
+      const response = await app.request(`/leases/${leaseId}/claims`, withSession(await sessionCookie(outsider, MARCH_20)));
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: "lease_not_found" });
+    });
+  });
+});
+
 describe("answering a lease claim", () => {
   test("the tenant takes it from the deposit", async () => {
     await inRolledBackTransaction(async (tx) => {

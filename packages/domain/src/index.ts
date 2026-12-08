@@ -7,6 +7,7 @@ export * from "./invitations";
 export * from "./late-fee";
 export * from "./lease-terms";
 export * from "./lease-status";
+export * from "./profile";
 export * from "./properties";
 export * from "./rent";
 export * from "./rent-calendar";

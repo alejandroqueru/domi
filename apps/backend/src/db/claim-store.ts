@@ -237,6 +237,9 @@ export function createClaimStore(db: Executor) {
       return open ? findById(open.id) : null;
     },
 
+    listForLease: (leaseId: string) =>
+      db.select(claimColumns).from(claims).where(eq(claims.leaseId, leaseId)).orderBy(asc(claims.createdAt), asc(claims.id)),
+
     markAccepted: (id: string, at: Date) => transitioned(id, { status: "aceptado", respondedAt: at }, ["abierto"]),
 
     markDisputed: (id: string, at: Date) => transitioned(id, { status: "en_mediacion", respondedAt: at }, ["abierto"]),

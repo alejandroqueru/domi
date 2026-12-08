@@ -92,6 +92,27 @@
       "when": 1796611620961,
       "tag": "20261207024700_moonpay_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796752733614,
+      "tag": "20261208175853_user_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796752743077,
+      "tag": "20261208175903_drop_user_full_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796757066640,
+      "tag": "20261208191106_user_role",
+      "breakpoints": true
     }
   ]
 }

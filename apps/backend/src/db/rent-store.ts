@@ -21,6 +21,7 @@ export type ExternalRentReceipt = {
   amount: number;
   paidAt: Date;
   uploadedBy: string;
+  uploadedAt: Date;
   storagePath: string;
   sha256: string;
 };
@@ -119,7 +120,7 @@ export function createRentStore(db: Executor) {
           return false;
         }
 
-        await tx.insert(paymentReceipts).values({ rentPaymentId: payment.id, storagePath: receipt.storagePath, sha256: receipt.sha256, uploadedBy: receipt.uploadedBy });
+        await tx.insert(paymentReceipts).values({ rentPaymentId: payment.id, storagePath: receipt.storagePath, sha256: receipt.sha256, uploadedBy: receipt.uploadedBy, uploadedAt: receipt.uploadedAt });
 
         return true;
       });

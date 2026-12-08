@@ -9,6 +9,7 @@ describe("users schema", () => {
     expect(columns).toContain("firstName");
     expect(columns).toContain("lastNames");
     expect(columns).toContain("email");
+    expect(columns).toContain("role");
     expect(columns).toContain("photoPath");
     expect(columns).not.toContain("fullName");
   });

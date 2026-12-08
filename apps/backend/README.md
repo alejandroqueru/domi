@@ -5,6 +5,7 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 | Carpeta | Qué va aquí |
 |---|---|
 | `src/routes/auth` | Inicio de sesión con firma de billetera: `POST /auth/challenge`, `POST /auth/verify`, `POST /auth/logout`, `GET /auth/me`. |
+| `src/routes/users` | Perfil del usuario: nombre, apellidos, correo, foto y cambio de billetera. |
 | `src/routes/properties` | Apartamentos del anfitrión y sus fotos. |
 | `src/routes/leases` | Crear alquiler de un apartamento, aceptación de reglas, entrega de llaves, revisión de entrada. Lista los alquileres del usuario como anfitrión y como inquilino. |
 | `src/routes/invitations` | Generar, anular y aceptar la invitación (enlace y QR, un solo uso, con vencimiento). Al aceptarla, el alquiler queda ligado a la cuenta del inquilino. |
@@ -45,6 +46,16 @@ En el `.env.local` de la raíz:
 2. El usuario firma el mensaje con su billetera: Freighter con `signMessage` (SEP-53, `scheme: "sep53"`) o Cavos con `wallet.signMessage` (`scheme: "cavos"`; firma la llave de control, que es firmante de la cuenta).
 3. La app envía `POST /auth/verify` con el mensaje, el token, la firma en base64, el firmante y el esquema. El backend verifica la firma y, si el firmante no es la cuenta misma, que sea firmante de la cuenta en Horizon con peso suficiente.
 4. La sesión queda en la cookie `domi_session` (httpOnly, 7 días). La app debe llamar al backend desde su mismo dominio (por ejemplo con un rewrite de Next.js de `/api/*` al backend) para que la cookie funcione.
+
+## Perfil
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /users/me` | Perfil: `id`, `walletAddress`, `firstName`, `lastNames`, `email`, `role`, `documentType`, `documentNumber`, `photoUrl` (URL firmada o `null`). |
+| `PATCH /users/me` | Cambia solo los campos enviados (`firstName`, `lastNames`, `email`, `role` = `host` \| `tenant`, `documentType` = `cedula` \| `dimex` \| `pasaporte`, `documentNumber`); `null` los borra. El correo se guarda en minúsculas y todavía no se verifica. `role` es el rol con el que la persona se registró: solo decide la primera pantalla; los permisos salen de cada alquiler (`hostId`, `tenantId`). Error: `400 invalid_profile`. |
+| `PUT /users/me/photo` | Sube o reemplaza la foto (formulario con `file`, JPEG, PNG, WebP o HEIC, máximo 10 MB) en el bucket privado `profile-photos`. |
+| `DELETE /users/me/photo` | Quita la foto. |
+| `PUT /users/me/wallet` | Mueve la cuenta a otra billetera. Se pide `POST /auth/challenge` con la dirección nueva, se firma con esa billetera y se envía el mismo cuerpo que `POST /auth/verify`. Renueva la cookie; la sesión anterior deja de servir. Errores: `401 invalid_signature`, `409 same_wallet`, `409 wallet_taken`, `409 lease_in_progress` (algún alquiler está entre `invitado` y `en_reclamo`; el depósito y el acuerdo en la red siguen atados a la dirección vieja). |
 
 ## Apartamentos, alquileres e invitaciones
 
@@ -96,6 +107,7 @@ El anfitrión los abre con el alquiler `activo`, o `finalizado` / `en_reclamo` d
 
 | Ruta | Quién | Qué hace |
 |---|---|---|
+| `GET /leases/:id/claims` | Anfitrión o inquilino | Todos los reclamos del alquiler (entrega, multa y arreglo), del más viejo al más nuevo, sin evidencia. Para el detalle, `GET /claims/:id`. |
 | `POST /leases/:id/claims/late-fee` | Anfitrión | Con `{ month }`, cobra la multa pactada de un mes pagado con atraso o vencido. El monto sale del registro de rentas, no se escribe. 409 con `no_clause`, `rent_not_late` o `claim_already_open` (una por mes). |
 | `POST /leases/:id/claims/repair` | Anfitrión | `multipart`: `description`, `amount`, `itemId` (espacio del inventario de entrada), de 1 a 5 fotos en `files` y la factura de Hacienda o cotización en `invoice`. 422 con `no_entry_reference`, `preexisting_damage` (el daño está en un anexo de entrada) o `missing_invoice`. |
 | `POST /claims/:id/discount` | Inquilino | Acepta y lo descuenta del depósito al final. |
@@ -173,7 +185,7 @@ Con `TEST_MODE=true`, los plazos corren en minutos y el reloj de la app se puede
 | `GET /test-mode/clock` | Cualquiera | `{ testMode, timeScale, now }`. |
 | `POST /test-mode/advance` | Con sesión | Con `{ minutes }` (hasta un año) adelanta el reloj y corre el worker al instante. Responde `{ now, worker }`. 404 sin modo de pruebas. |
 
-El reloj adelantado solo mueve los plazos de la app. La red sigue con su hora real: el vencimiento de las transacciones firmadas se compara con la hora real, y la fecha de un pago externo nunca se registra en Domi Lease después de la hora real.
+El reloj adelantado solo mueve los plazos de la app. La red sigue con su hora real: el vencimiento de las transacciones firmadas se compara con la hora real, y la fecha de un pago externo nunca se registra en Domi Lease después de la hora real. Las sesiones también vencen con la hora real, así que adelantar el reloj no cierra la sesión de nadie.
 
 Pruebas en testnet con las cuentas de prueba:
 

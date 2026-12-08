@@ -27,6 +27,7 @@ const SHA256_HEX = sql.raw(`'^[0-9a-f]{64}$'`);
 export const leaseStatus = pgEnum("lease_status", LEASE_STATUSES);
 export const currency = pgEnum("currency", LEASE_CURRENCIES);
 export const identityDocument = pgEnum("identity_document", ["cedula", "dimex", "pasaporte"]);
+export const userRole = pgEnum("user_role", ["host", "tenant"]);
 export const lateFeeKind = pgEnum("late_fee_kind", ["fixed", "percent"]);
 export const inventoryPhase = pgEnum("inventory_phase", ["entrada", "salida"]);
 export const rentMethod = pgEnum("rent_method", ["usdc", "xlm", "sinpe"]);
@@ -61,6 +62,7 @@ export const users = pgTable("users", {
   firstName: text(),
   lastNames: text(),
   email: text(),
+  role: userRole(),
   photoPath: text(),
   documentType: identityDocument(),
   documentNumber: text(),

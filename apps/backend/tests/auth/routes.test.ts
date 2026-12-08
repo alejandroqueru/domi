@@ -48,6 +48,16 @@ describe("auth routes", () => {
     expect(await response.json()).toEqual({ id: "user-1", walletAddress: wallet.publicKey() });
   });
 
+  test("keeps the session when the test clock jumps ahead", async () => {
+    const deps = testDeps();
+    const signedIn = await signIn(createApp(deps), Keypair.random());
+    const twoMonthsLater = new Date(deps.now().getTime() + 60 * 24 * 60 * 60 * 1000);
+
+    const response = await createApp({ ...deps, now: () => twoMonthsLater }).request("/auth/me", { headers: { cookie: sessionCookie(signedIn) } });
+
+    expect(response.status).toBe(200);
+  });
+
   test("rejects a session whose user no longer exists", async () => {
     const signedIn = await signIn(createApp(testDeps()), Keypair.random());
 
