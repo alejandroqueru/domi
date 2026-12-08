@@ -106,6 +106,13 @@
       "when": 1796752743077,
       "tag": "20261208175903_drop_user_full_name",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796757066640,
+      "tag": "20261208191106_user_role",
+      "breakpoints": true
     }
   ]
 }
