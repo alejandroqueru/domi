@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatedDomi } from "@/components/brand/animated-domi";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { formatInvitationContractDate } from "@/lib/invitations/format";
@@ -32,13 +32,25 @@ export function InvitationScreen({
   const [photoIndex, setPhotoIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const thumbRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const activePhoto = photos[photoIndex] ?? null;
   const location = `${invitation.property.district}, ${invitation.property.canton} · ${invitation.property.province}, Costa Rica`;
   const rent = formatDollars(minorUnitsToDollars(invitation.lease.rentAmount));
   const deposit = formatDollars(minorUnitsToDollars(invitation.lease.depositAmount));
   const contract = `Contrato: ${formatInvitationContractDate(invitation.lease.startDate)} – ${formatInvitationContractDate(invitation.lease.endDate)}`;
   const signInHref = `/iniciar-sesion?next=${encodeURIComponent(`/invitacion/${token}`)}`;
+
+  useEffect(() => {
+    const thumb = thumbRefs.current[photoIndex];
+
+    if (thumb && typeof thumb.scrollIntoView === "function") {
+      thumb.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  }, [photoIndex]);
 
   async function handleAccept() {
     setBusy(true);
@@ -70,15 +82,15 @@ export function InvitationScreen({
 
   return (
     <InvitationShell navLabel={signedIn ? "Sesión iniciada" : "Alquileres en Costa Rica"}>
-      <div className="flex flex-col gap-7 px-5 py-8 sm:px-[72px] sm:py-[38px]">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
         <header className="animate-rise flex flex-col gap-2">
           <span className="w-fit rounded-full bg-[#e6f1e8] px-[11px] py-1.5 font-mono text-[11px] font-medium text-signature">
             INVITACIÓN DE ALQUILER
           </span>
-          <h1 className="font-display text-[36px] font-semibold leading-tight tracking-[-1.2px] text-forest sm:text-[55px] sm:leading-[62px]">
+          <h1 className="font-display text-[28px] font-semibold leading-tight tracking-[-0.8px] text-forest sm:text-[40px] sm:leading-[46px]">
             {invitation.property.name}
           </h1>
-          <p className="flex items-center gap-1.5 font-sans text-base text-forest">
+          <p className="flex items-center gap-1.5 font-sans text-sm text-forest sm:text-base">
             <Image
               src="/figma/invitation/icon-location.svg"
               alt=""
@@ -90,18 +102,29 @@ export function InvitationScreen({
           </p>
         </header>
 
-        <div className="animate-rise-delayed flex flex-col gap-7 lg:flex-row">
-          <section className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="relative aspect-[654/400] overflow-hidden rounded-[20px] bg-[#d9e5dc]">
-              {activePhoto ? (
-                <Image
-                  src={activePhoto.url}
-                  alt={invitation.property.name}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 654px"
-                  unoptimized
-                />
+        <div className="animate-rise-delayed flex flex-col gap-5 lg:flex-row lg:items-start">
+          <section className="flex min-w-0 flex-1 flex-col gap-3.5">
+            <div className="relative h-[220px] w-full overflow-hidden rounded-[20px] bg-[#d9e5dc] sm:h-[300px] lg:h-[340px]">
+              {photos.length > 0 ? (
+                <div
+                  data-testid="invitation-photo-track"
+                  className="flex h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                  style={{ transform: `translateX(-${photoIndex * 100}%)` }}
+                >
+                  {photos.map((photo, index) => (
+                    <div key={photo.id} className="relative h-full w-full shrink-0 grow-0 basis-full">
+                      <Image
+                        src={photo.url}
+                        alt={`${invitation.property.name}, foto ${index + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 1024px) 100vw, 640px"
+                        unoptimized
+                        priority={index === 0}
+                      />
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <div className="flex h-full items-center justify-center font-sans text-sm text-muted">
                   Sin fotos todavía
@@ -114,25 +137,23 @@ export function InvitationScreen({
                     type="button"
                     aria-label="Foto anterior"
                     onClick={showPrevious}
-                    className="absolute left-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white"
+                    className="absolute left-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow-sm transition-transform duration-200 hover:scale-105"
                   >
-                    <Image src="/figma/invitation/icon-arrow.svg" alt="" width={20} height={20} />
+                    <span data-direction="previous" className="inline-flex -scale-x-100">
+                      <Image src="/figma/invitation/icon-arrow.svg" alt="" width={18} height={18} />
+                    </span>
                   </button>
                   <button
                     type="button"
                     aria-label="Foto siguiente"
                     onClick={showNext}
-                    className="absolute right-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white"
+                    className="absolute right-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow-sm transition-transform duration-200 hover:scale-105"
                   >
-                    <Image
-                      src="/figma/invitation/icon-arrow.svg"
-                      alt=""
-                      width={20}
-                      height={20}
-                      className="rotate-180"
-                    />
+                    <span data-direction="next" className="inline-flex">
+                      <Image src="/figma/invitation/icon-arrow.svg" alt="" width={18} height={18} />
+                    </span>
                   </button>
-                  <span className="absolute bottom-3 right-3 rounded-full bg-forest px-2.5 py-1.5 font-mono text-[11px] font-medium text-white">
+                  <span className="absolute bottom-3 right-3 rounded-full bg-forest/90 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white backdrop-blur-sm">
                     {String(photoIndex + 1).padStart(2, "0")} /{" "}
                     {String(photos.length).padStart(2, "0")}
                   </span>
@@ -141,43 +162,53 @@ export function InvitationScreen({
             </div>
 
             {photos.length > 1 ? (
-              <div className="flex gap-2 overflow-x-auto">
-                {photos.map((photo, index) => (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    aria-label={`Ver foto ${index + 1}`}
-                    onClick={() => setPhotoIndex(index)}
-                    className={[
-                      "relative h-[68px] w-[110px] shrink-0 overflow-hidden rounded-[10px]",
-                      index === photoIndex ? "ring-[3px] ring-signature" : "",
-                    ].join(" ")}
-                  >
-                    <Image
-                      src={photo.url}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="110px"
-                      unoptimized
-                    />
-                  </button>
-                ))}
+              <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+                {photos.map((photo, index) => {
+                  const isActive = index === photoIndex;
+
+                  return (
+                    <button
+                      key={photo.id}
+                      ref={(node) => {
+                        thumbRefs.current[index] = node;
+                      }}
+                      type="button"
+                      aria-label={`Ver foto ${index + 1}`}
+                      aria-current={isActive ? "true" : undefined}
+                      onClick={() => setPhotoIndex(index)}
+                      className={[
+                        "relative aspect-[4/3] h-[72px] shrink-0 overflow-hidden rounded-xl bg-[#d9e5dc] transition-[opacity,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-20",
+                        isActive
+                          ? "scale-100 opacity-100 shadow-[0_0_0_3px_#0a3324]"
+                          : "scale-[0.96] opacity-70 hover:opacity-100",
+                      ].join(" ")}
+                    >
+                      <Image
+                        src={photo.url}
+                        alt=""
+                        fill
+                        className="object-cover"
+                        sizes="120px"
+                        unoptimized
+                      />
+                    </button>
+                  );
+                })}
               </div>
             ) : null}
           </section>
 
-          <aside className="flex w-full flex-col gap-3.5 lg:w-[454px] lg:shrink-0">
-            <section className="flex flex-col gap-4 rounded-[20px] bg-forest p-6 text-white">
-              <h2 className="font-display text-2xl font-semibold">Condiciones del alquiler</h2>
+          <aside className="flex w-full flex-col gap-3 lg:w-[360px] lg:shrink-0">
+            <section className="flex flex-col gap-3.5 rounded-[20px] bg-forest p-5 text-white">
+              <h2 className="font-display text-xl font-semibold">Condiciones del alquiler</h2>
               <div className="flex gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-sans text-sm text-[#c6e3d3]">Alquiler mensual</p>
-                  <p className="font-display text-[32px] font-semibold tracking-[-0.96px]">{rent}</p>
+                  <p className="font-display text-[28px] font-semibold tracking-[-0.8px]">{rent}</p>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-sans text-sm text-[#c6e3d3]">Depósito de garantía</p>
-                  <p className="font-display text-[32px] font-semibold tracking-[-0.96px]">
+                  <p className="font-display text-[28px] font-semibold tracking-[-0.8px]">
                     {deposit}
                   </p>
                 </div>

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { InvitationScreen } from "@/components/invitation/invitation-screen";
 import type { InvitationView } from "@/lib/invitations/types";
@@ -25,6 +26,17 @@ const invitation: InvitationView = {
     district: "San Rafael",
     addressLine: null,
     photos: [],
+  },
+};
+
+const invitationWithPhotos: InvitationView = {
+  ...invitation,
+  property: {
+    ...invitation.property,
+    photos: [
+      { id: "photo-1", position: 0, url: "https://files.test/1.jpg" },
+      { id: "photo-2", position: 1, url: "https://files.test/2.jpg" },
+    ],
   },
 };
 
@@ -59,5 +71,32 @@ describe("InvitationScreen", () => {
 
     expect(screen.getByRole("button", { name: /Aceptar invitación/ })).toBeInTheDocument();
     expect(screen.getByText("Aceptar no realiza ningún cobro.")).toBeInTheDocument();
+  });
+
+  test("points the previous carousel arrow left and the next arrow right", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <InvitationScreen
+        invitation={invitationWithPhotos}
+        signedIn
+        token="token-1"
+        onAccept={async () => null}
+      />,
+    );
+
+    const previous = screen.getByRole("button", { name: "Foto anterior" });
+    const next = screen.getByRole("button", { name: "Foto siguiente" });
+    const track = screen.getByTestId("invitation-photo-track");
+
+    expect(previous.querySelector("[data-direction='previous']")).toBeTruthy();
+    expect(next.querySelector("[data-direction='next']")).toBeTruthy();
+    expect(screen.getByText("01 / 02")).toBeInTheDocument();
+    expect(track).toHaveStyle({ transform: "translateX(-0%)" });
+
+    await user.click(next);
+
+    expect(screen.getByText("02 / 02")).toBeInTheDocument();
+    expect(track).toHaveStyle({ transform: "translateX(-100%)" });
   });
 });
