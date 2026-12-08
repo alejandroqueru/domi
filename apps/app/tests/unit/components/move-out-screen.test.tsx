@@ -1,23 +1,34 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { MoveOutScreen } from "@/components/home/move-out-screen";
-import { demoActiveLease, demoMoveOutProposal } from "@/lib/demo/lease";
+import type { LeaseView } from "@/lib/leases/types";
+
+const lease: LeaseView = {
+  id: "lease-1",
+  role: "tenant",
+  status: "finalizado",
+  currency: "USDC",
+  rentAmount: 10_000_000,
+  depositAmount: 10_000_000,
+  paymentDay: 5,
+  startDate: "2026-01-01",
+  endDate: "2027-01-01",
+  property: {
+    id: "prop-1",
+    name: "Casa Los Laureles",
+    province: "San José",
+    canton: "Escazú",
+    district: "San Rafael",
+    addressLine: null,
+    photos: [],
+  },
+};
 
 describe("MoveOutScreen", () => {
-  test("shows the deposit proposal and accepts the tenant decision", async () => {
-    const user = userEvent.setup();
-    const onAccept = vi.fn();
-    const lease = demoActiveLease()!;
-    const proposal = demoMoveOutProposal(lease.property);
+  test("shows the settlement entry point for the lease", () => {
+    render(<MoveOutScreen lease={lease} />);
 
-    render(<MoveOutScreen lease={lease} proposal={proposal} onAccept={onAccept} />);
-
-    expect(screen.getByRole("heading", { name: "Revisar la salida" })).toBeInTheDocument();
-    expect(screen.getByText("Propuesta de descuento")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Aceptar propuesta" }));
-
-    expect(onAccept).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading", { name: "Cierre del depósito" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver depósito Domi" })).toHaveAttribute("href", "/deposito");
   });
 });

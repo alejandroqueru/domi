@@ -1,13 +1,19 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { RepairRequestPage } from "@/components/home/repair-request-page";
-import { demoActiveLease } from "@/lib/demo/lease";
+import { createServerDomiClient } from "@/lib/api/server";
+import { loadTenantHome } from "@/lib/leases/tenant-home";
 
-export default function ReportePage() {
-  const lease = demoActiveLease();
+export default async function ReportePage() {
+  const api = await createServerDomiClient();
+  const home = await loadTenantHome(api);
 
-  if (!lease) {
+  if (home === "unauthorized") {
+    redirect("/iniciar-sesion");
+  }
+
+  if (!home) {
     notFound();
   }
 
-  return <RepairRequestPage lease={lease} />;
+  return <RepairRequestPage lease={home.lease} />;
 }

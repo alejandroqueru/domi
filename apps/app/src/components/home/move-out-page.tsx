@@ -1,24 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { MoveOutScreen } from "@/components/home/move-out-screen";
-import { demoMoveOutProposal, type DemoLeaseHome } from "@/lib/demo/lease";
+import type { LeaseView } from "@/lib/leases/types";
 
 type MoveOutPageProps = {
-  lease: DemoLeaseHome;
+  lease: LeaseView;
 };
 
 export function MoveOutPage({ lease }: MoveOutPageProps) {
-  const router = useRouter();
-  const proposal = demoMoveOutProposal(lease.property);
-
-  return (
-    <MoveOutScreen
-      lease={lease}
-      proposal={proposal}
-      onAccept={() => {
-        router.push("/mi-hogar");
-      }}
-    />
-  );
+  return <MoveOutScreen lease={lease} />;
 }

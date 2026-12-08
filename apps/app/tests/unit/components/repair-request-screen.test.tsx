@@ -1,24 +1,34 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { RepairRequestScreen } from "@/components/home/repair-request-screen";
-import { demoActiveLease } from "@/lib/demo/lease";
+import type { LeaseView } from "@/lib/leases/types";
+
+const lease: LeaseView = {
+  id: "lease-1",
+  role: "tenant",
+  status: "activo",
+  currency: "USDC",
+  rentAmount: 10_000_000,
+  depositAmount: 10_000_000,
+  paymentDay: 5,
+  startDate: "2026-01-01",
+  endDate: "2027-01-01",
+  property: {
+    id: "prop-1",
+    name: "Casa Los Laureles",
+    province: "San José",
+    canton: "Escazú",
+    district: "San Rafael",
+    addressLine: null,
+    photos: [],
+  },
+};
 
 describe("RepairRequestScreen", () => {
-  test("requires a description before submitting a repair request", async () => {
-    const user = userEvent.setup();
-    const onSubmit = vi.fn();
-    const lease = demoActiveLease();
+  test("shows the repair entry point for the lease", () => {
+    render(<RepairRequestScreen lease={lease} />);
 
-    render(<RepairRequestScreen lease={lease!} onSubmit={onSubmit} />);
-
-    expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeDisabled();
-
-    await user.type(screen.getByLabelText("Descripción del arreglo"), "Fuga debajo del lavamanos");
-    await user.click(screen.getByRole("button", { name: "Enviar reporte" }));
-
-    expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "Fuga debajo del lavamanos" }),
-    );
+    expect(screen.getByRole("heading", { name: "Reportar un arreglo" })).toBeInTheDocument();
+    expect(screen.getByText(/Casa Los Laureles/)).toBeInTheDocument();
   });
 });

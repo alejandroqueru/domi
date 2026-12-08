@@ -1,22 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { RepairRequestScreen } from "@/components/home/repair-request-screen";
-import type { DemoLeaseHome } from "@/lib/demo/lease";
+import type { LeaseView } from "@/lib/leases/types";
 
 type RepairRequestPageProps = {
-  lease: DemoLeaseHome;
+  lease: LeaseView;
 };
 
 export function RepairRequestPage({ lease }: RepairRequestPageProps) {
-  const router = useRouter();
-
-  return (
-    <RepairRequestScreen
-      lease={lease}
-      onSubmit={() => {
-        router.push("/deposito");
-      }}
-    />
-  );
+  return <RepairRequestScreen lease={lease} />;
 }

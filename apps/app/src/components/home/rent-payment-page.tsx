@@ -1,22 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { RentPaymentScreen } from "@/components/home/rent-payment-screen";
-import type { DemoLeaseHome } from "@/lib/demo/lease";
+import type { TenantHomeView } from "@/lib/leases/types";
 
 type RentPaymentPageProps = {
-  lease: DemoLeaseHome;
+  home: TenantHomeView;
 };
 
-export function RentPaymentPage({ lease }: RentPaymentPageProps) {
-  const router = useRouter();
-
-  return (
-    <RentPaymentScreen
-      lease={lease}
-      onConfirm={() => {
-        router.push("/mi-hogar");
-      }}
-    />
-  );
+export function RentPaymentPage({ home }: RentPaymentPageProps) {
+  return <RentPaymentScreen home={home} />;
 }

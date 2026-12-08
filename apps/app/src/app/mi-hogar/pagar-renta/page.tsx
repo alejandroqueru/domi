@@ -1,13 +1,19 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { RentPaymentPage } from "@/components/home/rent-payment-page";
-import { demoActiveLease } from "@/lib/demo/lease";
+import { createServerDomiClient } from "@/lib/api/server";
+import { loadTenantHome } from "@/lib/leases/tenant-home";
 
-export default function PagarRentaPage() {
-  const lease = demoActiveLease();
+export default async function PagarRentaPage() {
+  const api = await createServerDomiClient();
+  const home = await loadTenantHome(api);
 
-  if (!lease) {
+  if (home === "unauthorized") {
+    redirect("/iniciar-sesion");
+  }
+
+  if (!home) {
     notFound();
   }
 
-  return <RentPaymentPage lease={lease} />;
+  return <RentPaymentPage home={home} />;
 }

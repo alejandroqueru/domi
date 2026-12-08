@@ -1,13 +1,19 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { MoveOutPage } from "@/components/home/move-out-page";
-import { demoActiveLease } from "@/lib/demo/lease";
+import { createServerDomiClient } from "@/lib/api/server";
+import { loadTenantHome } from "@/lib/leases/tenant-home";
 
-export default function SalidaPage() {
-  const lease = demoActiveLease();
+export default async function SalidaPage() {
+  const api = await createServerDomiClient();
+  const home = await loadTenantHome(api);
 
-  if (!lease) {
+  if (home === "unauthorized") {
+    redirect("/iniciar-sesion");
+  }
+
+  if (!home) {
     notFound();
   }
 
-  return <MoveOutPage lease={lease} />;
+  return <MoveOutPage lease={home.lease} />;
 }

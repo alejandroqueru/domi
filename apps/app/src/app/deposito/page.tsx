@@ -1,13 +1,19 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { DepositEscrowScreen } from "@/components/escrow/deposit-escrow-screen";
-import { demoActiveLease } from "@/lib/demo/lease";
+import { createServerDomiClient } from "@/lib/api/server";
+import { loadTenantHome } from "@/lib/leases/tenant-home";
 
-export default function DepositoPage() {
-  const lease = demoActiveLease();
+export default async function DepositoPage() {
+  const api = await createServerDomiClient();
+  const home = await loadTenantHome(api);
 
-  if (!lease) {
+  if (home === "unauthorized") {
+    redirect("/iniciar-sesion");
+  }
+
+  if (!home) {
     notFound();
   }
 
-  return <DepositEscrowScreen lease={lease} />;
+  return <DepositEscrowScreen lease={home.lease} />;
 }
