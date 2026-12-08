@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Features } from "@/components/features";
 import { Hero } from "@/components/hero";
 import { useLanguage } from "@/lib/language";
 import { refreshScrollTriggers, useLandingMotion } from "@/lib/motion";
@@ -19,6 +20,7 @@ export function Landing() {
       <div id="smooth-content" className="flex min-h-screen flex-col">
         <Hero />
         <main className="flex-1">
+          <Features />
         </main>
       </div>
     </div>
