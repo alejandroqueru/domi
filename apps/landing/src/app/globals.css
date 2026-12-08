@@ -117,6 +117,41 @@
   }
 }
 
+@media (min-width: 1280px) {
+  :root {
+    font-size: clamp(13px, min(calc(100vw / 100), calc(100vh / 62.5)), 40px);
+
+    --radius-sm: 0.625rem;
+    --radius-md: 1.25rem;
+    --radius-lg: 1.75rem;
+    --radius-xl: 2.5rem;
+
+    --spacing-gutter-xs: 0.375rem;
+    --spacing-gutter-sm: 0.75rem;
+    --spacing-gutter-md: 1.25rem;
+    --spacing-gutter-lg: 2rem;
+    --spacing-gutter-xl: 2.75rem;
+    --spacing-section: 7rem;
+
+    --text-display-lg: 4.25rem;
+    --text-display-md: 3.5rem;
+    --text-headline-lg: 2.25rem;
+    --text-headline-md: 1.6rem;
+    --text-title-lg: 1.3rem;
+    --text-title-md: 1.1rem;
+    --text-body-xl: 1.35rem;
+    --text-body-lg: 1.2rem;
+    --text-body-md: 1.075rem;
+    --text-body-sm: 0.975rem;
+    --text-label-lg: 1.05rem;
+    --text-label-md: 0.975rem;
+    --text-label-sm: 0.9rem;
+    --text-mono-sm: 0.85rem;
+
+    --shadow-soft: 0 1.5rem 3.5rem -0.75rem rgb(10 51 36 / 0.14), 0 0.25rem 1rem -0.125rem rgb(10 51 36 / 0.06);
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
