@@ -99,6 +99,116 @@ function revealSections(): void {
   }
 }
 
+function rootSize(): number {
+  return Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+}
+
+function token(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+}
+
+function stackOffset(cards: HTMLElement[], index: number): number {
+  const rem = rootSize();
+  const height = cards[0]?.offsetHeight ?? 0;
+  const spread = rem * 1.25;
+  const base = (window.innerHeight - height) / 2 - (spread * (cards.length - 1)) / 2;
+  return Math.max(rem * 1.5, base) + index * spread;
+}
+
+function cardDetails(card: HTMLElement): gsap.core.Timeline {
+  const timeline = gsap.timeline();
+  const rooms = card.querySelectorAll(".gsap-room");
+  if (rooms.length) {
+    timeline
+      .from(rooms, { scaleY: 0, duration: 0.8, stagger: 0.25, ease: "power3.out" })
+      .from(card.querySelectorAll(".gsap-room > *"), { y: 12, autoAlpha: 0, duration: 0.5, stagger: 0.12, ease: "power2.out" }, 0.35);
+  }
+  const month = card.querySelector(".gsap-month-current");
+  const receipt = card.querySelector(".gsap-receipt");
+  if (month && receipt) {
+    timeline
+      .from(card.querySelectorAll(".gsap-month"), { y: 20, autoAlpha: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" })
+      .from(month, { backgroundColor: token("surface-container-low"), duration: 0.5, ease: "power1.inOut" }, "+=0.25")
+      .from(month.querySelectorAll("span, .gsap-month-icon"), { color: token("primary"), duration: 0.5, ease: "power1.inOut" }, "<")
+      .from(receipt, { scaleX: 0, duration: 0.8, ease: "power3.inOut" }, "+=0.1")
+      .from(receipt.children, { autoAlpha: 0, x: -16, duration: 0.45, stagger: 0.1, ease: "power2.out" }, "-=0.25");
+  }
+  const steps = card.querySelectorAll(".gsap-claim-step");
+  const evidence = card.querySelector(".gsap-claim-evidence");
+  if (steps.length && evidence) {
+    timeline
+      .from(steps, { y: 20, autoAlpha: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" })
+      .from(steps, { backgroundColor: token("surface-container-low"), duration: 0.5, stagger: 0.4, ease: "power1.inOut" }, "+=0.2")
+      .from(evidence, { autoAlpha: 0, scale: 0.4, duration: 0.5, ease: "back.out(2.2)" });
+  }
+  return timeline;
+}
+
+let jumping = false;
+
+function holdUntilPlayed(card: HTMLElement, timeline: gsap.core.Timeline, start: () => string): void {
+  let held = false;
+  timeline.pause();
+  ScrollTrigger.create({
+    trigger: card,
+    start,
+    invalidateOnRefresh: true,
+    onEnter: (self) => {
+      const smoother = ScrollSmoother.get();
+      if (jumping) {
+        timeline.play();
+        return;
+      }
+      held = true;
+      if (smoother) {
+        smoother.scrollTop(self.start + 1);
+        smoother.paused(true);
+      }
+      timeline.play();
+      gsap.delayedCall(timeline.duration() - timeline.time() + 0.2, () => {
+        held = false;
+        smoother?.paused(false);
+      });
+    },
+    onLeaveBack: () => {
+      if (!held) timeline.reverse();
+    },
+  });
+}
+
+function stackProtections(stacked: boolean): void {
+  const cards = gsap.utils.toArray<HTMLElement>(".gsap-stack-card");
+  const last = cards[cards.length - 1];
+  cards.forEach((card, index) => {
+    const next = cards[index + 1];
+    if (stacked && last && next) {
+      ScrollTrigger.create({
+        trigger: card,
+        start: () => `top top+=${stackOffset(cards, index)}`,
+        endTrigger: last,
+        end: () => `top top+=${stackOffset(cards, cards.length - 1)}`,
+        pin: true,
+        pinSpacing: false,
+        invalidateOnRefresh: true,
+      });
+      gsap.fromTo(card, { scale: 1, filter: "brightness(1)" }, {
+        scale: 0.94,
+        filter: "brightness(0.92)",
+        ease: "none",
+        scrollTrigger: { trigger: next, start: "top bottom", end: () => `top top+=${stackOffset(cards, index + 1)}`, scrub: 0.6, invalidateOnRefresh: true },
+      });
+    }
+    const copy = card.querySelector(".gsap-stack-copy");
+    const visual = card.querySelector(".gsap-stack-visual");
+    const timeline = gsap.timeline();
+    if (copy) timeline.from(copy.children, { y: 32, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" });
+    if (visual) timeline.from(visual.children, { y: 36, autoAlpha: 0, duration: 0.85, ease: "power3.out" }, 0.15);
+    if (index > 0) timeline.add(cardDetails(card), 0.5);
+    if (index > 0 && stacked) holdUntilPlayed(card, timeline, () => `top top+=${stackOffset(cards, index) + 2}`);
+    else ScrollTrigger.create({ ...(index === 0 ? onArrival(card) : onScroll(card, "top 75%")), animation: timeline });
+  });
+}
+
 export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
   useGSAP(
     (_context, contextSafe) => {
@@ -106,10 +216,11 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
       media.add(
         {
           motion: "(prefers-reduced-motion: no-preference)",
+          wide: "(min-width: 768px)",
           stairs: "(min-width: 1280px)",
         },
         (context) => {
-          const { motion, stairs } = context.conditions ?? {};
+          const { motion, wide, stairs } = context.conditions ?? {};
           if (!motion) return;
           const wrapper = scope.current;
           const content = wrapper?.firstElementChild;
@@ -117,6 +228,7 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
           playIntro();
           revealSections();
           climbSteps(Boolean(stairs));
+          stackProtections(Boolean(wide));
           ScrollTrigger.refresh();
         },
       );
@@ -133,6 +245,11 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
         event.preventDefault();
         const smoother = ScrollSmoother.get();
         if (smoother) {
+          smoother.paused(false);
+          jumping = true;
+          gsap.delayedCall(2, () => {
+            jumping = false;
+          });
           smoother.scrollTo(target, true, "top top");
           window.history.replaceState(null, "", hash);
           return;
