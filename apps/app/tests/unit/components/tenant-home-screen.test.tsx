@@ -30,10 +30,21 @@ describe("TenantHomeScreen", () => {
     expect(screen.getByText("Concepto")).toBeInTheDocument();
   });
 
-  test("shows the empty first-run state when there is no lease", () => {
+  test("shows the first-run empty home when there is no lease", () => {
     render(<TenantHomeScreen lease={null} />);
 
-    expect(screen.getByRole("heading", { name: "Listo cuando usted lo esté" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Buscar una vivienda" })).toHaveAttribute("href", "/hub");
+    expect(screen.getByRole("heading", { name: "Mi hogar y saldo" })).toBeInTheDocument();
+    expect(screen.getByText("Aún no tiene un alquiler activo.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explorar viviendas" })).toHaveAttribute("href", "/hub");
+    expect(screen.getByText("Terminar la configuración")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Configurar" })).toHaveAttribute(
+      "href",
+      "/onboarding/pagos",
+    );
+    expect(screen.getByRole("link", { name: "Revisar" })).toHaveAttribute(
+      "href",
+      "/onboarding/domi",
+    );
+    expect(screen.getByText("Alquiler y pagos")).toBeInTheDocument();
   });
 });

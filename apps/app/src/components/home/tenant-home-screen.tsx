@@ -15,39 +15,77 @@ export function TenantHomeScreen({ lease }: TenantHomeScreenProps) {
   if (!lease) {
     return (
       <AppShell active="home">
-        <div className="flex max-w-3xl flex-col gap-6">
+        <div className="flex max-w-[1200px] flex-col gap-5">
           <header className="animate-rise flex flex-col gap-1.5">
             <p className="font-mono text-xs font-medium tracking-[0.65px] text-signature">
-              HOGAR / PRIMERA VEZ
+              HOGAR DEL INQUILINO
             </p>
             <h1 className="font-display text-[35px] font-semibold leading-[43px] tracking-[-1.3px] text-forest">
-              Listo cuando usted lo esté
+              Mi hogar y saldo
             </h1>
             <p className="font-sans text-base leading-[22px] text-muted">
-              Cuando acepte un alquiler, aquí verá su hogar, la renta y el depósito protegido por Domi.
+              Explore viviendas ahora. Su alquiler y pagos aparecerán aquí cuando tenga un hogar.
             </p>
           </header>
 
-          <section className="animate-rise-delayed rounded-[24px] border border-dashed border-line bg-white p-8 text-center">
-            <p className="font-display text-xl font-semibold text-forest">Aún no tiene un hogar activo</p>
-            <p className="mt-2 font-sans text-sm text-muted">
-              Explore viviendas verificadas o abra una invitación del arrendador.
-            </p>
-            <Link
-              href="/hub"
-              className="btn mt-6 h-11 min-h-0 rounded-full border-none bg-forest px-6 font-sans text-sm font-semibold text-white hover:bg-signature"
-            >
-              Buscar una vivienda
-            </Link>
-          </section>
+          <div className="animate-rise-delayed flex flex-col gap-4 lg:flex-row">
+            <section className="flex min-w-0 flex-1 flex-col gap-4 rounded-[21px] bg-forest p-6 text-white">
+              <p className="font-mono text-xs font-medium tracking-[0.65px] text-lime">
+                SU PRÓXIMO HOGAR
+              </p>
+              <h2 className="font-display text-[34px] font-semibold leading-[46px]">
+                Aún no tiene un alquiler activo.
+              </h2>
+              <p className="font-sans text-base leading-[22px] text-[#c7dbd1]">
+                Busque una vivienda en el Hub de Costa Rica. Cuando firme un alquiler, lo verá aquí.
+              </p>
+              <Link
+                href="/hub"
+                className="btn h-11 min-h-0 w-fit rounded-full border-none bg-lime px-[17px] font-sans text-sm font-semibold text-forest hover:bg-[#c6f56f]"
+              >
+                Explorar viviendas
+              </Link>
+            </section>
 
-          <section className="rounded-[24px] border border-line bg-white p-6">
-            <h2 className="font-display text-lg font-semibold text-forest">Cómo funciona Fidu</h2>
-            <ul className="mt-4 space-y-3 font-sans text-sm leading-6 text-muted">
-              <li>Elija una vivienda o acepte la invitación de su arrendador.</li>
-              <li>Revise, firme y pague el primer mes con el depósito protegido por Domi.</li>
-              <li>Pague la renta, reporte arreglos y cierre el contrato desde Mi hogar.</li>
-            </ul>
+            <aside className="flex w-full shrink-0 flex-col gap-3 rounded-[21px] border border-line bg-white p-[21px] lg:w-[318px]">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-xl font-semibold text-forest">
+                  Terminar la configuración
+                </h2>
+                <span className="rounded-full bg-[#eaf2ed] px-2.5 py-1 font-sans text-xs font-semibold text-forest">
+                  1 de 3
+                </span>
+              </div>
+              <div className="h-px bg-line" />
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-sans text-sm font-semibold text-forest">Preferencias de pago</p>
+                <Link
+                  href="/onboarding/pagos"
+                  className="btn h-11 min-h-0 rounded-full border border-line bg-white px-[17px] font-sans text-sm font-semibold text-forest"
+                >
+                  Configurar
+                </Link>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-sans text-sm font-semibold text-forest">Revisar Domi</p>
+                <Link
+                  href="/onboarding/domi"
+                  className="btn h-11 min-h-0 rounded-full border border-line bg-white px-[17px] font-sans text-sm font-semibold text-forest"
+                >
+                  Revisar
+                </Link>
+              </div>
+              <p className="font-sans text-[13px] leading-[18px] text-muted">
+                Opcional. Puede retomarlo cuando quiera.
+              </p>
+            </aside>
+          </div>
+
+          <section className="animate-rise-late rounded-[21px] border border-line bg-white p-6">
+            <h2 className="font-display text-[21px] font-semibold text-forest">Alquiler y pagos</h2>
+            <p className="mt-3 font-sans text-base leading-[22px] text-muted">
+              Todavía no hay actividad. Aquí verá comprobantes de renta y novedades del depósito.
+            </p>
           </section>
         </div>
       </AppShell>
