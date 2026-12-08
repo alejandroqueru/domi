@@ -1,5 +1,6 @@
 "use client";
 
+import { AddInventoryForm } from "@/components/entry/add-inventory-form";
 import { ClaimForm } from "@/components/entry/claim-form";
 import { EntryShell } from "@/components/entry/entry-shell";
 import { InventoryCard } from "@/components/entry/inventory-card";
@@ -16,28 +17,38 @@ type TenantEntryScreenProps = {
     "tenant_review" | "tenant_claiming" | "tenant_claim_sent" | "tenant_confirmed"
   >;
   items: InventoryItemView[];
+  annexes: InventoryItemView[];
   reviewDeadline: string | null;
   claim: DeliveryClaimView | null;
   busy: boolean;
   error: string | null;
+  addingAnnex: boolean;
   onConfirm: () => Promise<void>;
   onOpenClaim: () => void;
   onCancelClaim: () => void;
   onSubmitClaim: (input: { description: string; files: File[] }) => Promise<void>;
+  onOpenAnnex: () => void;
+  onCancelAnnex: () => void;
+  onSubmitAnnex: (input: { space: string; note: string; file: File }) => Promise<void>;
 };
 
 export function TenantEntryScreen({
   lease,
   phase,
   items,
+  annexes,
   reviewDeadline,
   claim,
   busy,
   error,
+  addingAnnex,
   onConfirm,
   onOpenClaim,
   onCancelClaim,
   onSubmitClaim,
+  onOpenAnnex,
+  onCancelAnnex,
+  onSubmitAnnex,
 }: TenantEntryScreenProps) {
   const location = `${lease.property.name} · ${lease.property.district}, ${lease.property.canton}`;
   const confirmed = phase === "tenant_confirmed";
@@ -70,6 +81,23 @@ export function TenantEntryScreen({
               items={items}
               intro="Compare este registro con el estado de la vivienda cuando reciba las llaves."
             />
+            <InventoryCard
+              title="Anexos de revisión"
+              items={annexes}
+              editable={phase === "tenant_review" && !addingAnnex}
+              addLabel="Agregar anexo +"
+              onAddClick={onOpenAnnex}
+              intro="Detalle algo dañado o faltante como estado previo. No se le cobrará al salir."
+            />
+            {addingAnnex ? (
+              <AddInventoryForm
+                title="Agregar anexo"
+                busy={busy}
+                error={error}
+                onCancel={onCancelAnnex}
+                onSubmit={onSubmitAnnex}
+              />
+            ) : null}
             {claiming ? null : (
               <KeysCard
                 delivered

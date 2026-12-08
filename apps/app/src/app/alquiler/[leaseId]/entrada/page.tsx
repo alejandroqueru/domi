@@ -44,6 +44,7 @@ export default async function EntryRoute({ params }: EntryRouteProps) {
     <EntryPage
       lease={lease}
       initialItems={inventory.entry}
+      initialAnnexes={inventory.annexes}
       reviewDeadline={inventory.reviewDeadline}
     />
   );

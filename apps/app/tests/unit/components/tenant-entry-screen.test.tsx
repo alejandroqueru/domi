@@ -42,6 +42,9 @@ const handlers = {
   onOpenClaim: () => undefined,
   onCancelClaim: () => undefined,
   onSubmitClaim: async () => undefined,
+  onOpenAnnex: () => undefined,
+  onCancelAnnex: () => undefined,
+  onSubmitAnnex: async () => undefined,
 };
 
 describe("TenantEntryScreen", () => {
@@ -51,10 +54,12 @@ describe("TenantEntryScreen", () => {
         lease={lease}
         phase="tenant_review"
         items={items}
+        annexes={[]}
         reviewDeadline="2027-02-04T16:00:00.000Z"
         claim={null}
         busy={false}
         error={null}
+        addingAnnex={false}
         {...handlers}
       />,
     );
@@ -62,6 +67,7 @@ describe("TenantEntryScreen", () => {
     expect(screen.getByRole("heading", { name: "Revise la entrega" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Confirmar entrega/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Presentar un reclamo/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Agregar anexo/ })).toBeInTheDocument();
     expect(screen.getAllByText("Sala").length).toBeGreaterThan(0);
   });
 
@@ -71,6 +77,7 @@ describe("TenantEntryScreen", () => {
         lease={lease}
         phase="tenant_claim_sent"
         items={items}
+        annexes={[]}
         reviewDeadline="2027-02-04T16:00:00.000Z"
         claim={{
           id: "claim-1",
@@ -81,6 +88,7 @@ describe("TenantEntryScreen", () => {
         }}
         busy={false}
         error={null}
+        addingAnnex={false}
         {...handlers}
       />,
     );

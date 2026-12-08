@@ -3,16 +3,25 @@ import type { InventoryItemView } from "@/lib/entry/entry-types";
 
 type InventoryCardProps = {
   items: InventoryItemView[];
+  title?: string;
   editable?: boolean;
+  addLabel?: string;
   onAddClick?: () => void;
   intro?: string;
 };
 
-export function InventoryCard({ items, editable = false, onAddClick, intro }: InventoryCardProps) {
+export function InventoryCard({
+  items,
+  title = "Inventario de ingreso",
+  editable = false,
+  addLabel = "Agregar elemento +",
+  onAddClick,
+  intro,
+}: InventoryCardProps) {
   return (
     <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-display text-[25px] font-semibold text-forest">Inventario de ingreso</h2>
+        <h2 className="font-display text-[25px] font-semibold text-forest">{title}</h2>
         <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[10px] font-medium text-muted">
           {items.length} ELEMENTOS
         </span>
@@ -65,7 +74,7 @@ export function InventoryCard({ items, editable = false, onAddClick, intro }: In
           onClick={onAddClick}
           className="btn h-11 min-h-0 w-full rounded-full border border-line bg-white font-sans text-sm font-semibold text-forest"
         >
-          Agregar elemento +
+          {addLabel}
         </button>
       ) : null}
     </section>

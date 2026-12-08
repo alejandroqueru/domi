@@ -52,6 +52,7 @@ describe("TenantMonthScreen", () => {
         error={null}
         onPay={async () => undefined}
         onSubmitReceipt={async () => undefined}
+        onRequestDecision={async () => undefined}
       />,
     );
 

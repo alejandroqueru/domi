@@ -85,6 +85,27 @@ export async function uploadInventoryPhoto(
   return { status: "ok", item: (await response.json()) as InventoryItemView };
 }
 
+export async function uploadInventoryAnnex(
+  api: DomiClient,
+  leaseId: string,
+  input: { file: File; space: string; note: string },
+): Promise<{ status: "ok"; item: InventoryItemView } | { status: "error"; code: string }> {
+  const response = await api.leases[":id"].inventory.annexes.$post({
+    param: { id: leaseId },
+    form: {
+      file: input.file,
+      space: input.space,
+      ...(input.note ? { note: input.note } : {}),
+    },
+  });
+
+  if (!response.ok) {
+    return { status: "error", code: await readError(response) };
+  }
+
+  return { status: "ok", item: (await response.json()) as InventoryItemView };
+}
+
 export async function deliverKeys(api: DomiClient, leaseId: string): Promise<ActionResult> {
   const response = await api.leases[":id"].keys.$post({ param: { id: leaseId } });
 

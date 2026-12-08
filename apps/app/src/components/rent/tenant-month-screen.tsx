@@ -23,6 +23,7 @@ type TenantMonthScreenProps = {
   error: string | null;
   onPay: () => Promise<void>;
   onSubmitReceipt: (input: { file: File; paidAt: string }) => Promise<void>;
+  onRequestDecision: () => Promise<void>;
 };
 
 export function TenantMonthScreen({
@@ -33,6 +34,7 @@ export function TenantMonthScreen({
   error,
   onPay,
   onSubmitReceipt,
+  onRequestDecision,
 }: TenantMonthScreenProps) {
   const [file, setFile] = useState<File | null>(null);
   const location = `${lease.property.name} · ${lease.property.district}, ${lease.property.canton}`;
@@ -119,10 +121,23 @@ export function TenantMonthScreen({
               ) : null}
 
               {inReview ? (
-                <p className="rounded-xl bg-[#ffebd6] px-3.5 py-3 font-sans text-sm text-[#7d421d]">
-                  El mes sigue en revisión hasta que la persona propietaria confirme la recepción
-                  del comprobante.
-                </p>
+                <div className="flex flex-col gap-3">
+                  <p className="rounded-xl bg-[#ffebd6] px-3.5 py-3 font-sans text-sm text-[#7d421d]">
+                    {month.decisionRequested
+                      ? "Ya pidió que Fidu revise este comprobante. Espere la decisión."
+                      : "El mes sigue en revisión hasta que la persona propietaria confirme la recepción del comprobante."}
+                  </p>
+                  {!month.decisionRequested ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void onRequestDecision()}
+                      className="btn h-11 min-h-0 rounded-full border border-line bg-white font-sans text-sm font-semibold text-forest"
+                    >
+                      Pedir decisión de Fidu
+                    </button>
+                  ) : null}
+                </div>
               ) : null}
 
               {paid ? (

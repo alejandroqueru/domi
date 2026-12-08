@@ -1,13 +1,20 @@
 "use client";
 
 type AddInventoryFormProps = {
+  title?: string;
   busy: boolean;
   error: string | null;
   onCancel: () => void;
   onSubmit: (input: { space: string; note: string; file: File }) => Promise<void>;
 };
 
-export function AddInventoryForm({ busy, error, onCancel, onSubmit }: AddInventoryFormProps) {
+export function AddInventoryForm({
+  title = "Agregar elemento",
+  busy,
+  error,
+  onCancel,
+  onSubmit,
+}: AddInventoryFormProps) {
   return (
     <form
       className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5"
@@ -25,7 +32,7 @@ export function AddInventoryForm({ busy, error, onCancel, onSubmit }: AddInvento
         void onSubmit({ space, note, file });
       }}
     >
-      <h3 className="font-display text-xl font-semibold text-forest">Agregar elemento</h3>
+      <h3 className="font-display text-xl font-semibold text-forest">{title}</h3>
       <label className="flex flex-col gap-1.5">
         <span className="font-sans text-sm font-semibold text-forest">Espacio</span>
         <input

@@ -8,6 +8,7 @@ import {
   confirmRentReceipt,
   loadRentMonth,
   payRentMonth,
+  requestRentDecision,
   submitRentReceipt,
 } from "@/lib/rent/rent-actions";
 import { rentErrorMessage } from "@/lib/rent/rent-messages";
@@ -121,6 +122,22 @@ export function RentMonthPage({ lease, month: initial, walletAddress }: RentMont
     }
   }
 
+  async function handleRequestDecision() {
+    setBusy(true);
+    setError(null);
+
+    const result = await requestRentDecision(api, lease.id, month.month);
+
+    if (result.status !== "ok") {
+      setError(rentErrorMessage(result.code));
+      setBusy(false);
+      return;
+    }
+
+    setMonth({ ...month, ...result.month, receipt: month.receipt });
+    setBusy(false);
+  }
+
   if (lease.role === "host") {
     return (
       <HostMonthScreen
@@ -142,6 +159,7 @@ export function RentMonthPage({ lease, month: initial, walletAddress }: RentMont
       error={error}
       onPay={handlePay}
       onSubmitReceipt={handleReceipt}
+      onRequestDecision={handleRequestDecision}
     />
   );
 }

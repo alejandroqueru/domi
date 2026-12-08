@@ -12,6 +12,7 @@ import {
   readRememberedClaim,
   rememberOpenClaim,
   submitDeliveryClaim,
+  uploadInventoryAnnex,
   uploadInventoryPhoto,
 } from "@/lib/entry/entry-actions";
 import { entryErrorMessage } from "@/lib/entry/entry-messages";
@@ -25,15 +26,23 @@ import type {
 type EntryPageProps = {
   lease: EntryLease;
   initialItems: InventoryItemView[];
+  initialAnnexes: InventoryItemView[];
   reviewDeadline: string | null;
 };
 
-export function EntryPage({ lease: initial, initialItems, reviewDeadline }: EntryPageProps) {
+export function EntryPage({
+  lease: initial,
+  initialItems,
+  initialAnnexes,
+  reviewDeadline,
+}: EntryPageProps) {
   const [lease, setLease] = useState(initial);
   const [items, setItems] = useState(initialItems);
+  const [annexes, setAnnexes] = useState(initialAnnexes);
   const [deadline, setDeadline] = useState(reviewDeadline);
   const [claim, setClaim] = useState<DeliveryClaimView | null>(null);
   const [claiming, setClaiming] = useState(false);
+  const [addingAnnex, setAddingAnnex] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,8 +70,26 @@ export function EntryPage({ lease: initial, initialItems, reviewDeadline }: Entr
 
     if (inventory !== "unauthorized" && inventory !== "not_found") {
       setItems(inventory.entry);
+      setAnnexes(inventory.annexes);
       setDeadline(inventory.reviewDeadline);
     }
+  }
+
+  async function handleAddAnnex(input: { space: string; note: string; file: File }) {
+    setBusy(true);
+    setError(null);
+
+    const result = await uploadInventoryAnnex(api, lease.id, input);
+
+    if (result.status !== "ok") {
+      setError(entryErrorMessage(result.code));
+      setBusy(false);
+      return;
+    }
+
+    setAnnexes((current) => [...current, result.item]);
+    setAddingAnnex(false);
+    setBusy(false);
   }
 
   async function handleAddItem(input: { space: string; note: string; file: File }) {
@@ -187,17 +214,27 @@ export function EntryPage({ lease: initial, initialItems, reviewDeadline }: Entr
       lease={lease}
       phase={tenantPhase}
       items={items}
+      annexes={annexes}
       reviewDeadline={deadline}
       claim={claim}
       busy={busy}
       error={error}
+      addingAnnex={addingAnnex}
       onConfirm={handleConfirm}
       onOpenClaim={() => {
         setError(null);
+        setAddingAnnex(false);
         setClaiming(true);
       }}
       onCancelClaim={() => setClaiming(false)}
       onSubmitClaim={handleSubmitClaim}
+      onOpenAnnex={() => {
+        setError(null);
+        setClaiming(false);
+        setAddingAnnex(true);
+      }}
+      onCancelAnnex={() => setAddingAnnex(false)}
+      onSubmitAnnex={handleAddAnnex}
     />
   );
 }
