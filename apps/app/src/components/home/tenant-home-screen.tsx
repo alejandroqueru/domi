@@ -55,154 +55,164 @@ export function TenantHomeScreen({ lease }: TenantHomeScreenProps) {
   }
 
   const { property } = lease;
+  const payRentLabel = `Pagar renta de ${lease.nextRentMonthLabel} (${formatDollars(lease.nextRentDollars)})`;
 
   return (
     <AppShell active="home">
-      <div className="flex max-w-[1200px] flex-col gap-5">
-        <header className="animate-rise flex flex-col gap-1.5">
-          <p className="font-mono text-xs font-medium tracking-[0.65px] text-signature">
-            HOGAR / ALQUILER ACTIVO
-          </p>
-          <h1 className="font-display text-[35px] font-semibold leading-[43px] tracking-[-1.3px] text-forest">
-            Su hogar
-          </h1>
-          <p className="font-sans text-base leading-[22px] text-muted">
-            {property.name} · {property.district}, {property.canton}
-          </p>
+      <div className="flex max-w-[1200px] flex-col gap-6">
+        <header className="animate-rise flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-[28px] font-semibold leading-[34px] tracking-[-0.25px] text-forest">
+              Mi hogar y saldo
+            </h1>
+            <p className="mt-1 font-sans text-sm text-muted">
+              Alquiler {lease.leaseCode} · {property.name}
+            </p>
+          </div>
+          <Link
+            href="/mi-hogar/pagar-renta"
+            className="btn h-auto min-h-0 gap-1 rounded-full border-none bg-forest px-6 py-2.5 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-signature"
+          >
+            <PayIcon />
+            {payRentLabel}
+          </Link>
         </header>
 
-        <div className="animate-rise-delayed grid gap-4 xl:grid-cols-12">
-          <div className="flex flex-col gap-4 xl:col-span-8">
-            <section className="overflow-hidden rounded-[24px] border border-line bg-white">
-              <div className="relative aspect-[21/9] bg-[#e2ebe6]">
-                <Image
-                  src={property.coverImage}
-                  alt={property.name}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1280px) 100vw, 66vw"
-                  priority
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-                <div>
-                  <p className="font-display text-xl font-semibold text-forest">{property.name}</p>
-                  <p className="font-sans text-sm text-muted">
-                    Anfitrión · {property.hostName} · contrato hasta {lease.leaseEndLabel}
-                  </p>
-                </div>
-                <Link
-                  href={`/hub/${property.id}`}
-                  className="btn h-10 min-h-0 rounded-full border border-line bg-mist px-4 font-sans text-xs font-semibold text-forest"
-                >
-                  Ver vivienda
-                </Link>
-              </div>
-            </section>
+        <div className="animate-rise-delayed grid gap-6 lg:grid-cols-3">
+          <section className="flex flex-col gap-8 rounded-[28px] bg-forest p-6 text-white lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-sans text-sm text-sage">Saldo en Fidu</p>
+              <span className="rounded-full border border-white/15 bg-[#124734] px-3 py-1 font-mono text-[11px] text-white">
+                Cuenta demo
+              </span>
+            </div>
 
-            <section className="rounded-[24px] border border-line bg-white p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-xl font-semibold text-forest">Próxima renta</h2>
-                  <p className="mt-1 font-sans text-sm text-muted">{lease.nextRentDueLabel}</p>
-                </div>
-                <p className="font-display text-3xl font-semibold text-forest">
-                  {formatDollars(lease.nextRentDollars)}
-                </p>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link
-                  href="/mi-hogar/pagar-renta"
-                  className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white hover:bg-signature"
-                >
-                  Pagar la renta
-                </Link>
-                <Link
-                  href="/mi-hogar/reporte"
-                  className="btn h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest hover:bg-mist"
-                >
-                  Reportar un arreglo
-                </Link>
-              </div>
-              <p className="mt-3 font-sans text-xs text-muted">
-                Puede pagar con tarjeta o con el saldo de su cuenta. El depósito no se usa para la
-                renta mensual.
-              </p>
-            </section>
-
-            <section className="rounded-[24px] border border-line bg-white p-5">
-              <h2 className="font-display text-xl font-semibold text-forest">Actividad reciente</h2>
-              <ul className="mt-4 divide-y divide-line">
-                {lease.activities.map((activity) => (
-                  <li key={activity.id} className="flex items-center justify-between gap-3 py-3">
-                    <div>
-                      <p className="font-sans text-sm font-semibold text-forest">{activity.title}</p>
-                      <p className="font-mono text-[11px] text-muted">{activity.detail}</p>
-                    </div>
-                    {activity.amountDollars !== undefined ? (
-                      <p className="font-sans text-sm font-semibold text-forest">
-                        {formatDollars(activity.amountDollars)}
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          <aside className="flex flex-col gap-4 xl:col-span-4">
-            <section className="rounded-[24px] border border-line bg-white p-5">
-              <p className="font-sans text-xs font-semibold uppercase tracking-[0.3px] text-signature">
-                Protegido
-              </p>
-              <h2 className="mt-2 font-display text-xl font-semibold text-forest">Depósito con Domi</h2>
-              <p className="mt-3 font-display text-3xl font-semibold text-forest">
-                {formatDollars(lease.depositProtectedDollars)}
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-muted">
-                {formatColones(dollarsToColones(lease.depositProtectedDollars))}
-              </p>
-              <Link
-                href="/deposito"
-                className="btn mt-4 h-11 min-h-0 w-full rounded-full border border-line bg-mist font-sans text-sm font-semibold text-forest"
-              >
-                Ver depósito Domi
-              </Link>
-            </section>
-
-            <section className="rounded-[24px] border border-line bg-white p-5">
-              <h2 className="font-display text-xl font-semibold text-forest">Saldo disponible</h2>
-              <p className="mt-3 font-display text-3xl font-semibold text-forest">
+            <div>
+              <p className="font-display text-[44px] font-bold leading-[50px] tracking-[-0.75px]">
                 {formatDollars(lease.walletAvailableDollars)}
               </p>
-              <p className="mt-1 font-mono text-[11px] text-muted">
+              <p className="mt-1 font-mono text-[13px] text-sage">
                 ≈ {formatColones(dollarsToColones(lease.walletAvailableDollars))}
               </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/mi-hogar/pagar-renta"
+                className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
+              >
+                Enviar renta
+              </Link>
+              <Link
+                href="/mi-hogar/reporte"
+                className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
+              >
+                Reportar un arreglo
+              </Link>
               <button
                 type="button"
-                className="btn mt-4 h-11 min-h-0 w-full rounded-full border-none bg-[#88d498] font-sans text-sm font-semibold text-forest hover:bg-lime"
                 disabled
                 title="Disponible cuando conectemos las rampas"
+                className="btn h-auto min-h-0 cursor-not-allowed rounded-full border border-white/10 bg-white/5 px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-sage/70"
               >
                 Agregar fondos
               </button>
-            </section>
+            </div>
+          </section>
 
-            <section className="rounded-[24px] border border-line bg-white p-5">
-              <h2 className="font-display text-lg font-semibold text-forest">Documentos</h2>
-              <p className="mt-2 font-sans text-sm text-muted">
-                Contrato firmado y comprobantes de pago.
+          <article className="flex flex-col gap-2 rounded-[28px] border border-line bg-white p-[17px]">
+            <div className="relative h-36 overflow-hidden rounded-2xl bg-[#e2ebe6]">
+              <Image
+                src={property.coverImage}
+                alt={property.name}
+                fill
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 320px"
+                priority
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold text-forest">{property.name}</h2>
+                <span className="rounded-full bg-[#d2f4e5] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
+                  Activo
+                </span>
+              </div>
+              <p className="font-sans text-xs tracking-[0.1px] text-muted">{lease.leaseTermLabel}</p>
+              <p className="pt-1 font-mono text-[13px] text-signature">
+                Depósito Domi: {formatDollars(lease.depositProtectedDollars)} (
+                {formatColones(dollarsToColones(lease.depositProtectedDollars))})
               </p>
               <Link
-                href={`/hub/${property.id}/confirmado`}
-                className="btn mt-4 h-11 min-h-0 w-full rounded-full border border-line bg-white font-sans text-sm font-semibold text-forest hover:bg-mist"
+                href="/deposito"
+                className="mt-2 font-sans text-xs font-semibold text-signature hover:underline"
               >
-                Ver documentos del alquiler
+                Ver depósito Domi
               </Link>
-            </section>
-          </aside>
+            </div>
+          </article>
         </div>
+
+        <section className="animate-rise-late flex flex-col gap-2">
+          <h2 className="font-display text-lg font-semibold text-forest">
+            Historial de renta y depósito
+          </h2>
+          <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
+            <table className="w-full min-w-[720px] border-collapse text-left">
+              <thead className="bg-[#ebf2ee]">
+                <tr className="border-b border-line">
+                  <th className="px-4 py-4 font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Fecha
+                  </th>
+                  <th className="px-4 py-4 font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Concepto
+                  </th>
+                  <th className="px-4 py-4 font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Referencia
+                  </th>
+                  <th className="px-4 py-4 text-right font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Monto
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {lease.ledger.map((entry) => (
+                  <tr key={entry.id} className="border-t border-line">
+                    <td className="px-4 py-4 font-sans text-sm text-forest">{entry.dateLabel}</td>
+                    <td className="px-4 py-4 font-sans text-sm text-forest">{entry.concept}</td>
+                    <td className="px-4 py-4 font-mono text-[11px] text-muted">{entry.reference}</td>
+                    <td
+                      className={[
+                        "px-4 py-4 text-right font-mono text-[13px]",
+                        entry.isDeduction ? "text-[#ba1a1a]" : "text-forest",
+                      ].join(" ")}
+                    >
+                      {formatLedgerAmount(entry.amountDollars)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </AppShell>
+  );
+}
+
+function formatLedgerAmount(amountDollars: number): string {
+  const absolute = Math.abs(amountDollars);
+  const sign = amountDollars < 0 ? "-" : "+";
+
+  return `${sign}${formatDollars(absolute)} (${formatColones(dollarsToColones(absolute))})`;
+}
+
+function PayIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M1.5 6.5h13" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="11" cy="9.5" r="1.2" fill="currentColor" />
+    </svg>
   );
 }

@@ -10,6 +10,15 @@ export type DemoActivity = {
   amountDollars?: number;
 };
 
+export type DemoLedgerEntry = {
+  id: string;
+  dateLabel: string;
+  concept: string;
+  reference: string;
+  amountDollars: number;
+  isDeduction?: boolean;
+};
+
 export type DemoRepair = {
   id: string;
   title: string;
@@ -20,14 +29,18 @@ export type DemoRepair = {
 
 export type DemoLeaseHome = {
   property: DemoProperty;
+  leaseCode: string;
   nextRentDueLabel: string;
+  nextRentMonthLabel: string;
   nextRentDollars: number;
   depositProtectedDollars: number;
   walletAvailableDollars: number;
   activities: DemoActivity[];
+  ledger: DemoLedgerEntry[];
   repairs: DemoRepair[];
   leaseStartLabel: string;
   leaseEndLabel: string;
+  leaseTermLabel: string;
   paymentDay: number;
 };
 
@@ -49,12 +62,15 @@ export function demoActiveLease(): DemoLeaseHome | null {
 
   return {
     property,
+    leaseCode: "L-0904",
     nextRentDueLabel: "Vence el 5 de mayo",
+    nextRentMonthLabel: "mayo",
     nextRentDollars: property.monthlyRentDollars,
     depositProtectedDollars: property.depositDollars,
-    walletAvailableDollars: 4200,
+    walletAvailableDollars: 4280,
     leaseStartLabel: "5 feb 2026",
     leaseEndLabel: "4 feb 2029",
+    leaseTermLabel: "Plazo de 3 años (2026–2029)",
     paymentDay: 5,
     activities: [
       {
@@ -77,6 +93,30 @@ export function demoActiveLease(): DemoLeaseHome | null {
         title: "Saldo cargado",
         detail: "4 feb · tarjeta",
         amountDollars: 5000,
+      },
+    ],
+    ledger: [
+      {
+        id: "led-rent-apr",
+        dateLabel: "1 abr 2026",
+        concept: `Renta mensual · ${property.name}`,
+        reference: "ref-91d2…4e10",
+        amountDollars: -property.monthlyRentDollars,
+      },
+      {
+        id: "led-repair",
+        dateLabel: "22 mar 2026",
+        concept: "Descuento por plomería · Fontanería CR",
+        reference: "ref-4e12…9b02",
+        amountDollars: -88,
+        isDeduction: true,
+      },
+      {
+        id: "led-deposit",
+        dateLabel: "1 mar 2026",
+        concept: "Depósito inicial protegido por Domi",
+        reference: "ref-8a4f…31c9",
+        amountDollars: property.depositDollars,
       },
     ],
     repairs: [
