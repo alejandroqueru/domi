@@ -11,7 +11,6 @@ type LoginFormProps = {
   onRequestCode: (email: string) => Promise<void>;
   onVerifyCode: (email: string, code: string) => Promise<void>;
   onWalletSignIn: () => Promise<void>;
-  onGoogleSignIn?: () => Promise<void>;
   initialEmail?: string;
   initialStep?: Step;
 };
@@ -22,7 +21,6 @@ export function LoginForm({
   onRequestCode,
   onVerifyCode,
   onWalletSignIn,
-  onGoogleSignIn,
   initialEmail = "",
   initialStep = "email",
 }: LoginFormProps) {
@@ -183,42 +181,6 @@ export function LoginForm({
         <Image src="/figma/login/icon-wallet.svg" alt="" width={16} height={16} />
         Iniciar sesión con una cuenta vinculada
       </button>
-
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          className="btn h-auto min-h-0 gap-1 rounded-full border border-line bg-mist px-3 py-2.5 font-sans text-xs font-semibold text-forest hover:bg-white disabled:opacity-60"
-          disabled={busy || !onGoogleSignIn}
-          onClick={async () => {
-            if (!onGoogleSignIn) {
-              return;
-            }
-
-            setBusy(true);
-            setError(null);
-
-            try {
-              await onGoogleSignIn();
-            } catch (caught) {
-              setError(authErrorMessage(caught instanceof Error ? caught.message : "unknown"));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <Image src="/figma/login/icon-google.svg" alt="" width={16} height={16} />
-          Google
-        </button>
-        <button
-          type="button"
-          className="btn h-auto min-h-0 gap-1 rounded-full border border-line bg-mist px-3 py-2.5 font-sans text-xs font-semibold text-forest opacity-60"
-          disabled
-          title="Próximamente"
-        >
-          <Image src="/figma/login/icon-passkey.svg" alt="" width={16} height={16} />
-          Passkey
-        </button>
-      </div>
 
       <p className="text-center font-sans text-xs text-muted">
         ¿Primera vez en {APP_NAME.toLowerCase()}?{" "}

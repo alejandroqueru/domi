@@ -34,6 +34,13 @@ describe("LoginForm", () => {
     expect(screen.getByRole("button", { name: "Iniciar sesión con una cuenta vinculada" })).toBeInTheDocument();
   });
 
+  test("does not offer Google or Passkey sign-in", () => {
+    render(<LoginForm onRequestCode={vi.fn()} onVerifyCode={vi.fn()} onWalletSignIn={vi.fn()} />);
+
+    expect(screen.queryByRole("button", { name: "Google" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Passkey" })).not.toBeInTheDocument();
+  });
+
   test("links new visitors to create an account", () => {
     render(<LoginForm onRequestCode={vi.fn()} onVerifyCode={vi.fn()} onWalletSignIn={vi.fn()} />);
 

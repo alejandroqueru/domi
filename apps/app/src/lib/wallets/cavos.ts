@@ -66,9 +66,3 @@ export async function signCavosMessage(
   };
 }
 
-export async function startCavosGoogleSignIn(): Promise<void> {
-  const auth = createCavosAuth();
-  const url = await auth.getGoogleOAuthUrl(`${window.location.origin}/iniciar-sesion`);
-
-  window.location.assign(url);
-}
