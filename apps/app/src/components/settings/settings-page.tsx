@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { api } from "@/lib/api";
 import type { AccountRole } from "@/lib/auth/create-account";
 import { readPreferredRole, savePreferredRole } from "@/lib/auth/preferred-role";
 import {
@@ -12,6 +14,7 @@ import {
 } from "@/lib/theme/preference";
 
 export function SettingsPage() {
+  const router = useRouter();
   const [preferredRole, setPreferredRole] = useState<AccountRole>("tenant");
   const [theme, setTheme] = useState<ThemePreference>(() => {
     if (typeof window === "undefined") {
@@ -40,6 +43,10 @@ export function SettingsPage() {
         saveThemePreference(nextTheme);
         applyThemePreference(nextTheme);
         setTheme(nextTheme);
+      }}
+      onSignOut={async () => {
+        await api.auth.logout.$post();
+        router.push("/iniciar-sesion");
       }}
     />
   );

@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 
 describe("SettingsScreen", () => {
-  test("shows account, payment and notification sections", () => {
+  test("shows the square payment and alerts division before the settings list", () => {
     render(
       <SettingsScreen
         preferredRole="tenant"
@@ -14,13 +14,14 @@ describe("SettingsScreen", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "Su cuenta" })).toBeInTheDocument();
-    expect(screen.getByText("Preferencias de pago")).toBeInTheDocument();
-    expect(screen.getByText("Notificaciones")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cuentas de pago" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Moneda y avisos" })).toBeInTheDocument();
     expect(screen.getByText("Apariencia")).toBeInTheDocument();
+    expect(screen.getByText("Rol preferido")).toBeInTheDocument();
+    expect(screen.getByText("Notificaciones")).toBeInTheDocument();
   });
 
-  test("lets the demo user switch preferred role", async () => {
+  test("lets the user switch preferred role", async () => {
     const user = userEvent.setup();
     const onPreferredRoleChange = vi.fn();
 
@@ -38,7 +39,7 @@ describe("SettingsScreen", () => {
     expect(onPreferredRoleChange).toHaveBeenCalledWith("host");
   });
 
-  test("lets the demo user enable dark mode", async () => {
+  test("lets the user enable dark mode", async () => {
     const user = userEvent.setup();
     const onThemeChange = vi.fn();
 
