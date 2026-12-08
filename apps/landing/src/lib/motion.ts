@@ -2,12 +2,13 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother, ScrollToPlugin);
+gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother, ScrollToPlugin, DrawSVGPlugin);
 
 const REVERSIBLE = "play none none reverse";
 const ARRIVAL = "top 65%";
@@ -209,6 +210,32 @@ function stackProtections(stacked: boolean): void {
   });
 }
 
+function drawDeposit(): void {
+  const amount = document.querySelector<HTMLElement>(".gsap-safe-amount");
+  const card = amount?.closest(".gsap-stack-card");
+  const [left, right] = gsap.utils.toArray<SVGPathElement>(".gsap-deposit-line");
+  if (!amount || !card || !left || !right) return;
+  const counter = { value: 0 };
+  const timeline = gsap.timeline({ scrollTrigger: { trigger: card, start: "top 70%", end: "top 15%", scrub: 0.6 } });
+  timeline
+    .fromTo(left, { drawSVG: "0%" }, { drawSVG: "100%", duration: 1, ease: "none" })
+    .fromTo(".gsap-safe", { scale: 0.6 }, { scale: 1, duration: 0.6, ease: "back.out(2)" })
+    .fromTo(
+      counter,
+      { value: 0 },
+      {
+        value: 450,
+        duration: 1,
+        ease: "none",
+        onUpdate: () => {
+          amount.textContent = `₡${Math.round(counter.value)}k`;
+        },
+      },
+      "<",
+    )
+    .fromTo(right, { drawSVG: "0%" }, { drawSVG: "100%", duration: 1, ease: "none" });
+}
+
 export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
   useGSAP(
     (_context, contextSafe) => {
@@ -229,6 +256,7 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>): void {
           revealSections();
           climbSteps(Boolean(stairs));
           stackProtections(Boolean(wide));
+          drawDeposit();
           ScrollTrigger.refresh();
         },
       );
