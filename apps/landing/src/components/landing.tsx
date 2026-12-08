@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Features } from "@/components/features";
 import { Hero } from "@/components/hero";
+import { LeaseFlow } from "@/components/lease-flow";
 import { Protections } from "@/components/protections";
 import { useLanguage } from "@/lib/language";
 import { refreshScrollTriggers, useLandingMotion } from "@/lib/motion";
@@ -23,6 +24,7 @@ export function Landing() {
         <main className="flex-1">
           <Features />
           <Protections />
+          <LeaseFlow />
         </main>
       </div>
     </div>
