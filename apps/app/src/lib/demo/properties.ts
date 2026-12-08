@@ -2,6 +2,40 @@ export const DEMO_CRC_PER_DOLLAR = 510;
 
 export type PropertyCategory = "all" | "house" | "apartment" | "beach";
 
+export type AmenityIcon =
+  | "security"
+  | "elevator"
+  | "gym"
+  | "pool"
+  | "social"
+  | "parking"
+  | "furnished"
+  | "internet"
+  | "garden"
+  | "ac"
+  | "pet"
+  | "laundry"
+  | "view"
+  | "kitchen"
+  | "closet";
+
+export type DemoAmenity = {
+  label: string;
+  icon: AmenityIcon;
+};
+
+export type DemoDetail = {
+  label: string;
+  value: string;
+};
+
+export type DemoLocation = {
+  address: string;
+  lat: number;
+  lng: number;
+  nearby: string[];
+};
+
 export type DemoProperty = {
   id: string;
   name: string;
@@ -19,9 +53,10 @@ export type DemoProperty = {
   parkingSpots: number;
   leaseYears: number;
   highlights: string[];
-  amenities: string[];
+  amenities: DemoAmenity[];
+  additionalDetails: DemoDetail[];
   description: string;
-  neighborhood: string;
+  location: DemoLocation;
   moveInLabel: string;
   hostName: string;
   hostHomesCount: number;
@@ -51,17 +86,35 @@ const PROPERTIES: DemoProperty[] = [
     leaseYears: 3,
     highlights: ["245 m²", "3 habitaciones", "2.5 baños", "2 parqueos"],
     amenities: [
-      "Cocina equipada",
-      "Terraza con jardín",
-      "Cuarto de pila",
-      "Internet fibra",
-      "Portón eléctrico",
-      "Amueblada",
+      { label: "Seguridad 24 horas", icon: "security" },
+      { label: "Cocina equipada", icon: "kitchen" },
+      { label: "Amueblada", icon: "furnished" },
+      { label: "Terraza con jardín", icon: "garden" },
+      { label: "Internet fibra", icon: "internet" },
+      { label: "Cuarto de pila", icon: "laundry" },
+      { label: "Parqueo techado", icon: "parking" },
+      { label: "Walk-in closet", icon: "closet" },
+      { label: "Aire acondicionado", icon: "ac" },
+      { label: "Área social", icon: "social" },
+      { label: "Área para mascotas", icon: "pet" },
+      { label: "Vista a las montañas", icon: "view" },
+    ],
+    additionalDetails: [
+      { label: "Disponible desde", value: "1 de abril de 2027" },
+      { label: "Amueblado", value: "Sí" },
+      { label: "Espacio exterior", value: "Jardín y terraza" },
+      { label: "Parqueos", value: "2" },
+      { label: "Mascotas", value: "Con acuerdo" },
+      { label: "Plazo del alquiler", value: "3 años" },
     ],
     description:
-      "Casa amplia en San Rafael de Escazú, con buena luz natural, jardín privado y espacios claros para vivir o trabajar desde casa. Ideal si busca tranquilidad cerca de servicios.",
-    neighborhood:
-      "A pocos minutos de supermercados, colegios y el centro de Escazú. Zona residencial con acceso fácil a la Autopista Próspero Fernández.",
+      "Casa amplia en San Rafael de Escazú, con buena luz natural, jardín privado y espacios claros para vivir o trabajar desde casa. Ideal si busca tranquilidad cerca de servicios, Multiplaza Escazú y el Hospital CIMA.",
+    location: {
+      address: "Los Laureles, San Rafael de Escazú, San José, Costa Rica",
+      lat: 9.9305,
+      lng: -84.1402,
+      nearby: ["Multiplaza Escazú", "Hospital CIMA", "Avenida Escazú", "Plaza Tempo", "Ruta 27"],
+    },
     moveInLabel: "Disponible desde el 1 de abril",
     hostName: "Camila Rojas",
     hostHomesCount: 4,
@@ -84,10 +137,32 @@ const PROPERTIES: DemoProperty[] = [
     parkingSpots: 2,
     leaseYears: 3,
     highlights: ["190 m²", "3 habitaciones", "Piscina", "Acepta mascotas"],
-    amenities: ["Piscina privada", "Acepta mascotas", "Aire acondicionado", "Terraza", "Parqueo techado"],
+    amenities: [
+      { label: "Piscina privada", icon: "pool" },
+      { label: "Acepta mascotas", icon: "pet" },
+      { label: "Aire acondicionado", icon: "ac" },
+      { label: "Terraza", icon: "garden" },
+      { label: "Parqueo techado", icon: "parking" },
+      { label: "Cocina equipada", icon: "kitchen" },
+      { label: "Internet fibra", icon: "internet" },
+      { label: "Seguridad", icon: "security" },
+    ],
+    additionalDetails: [
+      { label: "Disponible desde", value: "15 de mayo de 2027" },
+      { label: "Amueblado", value: "Sí" },
+      { label: "Espacio exterior", value: "Piscina y terraza" },
+      { label: "Parqueos", value: "2" },
+      { label: "Mascotas", value: "Sí" },
+      { label: "Plazo del alquiler", value: "3 años" },
+    ],
     description:
-      "Villa cerca de la playa en Tamarindo, con piscina y ambiente fresco para quedarse a largo plazo sin perder la cercanía al mar.",
-    neighborhood: "A corta distancia de la playa, comercios locales y servicios para residentes.",
+      "Villa cerca de la playa en Tamarindo, con piscina y ambiente fresco para quedarse a largo plazo sin perder la cercanía al mar, comercios y servicios para residentes.",
+    location: {
+      address: "Tamarindo, Santa Cruz, Guanacaste, Costa Rica",
+      lat: 10.2993,
+      lng: -85.8371,
+      nearby: ["Playa Tamarindo", "Pueblo de Tamarindo", "Supermercados locales", "Restaurantes"],
+    },
     moveInLabel: "Disponible desde el 15 de mayo",
     hostName: "Andrés Solís",
     hostHomesCount: 2,
@@ -110,10 +185,32 @@ const PROPERTIES: DemoProperty[] = [
     parkingSpots: 1,
     leaseYears: 3,
     highlights: ["115 m²", "2 habitaciones", "2 baños", "Vista a la montaña"],
-    amenities: ["Vista a la montaña", "Seguridad 24/7", "Área social", "Parqueo", "Cocina integral"],
+    amenities: [
+      { label: "Vista a la montaña", icon: "view" },
+      { label: "Seguridad 24/7", icon: "security" },
+      { label: "Área social", icon: "social" },
+      { label: "Parqueo", icon: "parking" },
+      { label: "Cocina integral", icon: "kitchen" },
+      { label: "Elevador", icon: "elevator" },
+      { label: "Gimnasio", icon: "gym" },
+      { label: "Internet fibra", icon: "internet" },
+    ],
+    additionalDetails: [
+      { label: "Disponible desde", value: "De inmediato" },
+      { label: "Amueblado", value: "Parcial" },
+      { label: "Piso", value: "4" },
+      { label: "Parqueos", value: "1" },
+      { label: "Mascotas", value: "No" },
+      { label: "Plazo del alquiler", value: "3 años" },
+    ],
     description:
       "Apartamento moderno en condominio con vista a la montaña, pensado para quien busca comodidad y acceso rápido al Valle Central.",
-    neighborhood: "San Joaquín de Flores, con buen acceso a Heredia centro y rutas hacia San José.",
+    location: {
+      address: "San Joaquín de Flores, Heredia, Costa Rica",
+      lat: 9.9982,
+      lng: -84.1551,
+      nearby: ["Heredia centro", "Universidad Nacional", "Centros comerciales", "Rutas a San José"],
+    },
     moveInLabel: "Disponible de inmediato",
     hostName: "Laura Méndez",
     hostHomesCount: 3,
@@ -164,4 +261,71 @@ export function filterDemoProperties(input: {
 
 export function dollarsToColones(dollars: number): number {
   return dollars * DEMO_CRC_PER_DOLLAR;
+}
+
+export type PropertySort = "relevance" | "price_asc" | "price_desc" | "closest";
+
+export type GeoPoint = {
+  lat: number;
+  lng: number;
+};
+
+export const DEMO_USER_LOCATION: GeoPoint = {
+  lat: 9.9281,
+  lng: -84.0907,
+};
+
+const EARTH_RADIUS_KM = 6371;
+
+export function distanceKm(from: GeoPoint, to: GeoPoint): number {
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latDelta = toRadians(to.lat - from.lat);
+  const lngDelta = toRadians(to.lng - from.lng);
+  const fromLat = toRadians(from.lat);
+  const toLat = toRadians(to.lat);
+
+  const haversine =
+    Math.sin(latDelta / 2) ** 2 +
+    Math.cos(fromLat) * Math.cos(toLat) * Math.sin(lngDelta / 2) ** 2;
+
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(haversine));
+}
+
+export function sortDemoProperties(
+  properties: DemoProperty[],
+  sort: PropertySort,
+  userLocation: GeoPoint,
+): DemoProperty[] {
+  const sorted = [...properties];
+
+  if (sort === "price_asc") {
+    return sorted.sort((left, right) => left.monthlyRentDollars - right.monthlyRentDollars);
+  }
+
+  if (sort === "price_desc") {
+    return sorted.sort((left, right) => right.monthlyRentDollars - left.monthlyRentDollars);
+  }
+
+  if (sort === "closest") {
+    return sorted.sort(
+      (left, right) =>
+        distanceKm(userLocation, left.location) - distanceKm(userLocation, right.location),
+    );
+  }
+
+  return sorted;
+}
+
+export function openStreetMapEmbedUrl(location: DemoLocation): string {
+  const delta = 0.02;
+  const left = location.lng - delta;
+  const right = location.lng + delta;
+  const top = location.lat + delta;
+  const bottom = location.lat - delta;
+
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${left}%2C${bottom}%2C${right}%2C${top}&layer=mapnik&marker=${location.lat}%2C${location.lng}`;
+}
+
+export function openStreetMapLink(location: DemoLocation): string {
+  return `https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lng}#map=15/${location.lat}/${location.lng}`;
 }

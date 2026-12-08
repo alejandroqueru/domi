@@ -3,12 +3,17 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { PropertyCard } from "@/components/hub/property-card";
+import { PropertyListRow } from "@/components/hub/property-list-row";
 import { AppShell } from "@/components/shell/app-shell";
 import {
   DEMO_CRC_PER_DOLLAR,
+  DEMO_USER_LOCATION,
+  distanceKm,
   filterDemoProperties,
   listDemoProperties,
+  sortDemoProperties,
   type PropertyCategory,
+  type PropertySort,
 } from "@/lib/demo/properties";
 
 const FILTERS: { id: PropertyCategory; label: string }[] = [
@@ -18,14 +23,34 @@ const FILTERS: { id: PropertyCategory; label: string }[] = [
   { id: "beach", label: "Casas de playa" },
 ];
 
+const SORT_OPTIONS: { id: PropertySort; label: string }[] = [
+  { id: "relevance", label: "Relevancia" },
+  { id: "price_asc", label: "Precio: menor a mayor" },
+  { id: "price_desc", label: "Precio: mayor a menor" },
+  { id: "closest", label: "Más cerca de usted" },
+];
+
+type HubView = "grid" | "list";
+
+function formatDistanceLabel(km: number): string {
+  if (km < 1) {
+    return `A ${(km * 1000).toFixed(0)} m de usted`;
+  }
+
+  return `A ${km.toFixed(1)} km de usted`;
+}
+
 export function HubScreen() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<PropertyCategory>("all");
+  const [sort, setSort] = useState<PropertySort>("relevance");
+  const [view, setView] = useState<HubView>("grid");
 
-  const properties = useMemo(
-    () => filterDemoProperties({ category, query }),
-    [category, query],
-  );
+  const properties = useMemo(() => {
+    const filtered = filterDemoProperties({ category, query });
+
+    return sortDemoProperties(filtered, sort, DEMO_USER_LOCATION);
+  }, [category, query, sort]);
 
   const totalCount = listDemoProperties().length;
 
@@ -46,47 +71,104 @@ export function HubScreen() {
           </span>
         </header>
 
-        <section className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <label className="relative block w-full max-w-md">
-            <span className="sr-only">Buscar ubicación</span>
-            <Image
-              src="/figma/shell/icon-search.svg"
-              alt=""
-              width={16}
-              height={16}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Busque Escazú, Santa Ana, Tamarindo, Heredia…"
-              className="input input-bordered h-[42px] w-full rounded-full border-line bg-white pl-11 pr-4 font-sans text-sm text-forest"
-            />
-          </label>
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <label className="relative block w-full max-w-md">
+              <span className="sr-only">Buscar ubicación</span>
+              <Image
+                src="/figma/shell/icon-search.svg"
+                alt=""
+                width={16}
+                height={16}
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Busque Escazú, Santa Ana, Tamarindo, Heredia…"
+                className="input input-bordered h-[42px] w-full rounded-full border-line bg-white pl-11 pr-4 font-sans text-sm text-forest"
+              />
+            </label>
 
-          <div className="flex flex-wrap gap-1">
-            {FILTERS.map((filter) => {
-              const selected = category === filter.id;
-              const label =
-                filter.id === "all" ? `${filter.label} (${totalCount})` : filter.label;
+            <div className="flex flex-wrap gap-1">
+              {FILTERS.map((filter) => {
+                const selected = category === filter.id;
+                const label =
+                  filter.id === "all" ? `${filter.label} (${totalCount})` : filter.label;
 
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  onClick={() => setCategory(filter.id)}
-                  className={[
-                    "btn h-auto min-h-0 rounded-full px-4 py-2.5 font-sans text-xs font-semibold tracking-[0.25px]",
-                    selected
-                      ? "border-none bg-forest text-white hover:bg-forest"
-                      : "border border-line bg-white text-forest hover:bg-mist",
-                  ].join(" ")}
-                >
-                  {label}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => setCategory(filter.id)}
+                    className={[
+                      "btn h-auto min-h-0 rounded-full px-4 py-2.5 font-sans text-xs font-semibold tracking-[0.25px]",
+                      selected
+                        ? "border-none bg-forest text-white hover:bg-forest"
+                        : "border border-line bg-white text-forest hover:bg-mist",
+                    ].join(" ")}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-nowrap items-center justify-between gap-3 overflow-x-auto rounded-[18px] border border-line bg-white px-3 py-2.5">
+            <label className="flex shrink-0 items-center gap-2 whitespace-nowrap font-sans text-xs font-semibold text-forest">
+              <span className="whitespace-nowrap">Ordenar por</span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as PropertySort)}
+                className="select select-bordered h-9 min-h-0 w-auto min-w-[11rem] rounded-full border-line bg-mist px-3 font-sans text-xs font-semibold text-forest"
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="ml-auto flex shrink-0 rounded-full border border-line bg-mist p-1">
+              <button
+                type="button"
+                aria-pressed={view === "grid"}
+                aria-label="Vista de cuadrícula"
+                title="Cuadrícula"
+                onClick={() => setView("grid")}
+                className={[
+                  "btn size-9 min-h-0 rounded-full border-none p-0",
+                  view === "grid" ? "bg-forest text-white" : "bg-transparent text-muted shadow-none",
+                ].join(" ")}
+              >
+                <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden>
+                  <rect x="1.5" y="1.5" width="5" height="5" rx="1" />
+                  <rect x="9.5" y="1.5" width="5" height="5" rx="1" />
+                  <rect x="1.5" y="9.5" width="5" height="5" rx="1" />
+                  <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "list"}
+                aria-label="Vista de lista"
+                title="Lista"
+                onClick={() => setView("list")}
+                className={[
+                  "btn size-9 min-h-0 rounded-full border-none p-0",
+                  view === "list" ? "bg-forest text-white" : "bg-transparent text-muted shadow-none",
+                ].join(" ")}
+              >
+                <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden>
+                  <rect x="1.5" y="2" width="13" height="2" rx="1" />
+                  <rect x="1.5" y="7" width="13" height="2" rx="1" />
+                  <rect x="1.5" y="12" width="13" height="2" rx="1" />
+                </svg>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -95,12 +177,37 @@ export function HubScreen() {
             No encontramos viviendas con ese filtro. Pruebe otra búsqueda.
           </p>
         ) : (
-          <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {properties.map((property, index) => (
-              <div key={property.id} style={{ animationDelay: `${index * 80}ms` }}>
-                <PropertyCard property={property} />
-              </div>
-            ))}
+          <section
+            data-testid="hub-results"
+            data-view={view}
+            className={
+              view === "grid"
+                ? "grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+                : "flex flex-col gap-4"
+            }
+          >
+            {properties.map((property, index) => {
+              const distanceLabel =
+                sort === "closest"
+                  ? formatDistanceLabel(distanceKm(DEMO_USER_LOCATION, property.location))
+                  : undefined;
+
+              return (
+                <div key={property.id} style={{ animationDelay: `${index * 80}ms` }}>
+                  {view === "grid" ? (
+                    <PropertyCard
+                      property={property}
+                      {...(distanceLabel ? { distanceLabel } : {})}
+                    />
+                  ) : (
+                    <PropertyListRow
+                      property={property}
+                      {...(distanceLabel ? { distanceLabel } : {})}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </section>
         )}
       </div>

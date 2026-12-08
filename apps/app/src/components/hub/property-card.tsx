@@ -6,9 +6,10 @@ import { formatColones, formatDollars } from "@/lib/money/format";
 
 type PropertyCardProps = {
   property: DemoProperty;
+  distanceLabel?: string;
 };
 
-export function PropertyCard({ property }: PropertyCardProps) {
+export function PropertyCard({ property, distanceLabel }: PropertyCardProps) {
   return (
     <article className="animate-rise flex h-full flex-col gap-3 rounded-[20px] border border-line bg-white p-[15px] transition-shadow duration-300 hover:shadow-[0_18px_40px_rgba(10,51,36,0.08)]">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
@@ -29,6 +30,9 @@ export function PropertyCard({ property }: PropertyCardProps) {
         <p className="font-sans text-xs tracking-[0.1px] text-muted">
           {property.district}, {property.canton}
         </p>
+        {distanceLabel ? (
+          <p className="mt-1 font-mono text-[11px] text-signature">{distanceLabel}</p>
+        ) : null}
       </div>
 
       <div className="flex items-baseline justify-between gap-2">

@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { PropertyAmenities } from "@/components/property/property-amenities";
+import { PropertyLocation } from "@/components/property/property-location";
 import { AppShell } from "@/components/shell/app-shell";
 import { dollarsToColones, type DemoProperty } from "@/lib/demo/properties";
 import { formatColones, formatDollars } from "@/lib/money/format";
@@ -42,11 +44,14 @@ export function PropertyDetailScreen({ property }: PropertyDetailScreenProps) {
                 sizes="(max-width: 1280px) 100vw, 58vw"
                 priority
               />
+              <span className="absolute bottom-3 right-3 rounded-full bg-forest/80 px-3 py-1 font-mono text-[11px] text-white backdrop-blur">
+                {property.gallery.length} fotos
+              </span>
             </div>
 
             {property.gallery.length > 1 ? (
               <div className="flex gap-2 overflow-x-auto pb-1">
-                {property.gallery.map((image) => {
+                {property.gallery.map((image, index) => {
                   const selected = image === activeImage;
 
                   return (
@@ -58,6 +63,7 @@ export function PropertyDetailScreen({ property }: PropertyDetailScreenProps) {
                         "relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl border transition-all",
                         selected ? "border-signature ring-2 ring-signature/30" : "border-line opacity-80 hover:opacity-100",
                       ].join(" ")}
+                      aria-label={`Ver foto ${index + 1}`}
                     >
                       <Image src={image} alt="" fill className="object-cover" sizes="112px" />
                     </button>
@@ -81,9 +87,9 @@ export function PropertyDetailScreen({ property }: PropertyDetailScreenProps) {
                 { label: "Área", value: `${property.areaSqm} m²` },
                 { label: "Habitaciones", value: `${property.bedrooms}` },
                 { label: "Baños", value: `${property.bathrooms}` },
-                { label: "Plazo", value: `${property.leaseYears} años` },
+                { label: "Parqueos", value: `${property.parkingSpots}` },
               ].map((item) => (
-                <div key={item.label} className="rounded-none border border-line bg-white px-3 py-3 sm:rounded-2xl">
+                <div key={item.label} className="rounded-2xl border border-line bg-white px-3 py-3">
                   <p className="font-sans text-xs text-muted">{item.label}</p>
                   <p className="font-sans text-sm font-semibold text-forest">{item.value}</p>
                 </div>
@@ -96,26 +102,23 @@ export function PropertyDetailScreen({ property }: PropertyDetailScreenProps) {
             </section>
 
             <section className="rounded-[20px] border border-line bg-white p-5">
-              <h2 className="font-display text-lg font-semibold text-forest">Comodidades</h2>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {property.amenities.map((amenity) => (
-                  <li
-                    key={amenity}
-                    className="rounded-full border border-line bg-mist px-3 py-1.5 font-sans text-xs font-semibold text-forest"
+              <h2 className="font-display text-lg font-semibold text-forest">Detalles adicionales</h2>
+              <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                {property.additionalDetails.map((detail) => (
+                  <div
+                    key={detail.label}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-mist/60 px-3 py-3"
                   >
-                    {amenity}
-                  </li>
+                    <dt className="font-sans text-xs text-muted">{detail.label}</dt>
+                    <dd className="text-right font-sans text-sm font-semibold text-forest">{detail.value}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             </section>
 
-            <section className="rounded-[20px] border border-line bg-white p-5">
-              <h2 className="font-display text-lg font-semibold text-forest">Barrio y llegada</h2>
-              <p className="mt-2 font-sans text-sm leading-6 text-muted">{property.neighborhood}</p>
-              <p className="mt-3 font-sans text-sm text-forest">
-                Parqueos: {property.parkingSpots}. El anfitrión puede compartir indicaciones exactas al confirmar.
-              </p>
-            </section>
+            <PropertyAmenities amenities={property.amenities} />
+
+            <PropertyLocation location={property.location} />
 
             <section className="rounded-[20px] border border-line bg-white p-5">
               <h2 className="font-display text-lg font-semibold text-forest">Cómo protege Domi el depósito</h2>

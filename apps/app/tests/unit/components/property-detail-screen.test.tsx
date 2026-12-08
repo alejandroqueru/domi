@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { PropertyDetailScreen } from "@/components/property/property-detail-screen";
 import { findDemoProperty } from "@/lib/demo/properties";
@@ -17,15 +18,31 @@ describe("PropertyDetailScreen", () => {
     expect(screen.getByRole("button", { name: "Depositar y firmar el alquiler" })).toBeInTheDocument();
   });
 
-  test("shows extra detail sections for the tenant", () => {
+  test("shows Encuentra24-style detail sections for the tenant", () => {
     const property = findDemoProperty("casa-los-laureles");
 
     render(<PropertyDetailScreen property={property!} />);
 
     expect(screen.getByText("Sobre esta vivienda")).toBeInTheDocument();
-    expect(screen.getByText("Comodidades")).toBeInTheDocument();
-    expect(screen.getByText("Barrio y llegada")).toBeInTheDocument();
+    expect(screen.getByText("Detalles adicionales")).toBeInTheDocument();
+    expect(screen.getByText("Comodidades y servicios")).toBeInTheDocument();
+    expect(screen.getByText("Ubicación y cercanías")).toBeInTheDocument();
+    expect(screen.getByTitle("Mapa de la vivienda")).toBeInTheDocument();
+    expect(screen.getByText("© OpenStreetMap")).toBeInTheDocument();
     expect(screen.getByText("Cómo protege Domi el depósito")).toBeInTheDocument();
+  });
+
+  test("expands the amenity list when the tenant asks for more", async () => {
+    const user = userEvent.setup();
+    const property = findDemoProperty("casa-los-laureles");
+
+    render(<PropertyDetailScreen property={property!} />);
+
+    expect(screen.queryByText("Área para mascotas")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Ver más comodidades" }));
+
+    expect(screen.getByText("Área para mascotas")).toBeInTheDocument();
   });
 
   test("links back to the Hub", () => {
