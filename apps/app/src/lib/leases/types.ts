@@ -20,6 +20,9 @@ export type LeaseView = {
   paymentDay: number;
   startDate: string;
   endDate: string;
+  rulesAcceptedAt?: string | null;
+  chainProposedAt?: string | null;
+  chainAgreedAt?: string | null;
   property: PropertyView;
 };
 

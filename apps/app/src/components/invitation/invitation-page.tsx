@@ -19,7 +19,7 @@ export function InvitationPage({ invitation, signedIn, token }: InvitationPagePr
     const result = await acceptInvitation(api, token);
 
     if (result.status === "ok") {
-      router.push("/mi-hogar");
+      router.push(`/alquiler/${result.leaseId}/formalizacion`);
       return null;
     }
 

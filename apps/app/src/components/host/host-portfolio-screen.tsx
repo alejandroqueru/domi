@@ -126,9 +126,11 @@ export function HostPortfolioScreen({ listings }: HostPortfolioScreenProps) {
                         ? "/arrendador/nueva"
                         : listing.status === "occupied"
                           ? "/deposito"
-                          : listing.leaseId
-                            ? `/arrendador/${listing.leaseId}/invitacion`
-                            : "/arrendador"
+                          : listing.nextActionLabel === "Continuar formalización" && listing.leaseId
+                            ? `/alquiler/${listing.leaseId}/formalizacion`
+                            : listing.leaseId
+                              ? `/arrendador/${listing.leaseId}/invitacion`
+                              : "/arrendador"
                     }
                     className="btn mt-auto h-10 min-h-0 rounded-full border border-line bg-mist font-sans text-xs font-semibold text-forest"
                   >

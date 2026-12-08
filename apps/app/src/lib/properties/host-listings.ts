@@ -34,6 +34,17 @@ function listingFromProperty(property: PropertyView, hostLeases: LeaseSummary[])
     };
   }
 
+  if (lease.status === "aceptado") {
+    return {
+      property,
+      leaseId: lease.id,
+      status: "listed",
+      occupancyLabel: "Formalización en curso",
+      nextActionLabel: "Continuar formalización",
+      monthlyRentDollars: minorUnitsToDollars(lease.rentAmount),
+    };
+  }
+
   return {
     property,
     leaseId: lease.id,

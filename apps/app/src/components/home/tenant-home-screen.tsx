@@ -151,6 +151,14 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {lease.status === "invitado" || (lease.status === "aceptado" && !lease.chainAgreedAt) ? (
+                <Link
+                  href={`/alquiler/${lease.id}/formalizacion`}
+                  className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
+                >
+                  Continuar formalización
+                </Link>
+              ) : null}
               <Link
                 href="/mi-hogar/pagar-renta"
                 className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"

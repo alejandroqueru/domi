@@ -90,6 +90,26 @@ describe("loadHostListings", () => {
     ]);
   });
 
+  test("points accepted leases to formalization", async () => {
+    const listings = await loadHostListings(
+      apiWith([property], [
+        {
+          id: "lease-3",
+          status: "aceptado",
+          propertyName: "Casa Laureles",
+          rentAmount: 18_500_000_000,
+        },
+      ]) as never,
+    );
+
+    expect(listings).toEqual([
+      expect.objectContaining({
+        leaseId: "lease-3",
+        nextActionLabel: "Continuar formalización",
+      }),
+    ]);
+  });
+
   test("returns unauthorized when the session is missing", async () => {
     const api = {
       properties: {
