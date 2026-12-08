@@ -3,10 +3,10 @@ import { StellarWalletsKit } from "@creit.tech/stellar-wallets-kit/sdk";
 import { defaultModules } from "@creit.tech/stellar-wallets-kit/modules/utils";
 import { FREIGHTER_ID } from "@creit.tech/stellar-wallets-kit/modules/freighter";
 import { Networks } from "@creit.tech/stellar-wallets-kit/types";
+import { normalizeEmail } from "@/lib/auth/email";
 import { readWalletMethod } from "@/lib/auth/wallet-method";
 import { createCavosAuth } from "@/lib/wallets/cavos";
-
-const APP_SALT = "domi";
+import { cavosAppSalt } from "@/lib/wallets/cavos-app-salt";
 
 function networkPassphrase(): string {
   return process.env.NEXT_PUBLIC_STELLAR_NETWORK === "public" ? Networks.PUBLIC : Networks.TESTNET;
@@ -39,12 +39,20 @@ async function signWithCavos(xdr: string): Promise<string> {
     throw new Error("missing_cavos_app_id");
   }
 
+  const auth = createCavosAuth();
+  const identity = auth.restoreIdentity();
+  const email = typeof identity?.email === "string" ? normalizeEmail(identity.email) : null;
+
+  if (!email) {
+    throw new Error("cavos_session_missing");
+  }
+
   const session = await Cavos.connect({
     chains: ["stellar"],
     defaultChain: "stellar",
     network: "testnet",
-    appSalt: APP_SALT,
-    auth: createCavosAuth(),
+    appSalt: cavosAppSalt(email),
+    auth,
     appId,
   });
 

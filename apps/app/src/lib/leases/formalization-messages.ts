@@ -10,9 +10,12 @@ const MESSAGES: Record<string, string> = {
   already_agreed: "Este acuerdo ya fue firmado por ambas partes.",
   missing_cavos_app_id: "Falta la configuración de acceso por correo. Avise al equipo de Fidu.",
   cavos_wallet_unavailable: "No se pudo abrir su cuenta vinculada. Inténtelo de nuevo.",
+  cavos_session_missing:
+    "No encontramos su sesión de correo en este dispositivo. Cierre sesión e inicie de nuevo.",
   already_submitted: "Esta firma ya se envió.",
   transaction_expired: "La firma venció. Inténtelo de nuevo.",
   lease_not_found: "No encontramos ese alquiler.",
+  action_failed: "No se pudo completar la firma. Inténtelo de nuevo.",
 };
 
 export function formalizationErrorMessage(code: string): string {
