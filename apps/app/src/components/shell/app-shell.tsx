@@ -1,22 +1,28 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FiduWordmark } from "@/components/brand/fidu-wordmark";
+import { NavIcon } from "@/components/shell/nav-icon";
+import { navItemsForRole, type ShellNavId } from "@/components/shell/nav-items";
+import type { AccountRole } from "@/lib/auth/create-account";
+import { readPreferredRole } from "@/lib/auth/preferred-role";
 
 type AppShellProps = {
-  active: "hub" | "home" | "portfolio" | "escrow" | "settings";
+  active: ShellNavId;
   children: ReactNode;
 };
 
-const NAV = [
-  { id: "hub" as const, href: "/hub", label: "Hub", icon: "/figma/shell/icon-hub.svg" },
-  { id: "home" as const, href: "#", label: "Mi hogar", icon: "/figma/shell/icon-home.svg" },
-  { id: "portfolio" as const, href: "#", label: "Cartera de anfitrión", icon: "/figma/shell/icon-portfolio.svg" },
-  { id: "escrow" as const, href: "#", label: "Depósito con Domi", icon: "/figma/shell/icon-escrow.svg" },
-  { id: "settings" as const, href: "#", label: "Ajustes", icon: "/figma/shell/icon-settings.svg" },
-];
-
 export function AppShell({ active, children }: AppShellProps) {
+  const [role, setRole] = useState<AccountRole | null>(null);
+
+  useEffect(() => {
+    setRole(readPreferredRole());
+  }, []);
+
+  const items = navItemsForRole(role);
+
   return (
     <div className="flex min-h-screen bg-mist">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white px-6 py-6 lg:flex">
@@ -25,7 +31,7 @@ export function AppShell({ active, children }: AppShellProps) {
             <FiduWordmark variant="dark" />
           </Link>
           <nav className="flex flex-col gap-1">
-            {NAV.map((item) => {
+            {items.map((item) => {
               const isActive = item.id === active;
 
               return (
@@ -37,7 +43,7 @@ export function AppShell({ active, children }: AppShellProps) {
                     isActive ? "bg-forest text-white" : "text-muted hover:bg-mist",
                   ].join(" ")}
                 >
-                  <Image src={item.icon} alt="" width={16} height={16} className={isActive ? "brightness-0 invert" : ""} />
+                  <NavIcon name={item.icon} active={isActive} />
                   {item.label}
                 </Link>
               );
@@ -55,7 +61,9 @@ export function AppShell({ active, children }: AppShellProps) {
           />
           <div className="min-w-0">
             <p className="truncate font-sans text-xs font-semibold tracking-[0.25px] text-forest">Mateo Vargas</p>
-            <p className="font-mono text-[11px] text-muted">Cuenta demo</p>
+            <p className="font-mono text-[11px] text-muted">
+              {role === "host" ? "Arrendador demo" : "Cuenta demo"}
+            </p>
           </div>
         </div>
       </aside>
