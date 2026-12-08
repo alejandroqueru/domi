@@ -13,6 +13,7 @@ type ProfileBody = {
   firstName: string | null;
   lastNames: string | null;
   email: string | null;
+  role: string | null;
   documentType: string | null;
   documentNumber: string | null;
   photoUrl: string | null;
@@ -51,10 +52,25 @@ describe("profile", () => {
       const saved = await app.request("/users/me", jsonRequest("PATCH", { firstName: " Ana ", lastNames: "Mora Solís", email: "Ana@Correo.com" }, cookie));
       const partial = await app.request("/users/me", jsonRequest("PATCH", { email: null }, cookie));
 
-      expect(empty).toEqual({ id: user.id, walletAddress: user.walletAddress, firstName: null, lastNames: null, email: null, documentType: null, documentNumber: null, photoUrl: null });
+      expect(empty).toEqual({ id: user.id, walletAddress: user.walletAddress, firstName: null, lastNames: null, email: null, role: null, documentType: null, documentNumber: null, photoUrl: null });
       expect(saved.status).toBe(200);
       expect(await saved.json()).toMatchObject({ firstName: "Ana", lastNames: "Mora Solís", email: "ana@correo.com" });
       expect(await partial.json()).toMatchObject({ firstName: "Ana", lastNames: "Mora Solís", email: null });
+    });
+  });
+
+  test("keeps the role the user signed up as", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { app } = appOn(tx);
+      const cookie = await sessionCookie(await insertUser(tx));
+
+      const asHost = await app.request("/users/me", jsonRequest("PATCH", { role: "host" }, cookie));
+      const asTenant = await app.request("/users/me", jsonRequest("PATCH", { role: "tenant" }, cookie));
+      const unknown = await app.request("/users/me", jsonRequest("PATCH", { role: "mediator" }, cookie));
+
+      expect(await asHost.json()).toMatchObject({ role: "host" });
+      expect(await asTenant.json()).toMatchObject({ role: "tenant" });
+      expect(unknown.status).toBe(400);
     });
   });
 
