@@ -69,6 +69,26 @@ describe("loadHostListings", () => {
     ]);
   });
 
+  test("points deposited leases to entry registration", async () => {
+    const listings = await loadHostListings(
+      apiWith([property], [
+        {
+          id: "lease-4",
+          status: "depositado",
+          propertyName: "Casa Laureles",
+          rentAmount: 18_500_000_000,
+        },
+      ]) as never,
+    );
+
+    expect(listings).toEqual([
+      expect.objectContaining({
+        leaseId: "lease-4",
+        nextActionLabel: "Registrar ingreso",
+      }),
+    ]);
+  });
+
   test("points listed leases to the invite action", async () => {
     const listings = await loadHostListings(
       apiWith([property], [

@@ -23,13 +23,24 @@ function listingFromProperty(property: PropertyView, hostLeases: LeaseSummary[])
     };
   }
 
-  if (lease.status === "activo" || lease.status === "en_revision_entrada" || lease.status === "depositado") {
+  if (lease.status === "depositado") {
+    return {
+      property,
+      leaseId: lease.id,
+      status: "occupied",
+      occupancyLabel: "Pendiente de ingreso",
+      nextActionLabel: "Registrar ingreso",
+      monthlyRentDollars: minorUnitsToDollars(lease.rentAmount),
+    };
+  }
+
+  if (lease.status === "activo" || lease.status === "en_revision_entrada") {
     return {
       property,
       leaseId: lease.id,
       status: "occupied",
       occupancyLabel: "Con inquilino",
-      nextActionLabel: "Ver depósito",
+      nextActionLabel: lease.status === "en_revision_entrada" ? "Ver ingreso" : "Ver depósito",
       monthlyRentDollars: minorUnitsToDollars(lease.rentAmount),
     };
   }

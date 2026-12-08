@@ -256,7 +256,7 @@ export function DepositScreen({
                     </p>
                   </div>
                   <Link
-                    href="/mi-hogar"
+                    href={`/alquiler/${lease.id}/entrada`}
                     className="btn h-12 min-h-0 w-full rounded-full border-none bg-[#a8e9ad] font-sans text-sm font-semibold text-forest hover:bg-lime"
                   >
                     Consultar entrega de llaves →
