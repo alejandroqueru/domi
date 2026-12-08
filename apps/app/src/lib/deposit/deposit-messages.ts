@@ -1,0 +1,20 @@
+const MESSAGES: Record<string, string> = {
+  unauthorized: "Su sesión venció. Inicie sesión de nuevo.",
+  only_tenant_deposits: "Solo la persona inquilina puede pagar el depósito.",
+  not_agreed: "Primero ambas partes deben firmar el acuerdo.",
+  already_deposited: "El depósito de este alquiler ya fue pagado.",
+  lease_not_found: "No encontramos ese alquiler.",
+  already_submitted: "Esta firma ya se envió.",
+  transaction_expired: "La firma venció. Inténtelo de nuevo.",
+  missing_cavos_app_id: "Falta la configuración de acceso por correo. Avise al equipo de Fidu.",
+  cavos_wallet_unavailable: "No se pudo abrir su cuenta vinculada. Inténtelo de nuevo.",
+  balance_unavailable: "No pudimos consultar su saldo. Inténtelo de nuevo.",
+  ramps_not_configured: "La compra con tarjeta no está disponible por ahora.",
+  invalid_order: "Revise el monto e inténtelo de nuevo.",
+  order_not_found: "No encontramos esa compra.",
+  mock_off: "Esta compra simulada no está disponible.",
+};
+
+export function depositErrorMessage(code: string): string {
+  return MESSAGES[code] ?? "No se pudo completar la acción. Inténtelo de nuevo.";
+}
