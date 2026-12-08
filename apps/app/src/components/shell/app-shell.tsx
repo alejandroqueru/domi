@@ -30,7 +30,7 @@ export function AppShell({ active, children }: AppShellProps) {
           <Link href="/hub" aria-label="Fidu">
             <ThemedWordmark />
           </Link>
-          <nav className="flex flex-col gap-1">
+          <nav aria-label="Principal" className="flex flex-col gap-1">
             {items.map((item) => {
               const isActive = item.id === active;
 
@@ -62,7 +62,7 @@ export function AppShell({ active, children }: AppShellProps) {
           <div className="min-w-0">
             <p className="truncate font-sans text-xs font-semibold tracking-[0.25px] text-forest">Mateo Vargas</p>
             <p className="font-mono text-[11px] text-muted">
-              {role === "host" ? "Arrendador demo" : "Cuenta demo"}
+              {role === "host" ? "Arrendador" : "Inquilino"}
             </p>
           </div>
         </div>
@@ -73,9 +73,45 @@ export function AppShell({ active, children }: AppShellProps) {
           <Link href="/hub" aria-label="Fidu">
             <ThemedWordmark />
           </Link>
-          <span className="rounded-full bg-mist px-3 py-1 font-mono text-[11px] text-muted">Demo</span>
+          <Link
+            href="/ajustes"
+            className="rounded-full border border-line bg-mist px-3 py-1 font-sans text-[11px] font-semibold text-forest"
+          >
+            Ajustes
+          </Link>
         </div>
-        <div className="mx-auto w-full max-w-[1200px] flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
+
+        <div className="mx-auto w-full max-w-[1200px] flex-1 p-4 pb-24 sm:p-6 lg:p-8 lg:pb-8">
+          {children}
+        </div>
+
+        <nav
+          aria-label="Móvil"
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        >
+          <ul className="mx-auto flex max-w-[1200px] items-stretch justify-between gap-1">
+            {items.map((item) => {
+              const isActive = item.id === active;
+
+              return (
+                <li key={item.id} className="min-w-0 flex-1">
+                  <Link
+                    href={item.href}
+                    className={[
+                      "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-center transition-colors",
+                      isActive ? "bg-forest text-white" : "text-muted",
+                    ].join(" ")}
+                  >
+                    <NavIcon name={item.icon} active={isActive} />
+                    <span className="w-full truncate font-sans text-[10px] font-semibold leading-tight">
+                      {item.id === "escrow" ? "Depósito" : item.label}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </div>
     </div>
   );
