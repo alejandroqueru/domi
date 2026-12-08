@@ -85,7 +85,7 @@ export function FormalizationPage({ lease: initial }: FormalizationPageProps) {
 
       await refreshLease();
       setBusy(false);
-      router.push("/deposito");
+      router.push(`/alquiler/${lease.id}/deposito`);
     } catch (caught) {
       setError(formalizationErrorMessage(caught instanceof Error ? caught.message : "action_failed"));
       setBusy(false);

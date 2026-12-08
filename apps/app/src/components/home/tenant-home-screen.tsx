@@ -172,7 +172,11 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
                 Reportar un arreglo
               </Link>
               <Link
-                href="/deposito"
+                href={
+                  lease.chainAgreedAt && lease.status === "aceptado"
+                    ? `/alquiler/${lease.id}/deposito`
+                    : "/deposito"
+                }
                 className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
               >
                 Ver depósito
