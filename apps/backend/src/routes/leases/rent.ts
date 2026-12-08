@@ -128,6 +128,7 @@ export function createRentRoutes(deps: AppDeps) {
           amount: view.lease.rentAmount,
           paidAt: parsedPaidAt.data,
           uploadedBy: user.id,
+          uploadedAt: deps.now(),
           storagePath: stored.storagePath,
           sha256: stored.sha256,
         });
