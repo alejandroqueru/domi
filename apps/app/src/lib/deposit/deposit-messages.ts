@@ -19,6 +19,11 @@ const MESSAGES: Record<string, string> = {
   amount_above_lease_needs: "Ese monto supera lo que este alquiler necesita.",
   conversion_unavailable: "No se pudo armar la conversión. Inténtelo de nuevo.",
   invalid_conversion: "Revise el monto a convertir e inténtelo de nuevo.",
+  submission_failed:
+    "La red rechazó la firma. Si acababa de comprar XLM, vuelva a convertir; puede hacer falta abrir la línea de dólares digitales.",
+  transaction_mismatch: "La firma no coincide con la operación preparada. Inténtelo de nuevo.",
+  follow_up_failed: "La operación se envió, pero no pudimos confirmar el siguiente paso.",
+  transaction_not_found: "No encontramos esa operación para firmar.",
 };
 
 export function depositErrorMessage(code: string): string {

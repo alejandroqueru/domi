@@ -10,7 +10,10 @@ import { establishSession } from "@/lib/auth/session";
 import { syncProfileAfterLogin } from "@/lib/auth/sync-profile-after-login";
 import { rememberWalletMethod } from "@/lib/auth/wallet-method";
 import { connectCavosWithCode, sendCavosCode, signCavosMessage } from "@/lib/wallets/cavos";
-import { ensureCavosWalletDeployed } from "@/lib/wallets/ensure-cavos-wallet";
+import {
+  ensureCavosUsdcTrustline,
+  ensureCavosWalletDeployed,
+} from "@/lib/wallets/ensure-cavos-wallet";
 import { connectFreighterAddress, signFreighterMessage } from "@/lib/wallets/freighter";
 
 function safeNextPath(value: string | null): string {
@@ -41,8 +44,13 @@ function LoginScreenContent() {
           }}
           onVerifyCode={async (email, code) => {
             const wallet = await connectCavosWithCode(email, code);
+            const usdcIssuer = process.env.NEXT_PUBLIC_USDC_ISSUER;
 
             await ensureCavosWalletDeployed(wallet);
+
+            if (usdcIssuer) {
+              await ensureCavosUsdcTrustline(wallet, usdcIssuer);
+            }
 
             await establishSession({
               address: wallet.address,

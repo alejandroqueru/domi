@@ -43,3 +43,13 @@ export async function loadWalletBalance(
 
   return usdc ? toMinorUnits(usdc.balance) : 0;
 }
+
+export async function hasUsdcTrustline(address: string, issuer: string): Promise<boolean> {
+  const server = new Horizon.Server(horizonUrl());
+  const account = await server.loadAccount(address);
+  const balances = account.balances as HorizonBalance[];
+
+  return balances.some(
+    (entry) => entry.asset_code === "USDC" && entry.asset_issuer === issuer,
+  );
+}

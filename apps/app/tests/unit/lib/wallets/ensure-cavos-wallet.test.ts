@@ -1,5 +1,17 @@
-import { describe, expect, test, vi } from "vitest";
-import { ensureCavosWalletDeployed } from "@/lib/wallets/ensure-cavos-wallet";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const { hasUsdcTrustline } = vi.hoisted(() => ({
+  hasUsdcTrustline: vi.fn(),
+}));
+
+vi.mock("@/lib/wallets/balance", () => ({
+  hasUsdcTrustline,
+}));
+
+import {
+  ensureCavosUsdcTrustline,
+  ensureCavosWalletDeployed,
+} from "@/lib/wallets/ensure-cavos-wallet";
 
 describe("ensureCavosWalletDeployed", () => {
   test("creates the account when Cavos reports undeployed", async () => {
@@ -28,5 +40,51 @@ describe("ensureCavosWalletDeployed", () => {
       "cavos_device_approval_required",
     );
     expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("ensureCavosUsdcTrustline", () => {
+  beforeEach(() => {
+    hasUsdcTrustline.mockReset();
+  });
+
+  test("opens the USDC trustline through Cavos when missing", async () => {
+    hasUsdcTrustline.mockResolvedValue(false);
+    const addTrustline = vi.fn().mockResolvedValue("hash");
+    const wallet = {
+      address: "GWALLET",
+      status: "ready" as const,
+      create: vi.fn(),
+      addTrustline,
+    };
+
+    await ensureCavosUsdcTrustline(wallet, "GISSUER");
+
+    expect(hasUsdcTrustline).toHaveBeenCalledWith("GWALLET", "GISSUER");
+    expect(addTrustline).toHaveBeenCalledWith({ code: "USDC", issuer: "GISSUER" });
+  });
+
+  test("skips addTrustline when the trustline already exists", async () => {
+    hasUsdcTrustline.mockResolvedValue(true);
+    const addTrustline = vi.fn().mockResolvedValue("hash");
+    const wallet = {
+      address: "GWALLET",
+      status: "ready" as const,
+      create: vi.fn(),
+      addTrustline,
+    };
+
+    await ensureCavosUsdcTrustline(wallet, "GISSUER");
+
+    expect(addTrustline).not.toHaveBeenCalled();
+  });
+
+  test("rejects a wallet without addTrustline when the line is missing", async () => {
+    hasUsdcTrustline.mockResolvedValue(false);
+    const wallet = { address: "GWALLET", status: "ready" as const, create: vi.fn() };
+
+    await expect(ensureCavosUsdcTrustline(wallet, "GISSUER")).rejects.toThrow(
+      "cavos_wallet_unavailable",
+    );
   });
 });
