@@ -48,16 +48,23 @@ export function RolePicker({ value, onChange }: RolePickerProps) {
                 className="sr-only"
                 aria-label={role.title}
               />
-              <div className="flex items-center justify-between">
-                <Image src={role.icon} alt="" width={38} height={38} />
+              <div className="flex w-full items-center justify-between">
+                <Image
+                  src={role.icon}
+                  alt=""
+                  width={38}
+                  height={38}
+                  className="size-[38px] shrink-0 rounded-[11px]"
+                />
                 <span
+                  data-role="selection-indicator"
                   className={[
-                    "flex size-[18px] items-center justify-center rounded-full border transition-colors duration-300",
-                    selected ? "border-signature bg-signature" : "border-muted bg-white",
+                    "flex size-[18px] shrink-0 items-center justify-center rounded-full border transition-colors duration-300",
+                    selected ? "border-signature bg-white" : "border-muted bg-white",
                   ].join(" ")}
                   aria-hidden
                 >
-                  {selected ? <span className="size-2 rounded-full bg-lime" /> : null}
+                  {selected ? <span className="size-2 rounded-full bg-signature" /> : null}
                 </span>
               </div>
               <span className="font-sans text-base font-semibold text-forest">{role.title}</span>
