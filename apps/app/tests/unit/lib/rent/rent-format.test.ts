@@ -13,7 +13,9 @@ describe("rent-format", () => {
   });
 
   test("formats a lease date range in readable Costa Rican Spanish", () => {
-    expect(formatLeaseDateRange("2026-12-08", "2027-12-08")).toMatch(/8.*dic.*2026.*8.*dic.*2027/i);
+    expect(formatLeaseDateRange("2026-12-08", "2027-12-08")).toBe(
+      "8 de diciembre de 2026 — 8 de diciembre de 2027",
+    );
   });
 
   test("capitalizes the month title", () => {

@@ -98,7 +98,7 @@ describe("TenantHomeScreen", () => {
   test("formats dates and status labels without raw ISO or snake_case", () => {
     render(<TenantHomeScreen home={awaitingSignatureHome} />);
 
-    expect(screen.getByText(/5.*feb.*2026.*4.*feb.*2029/i)).toBeInTheDocument();
+    expect(screen.getByText(/5 de febrero de 2026 — 4 de febrero de 2029/i)).toBeInTheDocument();
     expect(screen.queryByText(/T00:00:00/)).not.toBeInTheDocument();
     expect(screen.getByText(/Diciembre · vence 5 de diciembre de 2026 · \$20 · Vencido/i)).toBeInTheDocument();
     expect(screen.getByText("Pendiente de firma")).toBeInTheDocument();

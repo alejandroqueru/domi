@@ -59,16 +59,11 @@ export function formatDueLong(dueDate: string): string {
 }
 
 export function formatLeaseDate(value: string): string {
-  return new Intl.DateTimeFormat("es-CR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parseCalendarDate(value));
+  return formatDueLong(value);
 }
 
 export function formatLeaseDateRange(startDate: string, endDate: string): string {
-  return `${formatLeaseDate(startDate)} → ${formatLeaseDate(endDate)}`;
+  return `${formatLeaseDate(startDate)} — ${formatLeaseDate(endDate)}`;
 }
 
 export function rentPath(leaseId: string): string {
