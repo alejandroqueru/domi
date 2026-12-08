@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AddPropertyScreen, type AddPropertyDraft } from "@/components/host/add-property-screen";
-import { readPropertyDraft, savePropertyDraft } from "@/lib/demo/property-draft";
+import { readPropertyDraft, savePropertyDraft } from "@/lib/properties/draft";
 
 export function AddPropertyPage() {
   const router = useRouter();

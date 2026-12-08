@@ -7,7 +7,7 @@ import { AddPropertyReviewScreen } from "@/components/host/add-property-review-s
 import type { AddPropertyDraft } from "@/components/host/add-property-screen";
 import { AppShell } from "@/components/shell/app-shell";
 import { authErrorMessage } from "@/lib/auth/messages";
-import { clearPropertyDraft, readPropertyDraft } from "@/lib/demo/property-draft";
+import { clearPropertyDraft, readPropertyDraft } from "@/lib/properties/draft";
 import { publishPropertyDraft } from "@/lib/properties/publish";
 
 export function AddPropertyReviewPage() {
