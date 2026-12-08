@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
-import { RepairRequestPage } from "@/components/home/repair-request-page";
 import { createServerDomiClient } from "@/lib/api/server";
+import { claimsPath } from "@/lib/claims/claim-paths";
 import { loadTenantHome } from "@/lib/leases/tenant-home";
 
 export default async function ReportePage() {
@@ -15,5 +15,5 @@ export default async function ReportePage() {
     notFound();
   }
 
-  return <RepairRequestPage lease={home.lease} />;
+  redirect(claimsPath(home.lease.id));
 }

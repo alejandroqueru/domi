@@ -1,0 +1,36 @@
+const MESSAGES: Record<string, string> = {
+  unauthorized: "Su sesión venció. Inicie sesión de nuevo.",
+  lease_not_found: "No encontramos ese alquiler.",
+  claim_not_found: "No encontramos ese reclamo.",
+  only_host: "Solo la persona propietaria puede hacer esta acción.",
+  only_host_answers: "Solo la persona propietaria puede responder este reclamo.",
+  only_other_party_answers: "Solo la otra parte puede disputar este reclamo.",
+  only_tenant: "Solo la persona inquilina puede hacer esta acción.",
+  invalid_claim: "Revise la descripción, el monto y las fotos del reclamo.",
+  files_too_large: "Los archivos son demasiado pesados. Use archivos más livianos.",
+  file_type_not_supported: "Use fotos JPEG, PNG, WebP o HEIC, y factura en PDF, JPG, PNG o XML.",
+  no_clause: "Este alquiler no tiene multa por atraso pactada.",
+  rent_not_late: "Ese mes no tiene atraso para cobrar multa.",
+  claim_already_open: "Ya hay un reclamo abierto para ese caso.",
+  exceeds_deposit: "La suma de reclamos no puede pasar el depósito.",
+  no_entry_reference: "Seleccione un espacio del inventario de entrada.",
+  preexisting_damage: "Ese daño ya estaba registrado en un anexo de entrada.",
+  missing_invoice: "Adjunte la factura o cotización del arreglo.",
+  claim_not_open: "Este reclamo ya no está abierto.",
+  invalid_receipt: "Adjunte un comprobante válido.",
+  receipt_type_not_supported: "Use un comprobante en PDF, JPG, PNG o XML.",
+  file_too_large: "El comprobante es demasiado pesado.",
+  no_payment_to_confirm: "No hay un pago pendiente de confirmación.",
+  refund_failed: "No se pudo devolver el depósito. Inténtelo de nuevo.",
+  already_submitted: "Esta firma ya se envió.",
+  transaction_expired: "La firma venció. Inténtelo de nuevo.",
+  missing_cavos_app_id: "Falta la configuración de acceso por correo. Avise al equipo de Fidu.",
+  cavos_wallet_unavailable: "No se pudo abrir su cuenta vinculada. Inténtelo de nuevo.",
+  lease_not_active: "El alquiler no admite reclamos en este estado.",
+  before_deadline: "Todavía no vence el plazo para abrir este reclamo.",
+  after_deadline: "El plazo para abrir reclamos ya venció.",
+};
+
+export function claimErrorMessage(code: string): string {
+  return MESSAGES[code] ?? "No se pudo completar la acción. Inténtelo de nuevo.";
+}

@@ -11,6 +11,8 @@ import {
 } from "@/lib/rent/calendar-year";
 import { formatDollars } from "@/lib/money/format";
 import { minorUnitsToDollars } from "@/lib/money/units";
+import { claimsPath } from "@/lib/claims/claim-paths";
+
 import { formatDueShort, monthTitle, rentMonthPath } from "@/lib/rent/rent-format";
 import type { RentLease, RentMonthSummary } from "@/lib/rent/rent-types";
 
@@ -50,6 +52,12 @@ export function RentCalendarScreen({ lease, months, now }: RentCalendarScreenPro
             Consulte sus cuotas y el estado de cada mes.
           </p>
           <p className="font-sans text-sm font-semibold text-signature">{location}</p>
+          <Link
+            href={claimsPath(lease.id)}
+            className="w-fit font-sans text-sm font-semibold text-signature"
+          >
+            Ver reclamos →
+          </Link>
         </header>
 
         <div className="animate-rise-delayed flex flex-col gap-6 lg:flex-row">

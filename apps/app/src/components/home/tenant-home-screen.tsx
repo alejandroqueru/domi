@@ -166,10 +166,10 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
                 Enviar renta
               </Link>
               <Link
-                href="/mi-hogar/reporte"
+                href={`/alquiler/${lease.id}/reclamos`}
                 className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
               >
-                Reportar un arreglo
+                Ver reclamos
               </Link>
               <Link
                 href={
