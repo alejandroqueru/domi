@@ -94,7 +94,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
               type="text"
               name="fullName"
               autoComplete="name"
-              placeholder="Mateo Vargas"
+              placeholder="Su nombre completo"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
               className="input input-bordered h-11 rounded-[10px] border border-line bg-mist px-3 font-sans text-sm font-normal text-forest"
@@ -111,7 +111,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
               type="text"
               name="documentNumber"
               autoComplete="off"
-              placeholder="1-1642-0891"
+              placeholder="Número de cédula o DIMEX"
               value={documentNumber}
               onChange={(event) => setDocumentNumber(event.target.value)}
               className="input input-bordered h-11 rounded-[10px] border border-line bg-mist px-3 font-mono text-sm font-medium tracking-[0.65px] text-forest"
@@ -128,7 +128,7 @@ export function CreateAccountForm({ onSubmit }: CreateAccountFormProps) {
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="mateo@fidu.cr"
+              placeholder="Su correo electrónico"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="input input-bordered h-11 !rounded-[10px] border border-line bg-mist px-3 font-sans text-sm font-normal text-forest"

@@ -109,7 +109,7 @@ export function LoginForm({
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="mateo@fidu.cr"
+              placeholder="Su correo electrónico"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="input input-bordered h-auto rounded-[10px] border border-line bg-mist px-[17px] py-3 font-sans text-sm font-normal text-forest placeholder:text-[#6b7280]"
@@ -132,7 +132,7 @@ export function LoginForm({
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
-              placeholder="000000"
+              placeholder="Código de 6 dígitos"
               value={code}
               onChange={(event) => setCode(event.target.value)}
               className="input input-bordered h-auto rounded-[10px] border border-line bg-mist px-[17px] py-3 font-mono text-sm tracking-[0.35em] text-forest placeholder:tracking-normal placeholder:text-[#6b7280]"

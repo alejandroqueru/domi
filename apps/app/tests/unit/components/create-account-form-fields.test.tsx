@@ -7,9 +7,9 @@ describe("CreateAccountForm fields", () => {
     render(<CreateAccountForm onSubmit={vi.fn()} />);
 
     const fields = [
-      screen.getByPlaceholderText("Mateo Vargas"),
-      screen.getByPlaceholderText("1-1642-0891"),
-      screen.getByPlaceholderText("mateo@fidu.cr"),
+      screen.getByPlaceholderText("Su nombre completo"),
+      screen.getByPlaceholderText("Número de cédula o DIMEX"),
+      screen.getByPlaceholderText("Su correo electrónico"),
     ];
 
     for (const field of fields) {
@@ -22,6 +22,8 @@ describe("CreateAccountForm fields", () => {
   test("keeps the email field rounded", () => {
     render(<CreateAccountForm onSubmit={vi.fn()} />);
 
-    expect(screen.getByPlaceholderText("mateo@fidu.cr").className).toMatch(/rounded-\[10px\]/);
+    expect(screen.getByPlaceholderText("Su correo electrónico").className).toMatch(
+      /rounded-\[10px\]/,
+    );
   });
 });
