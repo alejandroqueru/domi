@@ -32,12 +32,6 @@ export function DepositEmptyScreen() {
             >
               Ir a Mi hogar
             </Link>
-            <Link
-              href="/arrendador"
-              className="btn h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest"
-            >
-              Ir a Arrendador
-            </Link>
           </div>
         </section>
       </div>

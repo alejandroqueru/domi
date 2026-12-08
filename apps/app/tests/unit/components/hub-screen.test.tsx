@@ -10,7 +10,8 @@ describe("HubScreen", () => {
     expect(screen.getByText(/PRÓXIMA FUNCIÓN/i)).toBeInTheDocument();
     expect(screen.getByText(/anticipación/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ir a Mi hogar" })).toHaveAttribute("href", "/mi-hogar");
-    expect(screen.getByRole("link", { name: "Ir a Arrendador" })).toHaveAttribute("href", "/arrendador");
+    expect(screen.queryByRole("link", { name: "Ir a Arrendador" })).not.toBeInTheDocument();
   });
 });
+
 

@@ -3,25 +3,29 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
+import { leaseStatusLabel } from "@/lib/leases/lease-labels";
 import type { TenantHomeView } from "@/lib/leases/types";
 import { formatDollars } from "@/lib/money/format";
 import { minorUnitsToDollars } from "@/lib/money/units";
+import { formatDueLong, formatLeaseDateRange, monthTitle } from "@/lib/rent/rent-format";
+import { rentStatusLabel } from "@/lib/rent/rent-labels";
 
 type TenantHomeScreenProps = {
   home: TenantHomeView | null;
 };
 
-function monthLabel(month: string): string {
-  const [year, monthNumber] = month.split("-");
-  const date = new Date(Date.UTC(Number(year), Number(monthNumber) - 1, 1));
-
-  return new Intl.DateTimeFormat("es-CR", { month: "long", timeZone: "UTC" }).format(date);
-}
-
 function coverUrl(photos: TenantHomeView["lease"]["property"]["photos"]): string | null {
   const sorted = [...photos].sort((left, right) => left.position - right.position);
 
   return sorted[0]?.url ?? null;
+}
+
+function isFormalized(lease: TenantHomeView["lease"]): boolean {
+  return Boolean(lease.chainAgreedAt);
+}
+
+function awaitsTenantSignature(lease: TenantHomeView["lease"]): boolean {
+  return lease.status === "aceptado" && !lease.chainAgreedAt && Boolean(lease.chainProposedAt);
 }
 
 export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
@@ -101,13 +105,17 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
 
   const { lease, nextRent } = home;
   const { property } = lease;
+  const formalized = isFormalized(lease);
+  const awaitingSignature = awaitsTenantSignature(lease);
   const rentDollars = minorUnitsToDollars(nextRent?.amount ?? lease.rentAmount);
   const depositDollars = minorUnitsToDollars(lease.depositAmount);
   const imageUrl = coverUrl(property.photos);
-  const nextMonth = nextRent ? monthLabel(nextRent.month) : null;
+  const nextMonth = nextRent ? monthTitle(nextRent.month) : null;
   const payRentLabel = nextMonth
     ? `Pagar renta de ${nextMonth} (${formatDollars(rentDollars)})`
     : `Renta mensual (${formatDollars(rentDollars)})`;
+  const showFormalization =
+    lease.status === "invitado" || (lease.status === "aceptado" && !lease.chainAgreedAt);
 
   return (
     <AppShell active="home">
@@ -121,7 +129,7 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
               Alquiler · {property.name}
             </p>
           </div>
-          {nextRent ? (
+          {formalized && nextRent ? (
             <Link
               href="/mi-hogar/pagar-renta"
               className="btn h-auto min-h-0 gap-1 rounded-full border-none bg-forest px-6 py-2.5 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-signature"
@@ -151,7 +159,7 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {lease.status === "invitado" || (lease.status === "aceptado" && !lease.chainAgreedAt) ? (
+              {showFormalization ? (
                 <Link
                   href={`/alquiler/${lease.id}/formalizacion`}
                   className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
@@ -159,28 +167,35 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
                   Continuar formalización
                 </Link>
               ) : null}
-              <Link
-                href={`/alquiler/${lease.id}/renta`}
-                className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
-              >
-                Enviar renta
-              </Link>
-              <Link
-                href={`/alquiler/${lease.id}/reclamos`}
-                className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
-              >
-                Ver reclamos
-              </Link>
-              <Link
-                href={
-                  lease.chainAgreedAt && lease.status === "aceptado"
-                    ? `/alquiler/${lease.id}/deposito`
-                    : "/deposito"
-                }
-                className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
-              >
-                Ver depósito
-              </Link>
+              {formalized ? (
+                <>
+                  <Link
+                    href={`/alquiler/${lease.id}/renta`}
+                    className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
+                  >
+                    Enviar renta
+                  </Link>
+                  <Link
+                    href={`/alquiler/${lease.id}/reclamos`}
+                    className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
+                  >
+                    Ver reclamos
+                  </Link>
+                  <Link
+                    href={`/alquiler/${lease.id}/deposito`}
+                    className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
+                  >
+                    Ver depósito
+                  </Link>
+                </>
+              ) : awaitingSignature ? (
+                <Link
+                  href={`/alquiler/${lease.id}/formalizacion`}
+                  className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
+                >
+                  Firme para ver el depósito
+                </Link>
+              ) : null}
             </div>
           </section>
 
@@ -202,14 +217,14 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-semibold text-forest">{property.name}</h2>
                 <span className="rounded-full bg-[#d2f4e5] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
-                  {lease.status}
+                  {leaseStatusLabel(lease.status, { awaitingTenantSignature: awaitingSignature })}
                 </span>
               </div>
               <p className="font-sans text-xs tracking-[0.1px] text-muted">
                 {property.district}, {property.canton}
               </p>
               <p className="pt-1 font-mono text-[13px] text-signature">
-                {lease.startDate} → {lease.endDate}
+                {formatLeaseDateRange(lease.startDate, lease.endDate)}
               </p>
             </div>
           </article>
@@ -219,8 +234,8 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
           <h2 className="font-display text-lg font-semibold text-forest">Próximo pago</h2>
           {nextRent ? (
             <p className="mt-3 font-sans text-base leading-[22px] text-muted">
-              {monthLabel(nextRent.month)} · vence {nextRent.dueDate} · {formatDollars(rentDollars)} ·{" "}
-              {nextRent.status}
+              {monthTitle(nextRent.month)} · vence {formatDueLong(nextRent.dueDate)} ·{" "}
+              {formatDollars(rentDollars)} · {rentStatusLabel(nextRent.status)}
             </p>
           ) : (
             <p className="mt-3 font-sans text-base leading-[22px] text-muted">

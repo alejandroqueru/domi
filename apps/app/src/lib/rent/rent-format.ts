@@ -33,25 +33,42 @@ export function monthHeading(month: string): string {
   return `Alquiler de ${monthTitle(month).toLowerCase()}`;
 }
 
-export function formatDueShort(dueDate: string): string {
-  const date = new Date(`${dueDate}T12:00:00.000Z`);
+function parseCalendarDate(value: string): Date {
+  if (value.includes("T")) {
+    return new Date(value);
+  }
 
+  return new Date(`${value}T12:00:00.000Z`);
+}
+
+export function formatDueShort(dueDate: string): string {
   return new Intl.DateTimeFormat("es-CR", {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
-  }).format(date);
+  }).format(parseCalendarDate(dueDate));
 }
 
 export function formatDueLong(dueDate: string): string {
-  const date = new Date(`${dueDate}T12:00:00.000Z`);
-
   return new Intl.DateTimeFormat("es-CR", {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(date);
+  }).format(parseCalendarDate(dueDate));
+}
+
+export function formatLeaseDate(value: string): string {
+  return new Intl.DateTimeFormat("es-CR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parseCalendarDate(value));
+}
+
+export function formatLeaseDateRange(startDate: string, endDate: string): string {
+  return `${formatLeaseDate(startDate)} → ${formatLeaseDate(endDate)}`;
 }
 
 export function rentPath(leaseId: string): string {
