@@ -28,7 +28,7 @@ export function CreateAccountPreview() {
         de alquilar.
       </h2>
       <p className="relative z-10 max-w-sm animate-rise-late font-sans text-[17px] leading-[25px] text-[#c3dacf]">
-        Una sola cuenta para su alquiler, pagos y depósito.
+        Una sola cuenta Fidu para su alquiler, pagos y el depósito que Domi protege.
       </p>
 
       <div className="relative z-10 mt-auto flex w-full max-w-[346px] flex-col gap-[11px] rounded-2xl border border-[#396453] bg-[#0a3324]/90 p-[18px] backdrop-blur-sm">

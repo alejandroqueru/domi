@@ -17,7 +17,8 @@ export default function HomePage() {
           {APP_NAME}
         </h1>
         <p className="animate-rise-late font-sans text-lg text-muted">
-          Domi cuida el depósito. Usted administra el alquiler con claridad.
+          Bienvenido a {APP_NAME}, donde Domi cuida su depósito y usted administra el alquiler con
+          claridad.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
