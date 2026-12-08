@@ -131,7 +131,7 @@ Fotos, comprobantes y evidencia van como formulario (`form`). Fotos: JPEG, PNG, 
 
 | Pantalla | Rutas |
 |---|---|
-| Perfil | `GET/PATCH /users/me` (`firstName`, `lastNames`, `email`), `PUT/DELETE /users/me/photo`, `PUT /users/me/wallet` (firma un challenge con la billetera nueva, igual que el inicio de sesión; solo sin alquileres en curso, si no `409 lease_in_progress`). El correo es para avisos (renta, multas, depósito): pídalo al terminar el primer inicio de sesión. |
+| Perfil | `GET/PATCH /users/me` (`firstName`, `lastNames`, `email`, `documentType` = `cedula` \| `dimex` \| `pasaporte`, `documentNumber`; el nombre va separado de los apellidos), `PUT/DELETE /users/me/photo`, `PUT /users/me/wallet` (firma un challenge con la billetera nueva, igual que el inicio de sesión; solo sin alquileres en curso, si no `409 lease_in_progress`). El correo es para avisos (renta, multas, depósito): pídalo al terminar el primer inicio de sesión. |
 | Mis apartamentos | `GET/POST /properties`, `GET/PATCH /properties/:id`, `POST /properties/:id/photos`, `PUT /properties/:id/photos/order` |
 | Mis alquileres | `GET /leases` (separados en anfitrión e inquilino), `POST /leases`, `GET /leases/:id` |
 | Invitación | El anfitrión genera con `POST /leases/:id/invitation` (devuelve `link`; el QR lo dibuja la app con ese enlace) y anula con `DELETE`. La app debe tener la página **`/invitacion/[token]`**: muestra `GET /invitations/:token` sin sesión y, con sesión, acepta con `POST /invitations/:token/accept`. |

@@ -51,8 +51,8 @@ En el `.env.local` de la raíz:
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /users/me` | Perfil: `id`, `walletAddress`, `firstName`, `lastNames`, `email`, `photoUrl` (URL firmada o `null`). |
-| `PATCH /users/me` | Cambia solo los campos enviados (`firstName`, `lastNames`, `email`); `null` los borra. El correo se guarda en minúsculas y todavía no se verifica. Error: `400 invalid_profile`. |
+| `GET /users/me` | Perfil: `id`, `walletAddress`, `firstName`, `lastNames`, `email`, `documentType`, `documentNumber`, `photoUrl` (URL firmada o `null`). |
+| `PATCH /users/me` | Cambia solo los campos enviados (`firstName`, `lastNames`, `email`, `documentType` = `cedula` \| `dimex` \| `pasaporte`, `documentNumber`); `null` los borra. El correo se guarda en minúsculas y todavía no se verifica. Error: `400 invalid_profile`. |
 | `PUT /users/me/photo` | Sube o reemplaza la foto (formulario con `file`, JPEG, PNG, WebP o HEIC, máximo 10 MB) en el bucket privado `profile-photos`. |
 | `DELETE /users/me/photo` | Quita la foto. |
 | `PUT /users/me/wallet` | Mueve la cuenta a otra billetera. Se pide `POST /auth/challenge` con la dirección nueva, se firma con esa billetera y se envía el mismo cuerpo que `POST /auth/verify`. Renueva la cookie; la sesión anterior deja de servir. Errores: `401 invalid_signature`, `409 same_wallet`, `409 wallet_taken`, `409 lease_in_progress` (algún alquiler está entre `invitado` y `en_reclamo`; el depósito y el acuerdo en la red siguen atados a la dirección vieja). |
