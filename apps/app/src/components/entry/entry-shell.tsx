@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BrandHomeLink } from "@/components/brand/brand-home-link";
+import { KeyIcon } from "@/components/ui/stroke-icons";
 import type { EntryStepView } from "@/lib/entry/entry-steps";
 
 type EntryShellProps = {
@@ -34,7 +35,7 @@ export function EntryShell({ roleLabel, steps, children }: EntryShellProps) {
                 ].join(" ")}
                 aria-hidden
               >
-                {step.state === "complete" ? "✓" : "🔑"}
+                {step.state === "complete" ? "✓" : <KeyIcon className="size-3.5" />}
               </span>
               <div className="min-w-0">
                 <p className="font-sans text-[15px] font-semibold text-forest">{step.label}</p>

@@ -21,8 +21,8 @@ export function RampReadyScreen({ depositHref }: RampReadyScreenProps) {
           <AnimatedDomi className="origin-center scale-[1.25]" />
           <h1 className="font-display text-[32px] font-semibold text-forest">Compra completada</h1>
           <p className="font-sans text-base text-muted">
-            Su saldo en dólares digitales ya debería estar disponible. Puede continuar con el
-            depósito.
+            La compra simulada acreditó XLM en su billetera de prueba. Vuelva al depósito; si el
+            alquiler usa dólares digitales, conviértalos antes de pagar.
           </p>
           <Link
             href={depositHref ?? "/mi-hogar"}

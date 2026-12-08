@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DomiProtectPanel } from "@/components/deposit/domi-protect-panel";
 import { NextStepCard } from "@/components/deposit/next-step-card";
 import { FormalizationShell } from "@/components/formalization/formalization-shell";
+import { LockIcon, WarnIcon } from "@/components/ui/stroke-icons";
 import type { DepositPhase } from "@/lib/deposit/deposit-phase";
 import type { FormalizationLease } from "@/lib/leases/formalization-types";
 import { stepsForPhase } from "@/lib/leases/formalization-steps";
@@ -111,7 +112,7 @@ export function DepositScreen({
                 <p className="font-sans text-base font-semibold">{copy.amountLabel}</p>
                 <span
                   className={[
-                    "rounded-full px-2.5 py-1.5 font-mono text-[10px] font-medium",
+                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 font-mono text-[10px] font-medium",
                     copy.statusTone === "warn"
                       ? "bg-[#ffebd6] text-[#7d421d]"
                       : copy.statusTone === "paid"
@@ -119,7 +120,10 @@ export function DepositScreen({
                         : "bg-white text-forest",
                   ].join(" ")}
                 >
-                  {copy.statusTone === "warn" ? "⚠ " : copy.statusTone === "paid" ? "✓ " : ""}
+                  {copy.statusTone === "warn" ? (
+                    <WarnIcon className="size-3" label="Saldo insuficiente" />
+                  ) : null}
+                  {copy.statusTone === "paid" ? <span aria-hidden>✓</span> : null}
                   {copy.statusBadge}
                 </span>
               </div>
@@ -149,14 +153,14 @@ export function DepositScreen({
                     </div>
                   </div>
                   <div className="flex gap-2.5 rounded-xl bg-[#fbf0e4] p-3.5 text-[#7d421d]">
-                    <span aria-hidden>⚠</span>
+                    <WarnIcon className="mt-0.5 size-4 shrink-0" />
                     <div>
                       <p className="font-sans text-[15px] font-semibold">
                         Le faltan {formatDollars(minorUnitsToDollars(shortfall))}
                       </p>
                       <p className="mt-0.5 font-sans text-sm">
-                        Compre dólares digitales con tarjeta y vuelva aquí para pagar. La compra no
-                        paga el depósito.
+                        Compre con tarjeta (acredita XLM en prueba), convierta a dólares digitales si
+                        hace falta y vuelva aquí para pagar. La compra no paga el depósito.
                       </p>
                     </div>
                   </div>
@@ -164,9 +168,10 @@ export function DepositScreen({
                     <button
                       type="button"
                       disabled
-                      className="btn h-12 min-h-0 flex-1 rounded-full border-none bg-[#e5ece7] font-sans text-sm font-semibold text-[#51675c]"
+                      className="btn h-12 min-h-0 flex-1 gap-2 rounded-full border-none bg-[#e5ece7] font-sans text-sm font-semibold text-[#51675c]"
                     >
-                      Pagar depósito 🔒
+                      Pagar depósito
+                      <LockIcon className="size-3.5" label="Pago bloqueado" />
                     </button>
                     {offerXlmConversion ? (
                       <button

@@ -1,3 +1,5 @@
+import { KeyIcon } from "@/components/ui/stroke-icons";
+
 type KeysCardProps = {
   delivered: boolean;
   place: string;
@@ -9,7 +11,7 @@ export function KeysCard({ delivered, place, deliveredAtLabel }: KeysCardProps) 
     <section className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-[17px]">
       <div className="flex items-center gap-2.5">
         <span className="flex size-9 items-center justify-center rounded-[10px] bg-[#e6f1e8] text-signature">
-          🔑
+          <KeyIcon />
         </span>
         <h2 className="font-sans text-base font-semibold text-forest">Entrega de llaves</h2>
       </div>

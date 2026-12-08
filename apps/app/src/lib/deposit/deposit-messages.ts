@@ -13,6 +13,8 @@ const MESSAGES: Record<string, string> = {
   invalid_order: "Revise el monto e inténtelo de nuevo.",
   order_not_found: "No encontramos esa compra.",
   mock_off: "Esta compra simulada no está disponible.",
+  mock_funding_unavailable: "La acreditación simulada no está disponible por ahora.",
+  mock_funding_failed: "No pudimos acreditar el saldo en la red de prueba. Inténtelo de nuevo.",
   lease_not_in_usdc: "Este alquiler no usa dólares digitales USDC.",
   amount_above_lease_needs: "Ese monto supera lo que este alquiler necesita.",
   conversion_unavailable: "No se pudo armar la conversión. Inténtelo de nuevo.",

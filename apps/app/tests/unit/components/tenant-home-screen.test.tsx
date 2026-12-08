@@ -71,6 +71,30 @@ describe("TenantHomeScreen", () => {
     expect(screen.getByRole("link", { name: "Ver reclamos" })).toBeInTheDocument();
   });
 
+  test("keeps rent unavailable until the deposit is secured and the lease is active", () => {
+    render(
+      <TenantHomeScreen
+        home={{
+          ...activeHome,
+          lease: {
+            ...activeHome.lease,
+            status: "aceptado",
+            chainAgreedAt: "2026-02-01T12:00:00.000Z",
+            chainProposedAt: "2026-01-31T12:00:00.000Z",
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Ver depósito" })).toHaveAttribute(
+      "href",
+      "/alquiler/lease-1/deposito",
+    );
+    expect(screen.queryByRole("link", { name: "Enviar renta" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Pagar renta/i })).not.toBeInTheDocument();
+  });
+
+
   test("formats dates and status labels without raw ISO or snake_case", () => {
     render(<TenantHomeScreen home={awaitingSignatureHome} />);
 

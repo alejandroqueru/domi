@@ -1,5 +1,6 @@
 "use client";
 
+import { canPayRent, type LeaseStatus } from "@domi/domain";
 import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
@@ -26,6 +27,10 @@ function isFormalized(lease: TenantHomeView["lease"]): boolean {
 
 function awaitsTenantSignature(lease: TenantHomeView["lease"]): boolean {
   return lease.status === "aceptado" && !lease.chainAgreedAt && Boolean(lease.chainProposedAt);
+}
+
+function rentActionsAvailable(status: string): boolean {
+  return canPayRent(status as LeaseStatus);
 }
 
 export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
@@ -107,6 +112,7 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
   const { property } = lease;
   const formalized = isFormalized(lease);
   const awaitingSignature = awaitsTenantSignature(lease);
+  const canUseRent = rentActionsAvailable(lease.status);
   const rentDollars = minorUnitsToDollars(nextRent?.amount ?? lease.rentAmount);
   const depositDollars = minorUnitsToDollars(lease.depositAmount);
   const imageUrl = coverUrl(property.photos);
@@ -129,7 +135,7 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
               Alquiler · {property.name}
             </p>
           </div>
-          {formalized && nextRent ? (
+          {canUseRent && nextRent ? (
             <Link
               href="/mi-hogar/pagar-renta"
               className="btn h-auto min-h-0 gap-1 rounded-full border-none bg-forest px-6 py-2.5 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-signature"
@@ -169,18 +175,22 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
               ) : null}
               {formalized ? (
                 <>
-                  <Link
-                    href={`/alquiler/${lease.id}/renta`}
-                    className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
-                  >
-                    Enviar renta
-                  </Link>
-                  <Link
-                    href={`/alquiler/${lease.id}/reclamos`}
-                    className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
-                  >
-                    Ver reclamos
-                  </Link>
+                  {canUseRent ? (
+                    <>
+                      <Link
+                        href={`/alquiler/${lease.id}/renta`}
+                        className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
+                      >
+                        Enviar renta
+                      </Link>
+                      <Link
+                        href={`/alquiler/${lease.id}/reclamos`}
+                        className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
+                      >
+                        Ver reclamos
+                      </Link>
+                    </>
+                  ) : null}
                   <Link
                     href={`/alquiler/${lease.id}/deposito`}
                     className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"

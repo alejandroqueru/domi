@@ -55,6 +55,11 @@ describe("DepositScreen", () => {
     expect(screen.getByRole("heading", { name: "Depósito de garantía" })).toBeInTheDocument();
     expect(screen.getByText(/SALDO INSUFICIENTE/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Pagar depósito/ })).toBeDisabled();
+    expect(screen.queryByText("🔒")).not.toBeInTheDocument();
+    expect(screen.queryByText("🔑")).not.toBeInTheDocument();
+    expect(screen.queryByText("⚠")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Saldo insuficiente")).toBeInTheDocument();
+    expect(screen.getByLabelText("Siguiente paso")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Convertir XLM a dólares digitales/ }),
     ).toBeInTheDocument();

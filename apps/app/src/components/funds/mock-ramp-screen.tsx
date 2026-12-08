@@ -55,7 +55,8 @@ export function MockRampScreen({ order }: MockRampScreenProps) {
             Simulación de compra
           </h1>
           <p className="font-sans text-base text-muted">
-            Complete el pago simulado de {formatDollars(dollars)} para acreditar el saldo.
+            Complete el pago simulado de {formatDollars(dollars)} para acreditar XLM en su billetera
+            de prueba.
           </p>
           <button
             type="button"
