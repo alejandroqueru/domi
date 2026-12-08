@@ -48,7 +48,7 @@ export function CreateAccountScreen() {
               });
 
               if (DEMO_UI_ONLY) {
-                router.push("/hub");
+                router.push("/onboarding");
                 return;
               }
 

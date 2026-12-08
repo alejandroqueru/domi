@@ -38,7 +38,7 @@ function LoginScreenContent() {
           onVerifyCode={async (email, code) => {
             if (DEMO_UI_ONLY) {
               await waitForDemo();
-              router.push("/hub");
+              router.push("/onboarding");
               return;
             }
 
@@ -55,7 +55,7 @@ function LoginScreenContent() {
           onWalletSignIn={async () => {
             if (DEMO_UI_ONLY) {
               await waitForDemo();
-              router.push("/hub");
+              router.push("/onboarding");
               return;
             }
 
@@ -76,7 +76,7 @@ function LoginScreenContent() {
           onGoogleSignIn={async () => {
             if (DEMO_UI_ONLY) {
               await waitForDemo();
-              router.push("/hub");
+              router.push("/onboarding");
               return;
             }
 
