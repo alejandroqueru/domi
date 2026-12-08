@@ -93,7 +93,9 @@ Para varios archivos en un campo (`files` en reclamos), pase un arreglo: `form: 
 
 1. `api.auth.challenge.$post({ json: { address } })` con la dirección `G…`. Devuelve `{ message, token }` (vence en 5 minutos).
 2. El usuario firma `message`:
-   - **Cavos** (usuarios sin billetera): `wallet.signMessage(message)`, esquema `"cavos"`. Con Cavos el usuario entra con correo y código; la cuenta se crea con `wallet.create()` y la trustline de USDC con `wallet.addTrustline({ code: "USDC", issuer: NEXT_PUBLIC_USDC_ISSUER })`, ambas patrocinadas. Vea `scripts/testnet/cavos/main.ts`, que ya probó este flujo en testnet.
+   - **Cavos** (usuarios sin billetera): `wallet.signMessage(message)`, esquema `"cavos"`, con `signer` = `publicKey` de la firma (la llave de control, que no es la dirección de la cuenta) y `signature` = la firma en base64. El usuario entra con Google (`auth.getGoogleOAuthUrl(redirectUri)` y, al volver, `auth.handleCallback(location.search, redirectUri)` con el mismo `redirectUri`) o con correo y código; después `Cavos.connect(...)`. Vea `scripts/testnet/cavos/main.ts`.
+   - **Antes de firmar el mensaje con Cavos, la cuenta debe existir en la red.** Si `wallet.status === "undeployed"`, llame `await wallet.create()` (patrocinado). El backend comprueba en la red que la llave de control firma por esa cuenta; sin la cuenta creada responde `401 invalid_signature`. La trustline de USDC va con `wallet.addTrustline({ code: "USDC", issuer: NEXT_PUBLIC_USDC_ISSUER })`.
+   - **Panel de Cavos:** cada `redirectUri` (por ejemplo `http://localhost:3000/` y la URL de Vercel) debe estar en **Callback URLs**, y cada dominio en **Allowed origins**. Si no, Google responde `redirect_uri is not registered for this app` y la billetera no carga.
    - **Freighter** (por Stellar Wallets Kit): `signMessage` SEP-53, esquema `"sep53"`.
 3. `api.auth.verify.$post({ json: { message, token, scheme, signer, signature } })`, con `signature` en base64 y `signer` la dirección que firmó. Responde el usuario y deja la cookie.
 4. `api.auth.me.$get()` dice quién está conectado; `api.auth.logout.$post()` cierra la sesión.
@@ -134,11 +136,11 @@ Fotos, comprobantes y evidencia van como formulario (`form`). Fotos: JPEG, PNG, 
 | Invitación | El anfitrión genera con `POST /leases/:id/invitation` (devuelve `link`; el QR lo dibuja la app con ese enlace) y anula con `DELETE`. La app debe tener la página **`/invitacion/[token]`**: muestra `GET /invitations/:token` sin sesión y, con sesión, acepta con `POST /invitations/:token/accept`. |
 | Aceptar reglas y acuerdo | `POST /leases/:id/accept-rules`, `chain/proposal` (anfitrión), `chain/acceptance` (inquilino) |
 | Depósito | `POST /leases/:id/deposit` (inquilino). Si el alquiler es en USDC y el usuario solo tiene XLM: `POST /leases/:id/conversions { usdcAmount }` |
-| Entrada | `POST /leases/:id/inventory` (anfitrión, foto + `space` + `note`), `GET /leases/:id/inventory`, `POST /leases/:id/keys`, `POST /leases/:id/inventory/annexes` (inquilino), `POST /leases/:id/entry-review/confirm`, `POST /leases/:id/claims/delivery` |
+| Entrada | `POST /leases/:id/inventory` (anfitrión, foto + `space` + `note`; cada foto tiene un `id` que el reclamo por arreglo debe citar como `itemId`), `GET /leases/:id/inventory`, `POST /leases/:id/keys`, `POST /leases/:id/inventory/annexes` (inquilino), `POST /leases/:id/entry-review/confirm`, `POST /leases/:id/claims/delivery` |
 | Renta | `GET /leases/:id/rent` (calendario), `GET /leases/:id/rent/:month`, `pay`, `receipt` (SINPE), `confirm` (anfitrión), `decision-request` |
-| Reclamos | `GET /claims/:id`, `accept`, `dispute`, `discount`, `payment` (comprobante), `payment/confirm` |
+| Reclamos | `GET /leases/:id/claims` (lista del alquiler, para que la otra parte vea los reclamos abiertos), `GET /claims/:id`, `accept`, `dispute`, `discount`, `payment` (comprobante), `payment/confirm` |
 | Cierre del depósito | `POST/GET /leases/:id/settlement`, `settlement/sign`, `settlement/mediation` |
-| Panel de mediación | `/mediation/*`. Solo para la billetera de mediación de la plataforma; cualquier otra recibe `403 only_mediator`. |
+| Panel de mediación | `/mediation/*`. Solo para la billetera de mediación de la plataforma; cualquier otra recibe `403 only_mediator`. Ojo: la decisión usa `decidedFor: "tenant" \| "landlord"`, mientras el rol del alquiler se llama `"host"`. |
 | Comprar con tarjeta | `POST /ramps/orders { dollars, leaseId? }` devuelve `widgetUrl`: ábralo. `GET /ramps/orders/:id` muestra el estado. |
 
 ## 9. Rampas simuladas
@@ -147,7 +149,7 @@ Sin llaves de MoonPay, el backend usa rampas simuladas (`RAMPS_MOCK=true`) y `wi
 
 ## 10. Modo de pruebas (demo)
 
-Con `TEST_MODE=true` los plazos corren en minutos. `GET /test-mode/clock` da la hora de la app y `POST /test-mode/advance { minutes }` la adelanta y corre el worker. Muestre siempre las fechas usando la hora de `clock`, no la del navegador, para que la demo sea coherente.
+Con `TEST_MODE=true` los plazos corren en minutos. `GET /test-mode/clock` da la hora de la app y `POST /test-mode/advance { minutes }` la adelanta y corre el worker. Muestre siempre las fechas usando la hora de `clock`, no la del navegador, para que la demo sea coherente. Adelantar el reloj no cierra sesiones: vencen con la hora real.
 
 ## 11. Antes de dar por terminada una pantalla
 
