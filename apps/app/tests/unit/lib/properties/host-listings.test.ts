@@ -1,0 +1,81 @@
+import { describe, expect, test, vi } from "vitest";
+import { loadHostListings } from "@/lib/properties/host-listings";
+import type { PropertyView } from "@/lib/properties/types";
+
+const property: PropertyView = {
+  id: "prop-1",
+  name: "Casa Laureles",
+  province: "San José",
+  canton: "Escazú",
+  district: "San Rafael",
+  addressLine: null,
+  photos: [],
+};
+
+function apiWith(
+  properties: PropertyView[],
+  asHost: Array<{ id: string; status: string; propertyName: string; rentAmount: number }> = [],
+) {
+  return {
+    properties: {
+      $get: vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => properties,
+      }),
+    },
+    leases: {
+      $get: vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ asHost, asTenant: [] }),
+      }),
+    },
+  };
+}
+
+describe("loadHostListings", () => {
+  test("marks properties without a lease as draft", async () => {
+    const listings = await loadHostListings(apiWith([property]) as never);
+
+    expect(listings).toEqual([
+      expect.objectContaining({
+        status: "draft",
+        occupancyLabel: "Sin alquiler todavía",
+        monthlyRentDollars: null,
+      }),
+    ]);
+  });
+
+  test("marks active leases as occupied with rent in dollars", async () => {
+    const listings = await loadHostListings(
+      apiWith([property], [
+        {
+          id: "lease-1",
+          status: "activo",
+          propertyName: "Casa Laureles",
+          rentAmount: 18_500_000_000,
+        },
+      ]) as never,
+    );
+
+    expect(listings).toEqual([
+      expect.objectContaining({
+        status: "occupied",
+        monthlyRentDollars: 1850,
+        nextActionLabel: "Ver depósito",
+      }),
+    ]);
+  });
+
+  test("returns unauthorized when the session is missing", async () => {
+    const api = {
+      properties: {
+        $get: vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => ({ error: "unauthorized" }) }),
+      },
+      leases: { $get: vi.fn() },
+    };
+
+    await expect(loadHostListings(api as never)).resolves.toBe("unauthorized");
+  });
+});

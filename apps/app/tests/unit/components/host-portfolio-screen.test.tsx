@@ -1,11 +1,27 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { HostPortfolioScreen } from "@/components/host/host-portfolio-screen";
-import { demoHostListings } from "@/lib/demo/lease";
+import type { HostListing } from "@/lib/properties/types";
+
+const sampleListing: HostListing = {
+  property: {
+    id: "prop-1",
+    name: "Casa Los Laureles",
+    province: "San José",
+    canton: "Escazú",
+    district: "San Rafael",
+    addressLine: null,
+    photos: [],
+  },
+  status: "listed",
+  occupancyLabel: "Lista para invitar",
+  nextActionLabel: "Continuar alquiler",
+  monthlyRentDollars: 1850,
+};
 
 describe("HostPortfolioScreen", () => {
   test("lists host properties and the add-property action", () => {
-    render(<HostPortfolioScreen listings={demoHostListings()} />);
+    render(<HostPortfolioScreen listings={[sampleListing]} />);
 
     expect(screen.getByRole("heading", { name: "Su portafolio" })).toBeInTheDocument();
     expect(screen.getByText("Casa Los Laureles")).toBeInTheDocument();

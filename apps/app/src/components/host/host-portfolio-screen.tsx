@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
-import type { DemoHostListing } from "@/lib/demo/lease";
 import { formatDollars } from "@/lib/money/format";
+import type { HostListing } from "@/lib/properties/types";
 
 type HostPortfolioScreenProps = {
-  listings: DemoHostListing[];
+  listings: HostListing[];
 };
 
 const STATUS_LABEL = {
@@ -15,6 +15,12 @@ const STATUS_LABEL = {
   listed: "Publicada",
   draft: "Borrador",
 } as const;
+
+function coverUrl(listing: HostListing): string | null {
+  const sorted = [...listing.property.photos].sort((left, right) => left.position - right.position);
+
+  return sorted[0]?.url ?? null;
+}
 
 export function HostPortfolioScreen({ listings }: HostPortfolioScreenProps) {
   if (listings.length === 0) {
@@ -74,51 +80,62 @@ export function HostPortfolioScreen({ listings }: HostPortfolioScreenProps) {
         </header>
 
         <ul className="animate-rise-delayed grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {listings.map((listing) => (
-            <li
-              key={listing.property.id}
-              className="flex flex-col overflow-hidden rounded-[24px] border border-line bg-white"
-            >
-              <div className="relative aspect-[4/3]">
-                <Image
-                  src={listing.property.coverImage}
-                  alt={listing.property.name}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 font-sans text-[11px] font-semibold text-forest">
-                  {STATUS_LABEL[listing.status]}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-3 p-4">
-                <div>
-                  <h2 className="font-display text-lg font-semibold text-forest">
-                    {listing.property.name}
-                  </h2>
-                  <p className="font-sans text-xs text-muted">
-                    {listing.property.district}, {listing.property.canton}
-                  </p>
-                  <p className="mt-2 font-sans text-sm font-semibold text-forest">
-                    {formatDollars(listing.property.monthlyRentDollars)} / mes
-                  </p>
-                  <p className="mt-1 font-sans text-xs text-muted">{listing.occupancyLabel}</p>
+          {listings.map((listing) => {
+            const imageUrl = coverUrl(listing);
+
+            return (
+              <li
+                key={listing.property.id}
+                className="flex flex-col overflow-hidden rounded-[24px] border border-line bg-white"
+              >
+                <div className="relative aspect-[4/3] bg-mist">
+                  {imageUrl ? (
+                    <Image
+                      src={imageUrl}
+                      alt={listing.property.name}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      unoptimized
+                    />
+                  ) : null}
+                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 font-sans text-[11px] font-semibold text-forest">
+                    {STATUS_LABEL[listing.status]}
+                  </span>
                 </div>
-                <Link
-                  href={
-                    listing.status === "draft"
-                      ? "/arrendador/nueva"
-                      : listing.status === "occupied"
-                        ? "/deposito"
-                        : `/hub/${listing.property.id}`
-                  }
-                  className="btn mt-auto h-10 min-h-0 rounded-full border border-line bg-mist font-sans text-xs font-semibold text-forest"
-                >
-                  {listing.nextActionLabel}
-                </Link>
-              </div>
-            </li>
-          ))}
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-forest">
+                      {listing.property.name}
+                    </h2>
+                    <p className="font-sans text-xs text-muted">
+                      {listing.property.district}, {listing.property.canton}
+                    </p>
+                    {listing.monthlyRentDollars !== null ? (
+                      <p className="mt-2 font-sans text-sm font-semibold text-forest">
+                        {formatDollars(listing.monthlyRentDollars)} / mes
+                      </p>
+                    ) : (
+                      <p className="mt-2 font-sans text-sm font-semibold text-muted">Sin renta definida</p>
+                    )}
+                    <p className="mt-1 font-sans text-xs text-muted">{listing.occupancyLabel}</p>
+                  </div>
+                  <Link
+                    href={
+                      listing.status === "draft"
+                        ? "/arrendador/nueva"
+                        : listing.status === "occupied"
+                          ? "/deposito"
+                          : "/arrendador"
+                    }
+                    className="btn mt-auto h-10 min-h-0 rounded-full border border-line bg-mist font-sans text-xs font-semibold text-forest"
+                  >
+                    {listing.nextActionLabel}
+                  </Link>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </AppShell>

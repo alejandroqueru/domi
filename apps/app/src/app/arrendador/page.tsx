@@ -1,13 +1,15 @@
+import { redirect } from "next/navigation";
 import { HostPortfolioScreen } from "@/components/host/host-portfolio-screen";
-import { demoHostListings } from "@/lib/demo/lease";
+import { createServerDomiClient } from "@/lib/api/server";
+import { loadHostListings } from "@/lib/properties/host-listings";
 
-type ArrendadorPageProps = {
-  searchParams: Promise<{ vacio?: string }>;
-};
+export default async function ArrendadorPage() {
+  const api = await createServerDomiClient();
+  const listings = await loadHostListings(api);
 
-export default async function ArrendadorPage({ searchParams }: ArrendadorPageProps) {
-  const params = await searchParams;
-  const listings = params.vacio === "1" ? [] : demoHostListings();
+  if (listings === "unauthorized") {
+    redirect("/iniciar-sesion");
+  }
 
   return <HostPortfolioScreen listings={listings} />;
 }
