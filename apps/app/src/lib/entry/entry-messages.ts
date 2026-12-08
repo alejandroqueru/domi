@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   not_deposited: "Primero debe completarse el depósito.",
   inventory_empty: "Agregue al menos un elemento al inventario antes de registrar la entrega.",
   inventory_closed: "El inventario ya quedó cerrado.",
+  item_not_found: "Ese elemento ya no está en el inventario.",
   photo_missing: "Seleccione una foto para continuar.",
   photo_type_not_supported: "Use una foto en JPEG, PNG, WebP o HEIC.",
   photo_too_large: "La foto es demasiado pesada. Use una más liviana.",

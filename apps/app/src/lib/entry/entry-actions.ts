@@ -85,6 +85,22 @@ export async function uploadInventoryPhoto(
   return { status: "ok", item: (await response.json()) as InventoryItemView };
 }
 
+export async function removeInventoryItem(
+  api: DomiClient,
+  leaseId: string,
+  itemId: string,
+): Promise<ActionResult> {
+  const response = await api.leases[":id"].inventory[":itemId"].$delete({
+    param: { id: leaseId, itemId },
+  });
+
+  if (!response.ok) {
+    return { status: "error", code: await readError(response) };
+  }
+
+  return { status: "ok" };
+}
+
 export async function uploadInventoryAnnex(
   api: DomiClient,
   leaseId: string,

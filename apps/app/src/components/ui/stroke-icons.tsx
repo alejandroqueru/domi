@@ -54,3 +54,22 @@ export function WarnIcon({ className = "size-4", label }: StrokeIconProps) {
     </svg>
   );
 }
+
+export function TrashIcon({ className = "size-4", label }: StrokeIconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+    >
+      <path d="M3.5 4.5h9" strokeLinecap="round" />
+      <path d="M6 4.5V3.25h4V4.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 4.5h6l-.55 8.25a1 1 0 0 1-1 .9H6.55a1 1 0 0 1-1-.9L5 4.5Z" strokeLinejoin="round" />
+      <path d="M7 7v3.5M9 7v3.5" strokeLinecap="round" />
+    </svg>
+  );
+}

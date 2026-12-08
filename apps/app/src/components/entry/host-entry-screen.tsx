@@ -16,6 +16,7 @@ type HostEntryScreenProps = {
   busy: boolean;
   error: string | null;
   onAddItem: (input: { space: string; note: string; file: File }) => Promise<void>;
+  onRemoveItem: (itemId: string) => Promise<void>;
   onRegisterDelivery: () => Promise<void>;
 };
 
@@ -26,6 +27,7 @@ export function HostEntryScreen({
   busy,
   error,
   onAddItem,
+  onRemoveItem,
   onRegisterDelivery,
 }: HostEntryScreenProps) {
   const [adding, setAdding] = useState(false);
@@ -56,10 +58,18 @@ export function HostEntryScreen({
               items={items}
               editable={!waiting}
               onAddClick={() => setAdding(true)}
+              {...(!waiting
+                ? {
+                    onRemoveItem: (itemId: string) => {
+                      void onRemoveItem(itemId);
+                    },
+                    removeBusy: busy,
+                  }
+                : {})}
               intro={
                 waiting
                   ? "Este es el inventario que quedó registrado al entregar las llaves."
-                  : "Deje constancia de cómo entrega la vivienda. Agregue cada espacio con su foto."
+                  : "Prepare el inventario con cada espacio y su foto. Cuando esté listo, registre la entrega; hasta entonces puede quitar un elemento si se equivocó."
               }
             />
             {adding && !waiting ? (

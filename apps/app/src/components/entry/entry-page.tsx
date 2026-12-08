@@ -1,16 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HostEntryScreen } from "@/components/entry/host-entry-screen";
 import { TenantEntryScreen } from "@/components/entry/tenant-entry-screen";
 import { TenantWaitingScreen } from "@/components/entry/tenant-waiting-screen";
 import { api } from "@/lib/api";
+import {
+  createDraftInventoryId,
+  draftAsInventoryView,
+  type DraftInventoryItem,
+  isDraftInventoryId,
+} from "@/lib/entry/draft-inventory";
 import {
   confirmEntry,
   deliverKeys,
   loadInventory,
   readRememberedClaim,
   rememberOpenClaim,
+  removeInventoryItem,
   submitDeliveryClaim,
   uploadInventoryAnnex,
   uploadInventoryPhoto,
@@ -30,6 +37,12 @@ type EntryPageProps = {
   reviewDeadline: string | null;
 };
 
+function revokeDraftPreviews(drafts: DraftInventoryItem[]) {
+  for (const draft of drafts) {
+    URL.revokeObjectURL(draft.previewUrl);
+  }
+}
+
 export function EntryPage({
   lease: initial,
   initialItems,
@@ -38,6 +51,7 @@ export function EntryPage({
 }: EntryPageProps) {
   const [lease, setLease] = useState(initial);
   const [items, setItems] = useState(initialItems);
+  const [drafts, setDrafts] = useState<DraftInventoryItem[]>([]);
   const [annexes, setAnnexes] = useState(initialAnnexes);
   const [deadline, setDeadline] = useState(reviewDeadline);
   const [claim, setClaim] = useState<DeliveryClaimView | null>(null);
@@ -46,9 +60,18 @@ export function EntryPage({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const draftsRef = useRef(drafts);
+  draftsRef.current = drafts;
+
   useEffect(() => {
     setClaim(readRememberedClaim(lease.id));
   }, [lease.id]);
+
+  useEffect(() => {
+    return () => {
+      revokeDraftPreviews(draftsRef.current);
+    };
+  }, []);
 
   const phase = entryPhase({
     role: lease.role,
@@ -56,6 +79,7 @@ export function EntryPage({
     hasOpenClaim: Boolean(claim),
     claiming,
   });
+  const hostItems = [...items, ...drafts.map(draftAsInventoryView)];
 
   async function refreshLease() {
     const response = await api.leases[":id"].$get({ param: { id: lease.id } });
@@ -93,10 +117,38 @@ export function EntryPage({
   }
 
   async function handleAddItem(input: { space: string; note: string; file: File }) {
-    setBusy(true);
+    setError(null);
+    setDrafts((current) => [
+      ...current,
+      {
+        localId: createDraftInventoryId(),
+        space: input.space,
+        note: input.note,
+        file: input.file,
+        previewUrl: URL.createObjectURL(input.file),
+      },
+    ]);
+  }
+
+  async function handleRemoveItem(itemId: string) {
     setError(null);
 
-    const result = await uploadInventoryPhoto(api, lease.id, input);
+    if (isDraftInventoryId(itemId)) {
+      setDrafts((current) => {
+        const removed = current.find((draft) => draft.localId === itemId);
+
+        if (removed) {
+          URL.revokeObjectURL(removed.previewUrl);
+        }
+
+        return current.filter((draft) => draft.localId !== itemId);
+      });
+      return;
+    }
+
+    setBusy(true);
+
+    const result = await removeInventoryItem(api, lease.id, itemId);
 
     if (result.status !== "ok") {
       setError(entryErrorMessage(result.code));
@@ -104,7 +156,7 @@ export function EntryPage({
       return;
     }
 
-    setItems((current) => [...current, result.item]);
+    setItems((current) => current.filter((item) => item.id !== itemId));
     setBusy(false);
   }
 
@@ -113,6 +165,26 @@ export function EntryPage({
     setError(null);
 
     try {
+      const pendingDrafts = [...drafts];
+
+      for (const draft of pendingDrafts) {
+        const uploaded = await uploadInventoryPhoto(api, lease.id, {
+          space: draft.space,
+          note: draft.note,
+          file: draft.file,
+        });
+
+        if (uploaded.status !== "ok") {
+          setError(entryErrorMessage(uploaded.code));
+          setBusy(false);
+          return;
+        }
+
+        URL.revokeObjectURL(draft.previewUrl);
+        setItems((current) => [...current, uploaded.item]);
+        setDrafts((current) => current.filter((item) => item.localId !== draft.localId));
+      }
+
       const result = await deliverKeys(api, lease.id);
 
       if (result.status !== "ok") {
@@ -180,10 +252,11 @@ export function EntryPage({
         <HostEntryScreen
           lease={lease}
           phase="host_waiting"
-          items={items}
+          items={hostItems}
           busy={busy}
           error={error}
           onAddItem={handleAddItem}
+          onRemoveItem={handleRemoveItem}
           onRegisterDelivery={handleRegisterDelivery}
         />
       );
@@ -193,10 +266,11 @@ export function EntryPage({
       <HostEntryScreen
         lease={lease}
         phase={phase}
-        items={items}
+        items={hostItems}
         busy={busy}
         error={error}
         onAddItem={handleAddItem}
+        onRemoveItem={handleRemoveItem}
         onRegisterDelivery={handleRegisterDelivery}
       />
     );

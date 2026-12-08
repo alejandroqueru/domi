@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { TrashIcon } from "@/components/ui/stroke-icons";
 import type { InventoryItemView } from "@/lib/entry/entry-types";
 
 type InventoryCardProps = {
@@ -7,6 +8,8 @@ type InventoryCardProps = {
   editable?: boolean;
   addLabel?: string;
   onAddClick?: () => void;
+  onRemoveItem?: ((itemId: string) => void) | undefined;
+  removeBusy?: boolean | undefined;
   intro?: string;
 };
 
@@ -16,6 +19,8 @@ export function InventoryCard({
   editable = false,
   addLabel = "Agregar elemento +",
   onAddClick,
+  onRemoveItem,
+  removeBusy = false,
   intro,
 }: InventoryCardProps) {
   return (
@@ -39,7 +44,17 @@ export function InventoryCard({
               <p className="font-sans text-base font-semibold text-forest">{item.space}</p>
               {item.note ? <p className="mt-0.5 font-sans text-sm text-muted">{item.note}</p> : null}
             </div>
-            {item.note ? (
+            {editable && onRemoveItem ? (
+              <button
+                type="button"
+                disabled={removeBusy}
+                onClick={() => onRemoveItem(item.id)}
+                aria-label={`Quitar ${item.space}`}
+                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-muted hover:border-[#e8b4b4] hover:bg-[#fde8e8] hover:text-[#8b1e1e] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <TrashIcon className="size-6" />
+              </button>
+            ) : item.note ? (
               <span className="rounded-full bg-[#e6f1e8] px-2.5 py-1 font-sans text-xs font-semibold text-forest">
                 Registrado
               </span>
