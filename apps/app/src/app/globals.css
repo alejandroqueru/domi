@@ -51,6 +51,72 @@
     @apply bg-mist font-sans text-forest antialiased;
   }
 
+  html.dark {
+    color-scheme: dark;
+    --color-mist: #0b1612;
+    --color-line: #2c4036;
+    --color-muted: #9db5aa;
+    --color-sage: #7a9588;
+    --color-signature: #88d498;
+  }
+
+  html.dark body {
+    background-color: var(--color-mist);
+    color: #e6f2eb;
+  }
+
+  html.dark .bg-white {
+    background-color: #152820;
+  }
+
+  html.dark .bg-mist {
+    background-color: #0b1612;
+  }
+
+  html.dark .bg-\[\#ebf2ee\],
+  html.dark .bg-\[\#eaf2ed\],
+  html.dark .bg-\[\#e3f3e9\],
+  html.dark .bg-\[\#d2f4e5\] {
+    background-color: #1c3228;
+  }
+
+  html.dark .text-forest {
+    color: #e6f2eb;
+  }
+
+  html.dark .bg-lime.text-forest,
+  html.dark .bg-\[\#88d498\].text-forest,
+  html.dark .btn.bg-lime,
+  html.dark a.btn.bg-lime,
+  html.dark .btn.bg-\[\#88d498\],
+  html.dark a.btn.bg-\[\#88d498\] {
+    color: #0a3324;
+  }
+
+  html.dark .text-muted {
+    color: #9db5aa;
+  }
+
+  html.dark .border-line {
+    border-color: #2c4036;
+  }
+
+  html.dark .bg-forest {
+    background-color: #0a3324;
+  }
+
+  html.dark .btn.bg-forest,
+  html.dark a.btn.bg-forest {
+    color: #ffffff;
+  }
+
+  html.dark .input,
+  html.dark .textarea {
+    background-color: #152820;
+    border-color: #2c4036;
+    color: #e6f2eb;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

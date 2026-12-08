@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Source_Code_Pro, Wix_Madefor_Display } from "next/font/google";
 import type { ReactNode } from "react";
+import { ThemeBoot } from "@/components/theme/theme-boot";
 import { APP_NAME } from "@/lib/app-name";
 import "./globals.css";
+
+const themeBootScript = `(function(){try{var t=localStorage.getItem("fidu_theme");if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}})();`;
 
 const display = Wix_Madefor_Display({
   subsets: ["latin"],
@@ -29,7 +32,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es-CR" data-theme="fidu" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
+      <body>
+        <ThemeBoot />
+        {children}
+      </body>
     </html>
   );
 }

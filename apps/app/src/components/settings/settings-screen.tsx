@@ -3,13 +3,21 @@
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
 import type { AccountRole } from "@/lib/auth/create-account";
+import type { ThemePreference } from "@/lib/theme/preference";
 
 type SettingsScreenProps = {
   preferredRole: AccountRole;
   onPreferredRoleChange: (role: AccountRole) => void;
+  theme: ThemePreference;
+  onThemeChange: (theme: ThemePreference) => void;
 };
 
-export function SettingsScreen({ preferredRole, onPreferredRoleChange }: SettingsScreenProps) {
+export function SettingsScreen({
+  preferredRole,
+  onPreferredRoleChange,
+  theme,
+  onThemeChange,
+}: SettingsScreenProps) {
   return (
     <AppShell active="settings">
       <div className="flex max-w-3xl flex-col gap-5">
@@ -19,7 +27,7 @@ export function SettingsScreen({ preferredRole, onPreferredRoleChange }: Setting
             Su cuenta
           </h1>
           <p className="font-sans text-base leading-[22px] text-muted">
-            Perfil, rol preferido y preferencias de esta demo.
+            Perfil, apariencia y preferencias de esta demo.
           </p>
         </header>
 
@@ -42,18 +50,37 @@ export function SettingsScreen({ preferredRole, onPreferredRoleChange }: Setting
         </section>
 
         <section className="rounded-[24px] border border-line bg-white p-6">
+          <h2 className="font-display text-lg font-semibold text-forest">Apariencia</h2>
+          <p className="mt-2 font-sans text-sm text-muted">
+            Elija el tema de la interfaz. Se guarda en este navegador.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <ChoiceButton
+              label="Claro"
+              active={theme === "light"}
+              onClick={() => onThemeChange("light")}
+            />
+            <ChoiceButton
+              label="Oscuro"
+              active={theme === "dark"}
+              onClick={() => onThemeChange("dark")}
+            />
+          </div>
+        </section>
+
+        <section className="rounded-[24px] border border-line bg-white p-6">
           <h2 className="font-display text-lg font-semibold text-forest">Rol preferido</h2>
           <p className="mt-2 font-sans text-sm text-muted">
             En la demo esto solo cambia la navegación. Una misma persona puede ser inquilino y
             arrendador.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <RoleButton
+            <ChoiceButton
               label="Inquilino"
               active={preferredRole === "tenant"}
               onClick={() => onPreferredRoleChange("tenant")}
             />
-            <RoleButton
+            <ChoiceButton
               label="Arrendador"
               active={preferredRole === "host"}
               onClick={() => onPreferredRoleChange("host")}
@@ -90,7 +117,7 @@ export function SettingsScreen({ preferredRole, onPreferredRoleChange }: Setting
           </p>
           <button
             type="button"
-            className="btn mt-4 h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest"
+            className="btn mt-4 h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest disabled:border-line disabled:bg-mist disabled:text-muted"
             disabled
             title="Disponible al conectar la sesión real"
           >
@@ -102,7 +129,7 @@ export function SettingsScreen({ preferredRole, onPreferredRoleChange }: Setting
   );
 }
 
-function RoleButton({
+function ChoiceButton({
   label,
   active,
   onClick,
