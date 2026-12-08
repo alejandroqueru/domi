@@ -105,8 +105,23 @@ html.dark {
   --color-base-content: #e6f2eb;
 }
 
-html.dark .bg-white {
+html.dark .bg-white,
+html.dark .bg-white\/70,
+html.dark .bg-white\/80,
+html.dark .bg-white\/95,
+html.dark .hover\:bg-white:hover {
   background-color: #152820 !important;
+}
+
+html.dark .bg-white\/5,
+html.dark .bg-white\/10,
+html.dark .bg-white\/15 {
+  background-color: rgb(255 255 255 / 0.08) !important;
+}
+
+html.dark .bg-mist\/50,
+html.dark .bg-mist\/60 {
+  background-color: rgb(21 40 32 / 0.85) !important;
 }
 
 html.dark .text-white {
@@ -133,15 +148,28 @@ html.dark .bg-\[\#ebf2ee\],
 html.dark .bg-\[\#eaf2ed\],
 html.dark .bg-\[\#e3f3e9\],
 html.dark .bg-\[\#d2f4e5\],
-html.dark .bg-\[\#124734\] {
+html.dark .bg-\[\#e2ebe6\],
+html.dark .bg-\[\#d6e3dd\] {
   background-color: #1c3228 !important;
 }
 
+html.dark .border-\[\#d6e3dd\],
+html.dark .border-\[\#d5e2da\],
+html.dark .border-\[\#cbd6d0\] {
+  border-color: #2c4036 !important;
+}
+
+html.dark .bg-\[\#124734\] {
+  background-color: #124734 !important;
+}
+
 html.dark .input,
-html.dark .textarea {
-  background-color: #152820;
-  border-color: #2c4036;
-  color: #e6f2eb;
+html.dark .textarea,
+html.dark .input-bordered,
+html.dark .textarea-bordered {
+  background-color: #152820 !important;
+  border-color: #2c4036 !important;
+  color: #e6f2eb !important;
 }
 
 @layer utilities {

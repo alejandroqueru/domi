@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreateAccountForm } from "@/components/auth/create-account-form";
 import { CreateAccountPreview } from "@/components/auth/create-account-preview";
-import { FiduWordmark } from "@/components/brand/fidu-wordmark";
+import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 import { DEMO_UI_ONLY } from "@/lib/demo/flags";
 import { saveProfileDraft } from "@/lib/auth/preferred-role";
 import { sendCavosCode } from "@/lib/wallets/cavos";
@@ -16,7 +16,7 @@ export function CreateAccountScreen() {
     <main className="flex min-h-screen flex-col bg-mist px-6 sm:px-10 lg:px-20">
       <header className="flex h-20 items-center justify-between">
         <Link href="/" aria-label="Fidu">
-          <FiduWordmark variant="dark" />
+          <ThemedWordmark />
         </Link>
         <div className="flex items-center gap-4">
           <span className="hidden font-mono text-xs font-medium tracking-[0.65px] text-signature sm:inline">

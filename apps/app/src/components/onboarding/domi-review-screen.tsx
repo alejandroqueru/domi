@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FiduWordmark } from "@/components/brand/fidu-wordmark";
+import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 
 export function DomiReviewScreen() {
   return (
     <div className="min-h-screen bg-mist px-4 py-8 sm:px-8">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <FiduWordmark variant="dark" />
+        <ThemedWordmark />
         <header className="animate-rise flex flex-col gap-1.5">
           <p className="font-mono text-xs font-medium tracking-[0.65px] text-signature">
             CONFIGURACIÓN / DOMI

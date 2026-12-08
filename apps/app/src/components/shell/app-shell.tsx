@@ -3,12 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { FiduWordmark } from "@/components/brand/fidu-wordmark";
+import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 import { NavIcon } from "@/components/shell/nav-icon";
 import { navItemsForRole, type ShellNavId } from "@/components/shell/nav-items";
 import type { AccountRole } from "@/lib/auth/create-account";
 import { readPreferredRole } from "@/lib/auth/preferred-role";
-import { readThemePreference, type ThemePreference } from "@/lib/theme/preference";
 
 type AppShellProps = {
   active: ShellNavId;
@@ -17,32 +16,19 @@ type AppShellProps = {
 
 export function AppShell({ active, children }: AppShellProps) {
   const [role, setRole] = useState<AccountRole | null>(null);
-  const [theme, setTheme] = useState<ThemePreference>("light");
 
   useEffect(() => {
     setRole(readPreferredRole());
-    setTheme(readThemePreference());
-
-    const observer = new MutationObserver(() => {
-      setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
-    });
-
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-
-    return () => {
-      observer.disconnect();
-    };
   }, []);
 
   const items = navItemsForRole(role);
-  const wordmarkVariant = theme === "dark" ? "light" : "dark";
 
   return (
     <div className="flex min-h-screen bg-mist">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white px-6 py-6 lg:flex">
         <div className="flex flex-col gap-8">
           <Link href="/hub" aria-label="Fidu">
-            <FiduWordmark variant={wordmarkVariant} />
+            <ThemedWordmark />
           </Link>
           <nav className="flex flex-col gap-1">
             {items.map((item) => {
@@ -85,7 +71,7 @@ export function AppShell({ active, children }: AppShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
           <Link href="/hub" aria-label="Fidu">
-            <FiduWordmark variant={wordmarkVariant} />
+            <ThemedWordmark />
           </Link>
           <span className="rounded-full bg-mist px-3 py-1 font-mono text-[11px] text-muted">Demo</span>
         </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FiduWordmark } from "@/components/brand/fidu-wordmark";
+import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 
 const OPTIONS = [
   {
@@ -28,7 +28,7 @@ export function PaymentPreferencesScreen() {
   return (
     <div className="min-h-screen bg-mist px-4 py-8 sm:px-8">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <FiduWordmark variant="dark" />
+        <ThemedWordmark />
         <header className="animate-rise flex flex-col gap-1.5">
           <p className="font-mono text-xs font-medium tracking-[0.65px] text-signature">
             CONFIGURACIÓN / PAGOS
@@ -52,7 +52,9 @@ export function PaymentPreferencesScreen() {
                 onClick={() => setSelected(option.id)}
                 className={[
                   "rounded-[20px] border p-5 text-left transition-colors",
-                  active ? "border-signature bg-white" : "border-line bg-white/70 hover:bg-white",
+                  active
+                    ? "border-signature bg-white"
+                    : "border-line bg-white hover:border-signature/40 hover:bg-mist",
                 ].join(" ")}
               >
                 <p className="font-sans text-sm font-semibold text-forest">{option.title}</p>
