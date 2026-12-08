@@ -60,7 +60,11 @@ export function createAuthRoutes(deps: AppDeps) {
       return context.json(user);
     })
     .post("/logout", (context) => {
-      deleteCookie(context, SESSION_COOKIE, { path: "/" });
+      deleteCookie(context, SESSION_COOKIE, {
+        path: "/",
+        secure: true,
+        sameSite: "Lax",
+      });
 
       return context.json({ status: "signed_out" });
     })
