@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import { PropertyCard } from "@/components/hub/property-card";
 import { PropertyListRow } from "@/components/hub/property-list-row";
@@ -75,19 +74,17 @@ export function HubScreen() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <label className="relative block w-full max-w-md">
               <span className="sr-only">Buscar ubicación</span>
-              <Image
-                src="/figma/shell/icon-search.svg"
-                alt=""
-                width={16}
-                height={16}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
-              />
+              <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-muted" aria-hidden>
+                <svg viewBox="0 0 16 16" className="size-4" fill="currentColor">
+                  <path d="M6.333 2a4.333 4.333 0 1 0 2.733 7.7L13.067 14 14 13.067 9.8 8.867A4.333 4.333 0 0 0 6.333 2Zm0 1.333a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z" />
+                </svg>
+              </span>
               <input
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Busque Escazú, Santa Ana, Tamarindo, Heredia…"
-                className="input input-bordered h-[42px] w-full rounded-full border-line bg-white pl-11 pr-4 font-sans text-sm text-forest"
+                className="input input-bordered h-[42px] w-full rounded-full border-line bg-white pl-11 pr-4 font-sans text-sm text-forest [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-cancel-button]:appearance-none"
               />
             </label>
 
