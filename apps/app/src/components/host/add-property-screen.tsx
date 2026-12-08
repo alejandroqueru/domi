@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
+import { PropertyPhotoThumbnails } from "@/components/host/property-photo-thumbnails";
 import { AppShell } from "@/components/shell/app-shell";
 
 export type AddPropertyDraft = {
@@ -18,10 +19,17 @@ export type AddPropertyDraft = {
 
 type AddPropertyScreenProps = {
   initial?: Partial<AddPropertyDraft>;
-  onContinue: (draft: AddPropertyDraft) => void;
+  initialPhotos?: File[];
+  onContinue: (draft: AddPropertyDraft, photos: File[]) => void;
 };
 
-export function AddPropertyScreen({ initial, onContinue }: AddPropertyScreenProps) {
+const MAX_PROPERTY_PHOTOS = 10;
+
+export function AddPropertyScreen({
+  initial,
+  initialPhotos = [],
+  onContinue,
+}: AddPropertyScreenProps) {
   const [name, setName] = useState(initial?.name ?? "");
   const [district, setDistrict] = useState(initial?.district ?? "");
   const [canton, setCanton] = useState(initial?.canton ?? "");
@@ -35,6 +43,9 @@ export function AddPropertyScreen({ initial, onContinue }: AddPropertyScreenProp
   const [bedrooms, setBedrooms] = useState(String(initial?.bedrooms ?? 2));
   const [bathrooms, setBathrooms] = useState(String(initial?.bathrooms ?? 1));
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [photos, setPhotos] = useState<File[]>(initialPhotos);
+  const photosInputId = useId();
+  const photosInputRef = useRef<HTMLInputElement>(null);
 
   const monthlyRentDollars = Number(monthlyRent);
   const depositDollars = deposit === "" ? monthlyRentDollars : Number(deposit);
@@ -69,17 +80,20 @@ export function AddPropertyScreen({ initial, onContinue }: AddPropertyScreenProp
               return;
             }
 
-            onContinue({
-              name: name.trim(),
-              district: district.trim(),
-              canton: canton.trim(),
-              province: province.trim() || "San José",
-              monthlyRentDollars,
-              depositDollars: Number.isFinite(depositDollars) ? depositDollars : monthlyRentDollars,
-              bedrooms: Number(bedrooms) || 1,
-              bathrooms: Number(bathrooms) || 1,
-              description: description.trim(),
-            });
+            onContinue(
+              {
+                name: name.trim(),
+                district: district.trim(),
+                canton: canton.trim(),
+                province: province.trim() || "San José",
+                monthlyRentDollars,
+                depositDollars: Number.isFinite(depositDollars) ? depositDollars : monthlyRentDollars,
+                bedrooms: Number(bedrooms) || 1,
+                bathrooms: Number(bathrooms) || 1,
+                description: description.trim(),
+              },
+              photos,
+            );
           }}
         >
           <Field label="Nombre de la vivienda" value={name} onChange={setName} />
@@ -110,9 +124,49 @@ export function AddPropertyScreen({ initial, onContinue }: AddPropertyScreenProp
               className="textarea textarea-bordered rounded-xl border border-line bg-white font-normal leading-6"
             />
           </label>
-          <p className="font-sans text-xs text-muted">
-            Podrá agregar fotos de la vivienda en un siguiente paso.
-          </p>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
+              <label htmlFor={photosInputId} className="font-sans text-sm font-semibold text-forest">
+                Fotos de la vivienda
+              </label>
+              <input
+                id={photosInputId}
+                ref={photosInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/heic"
+                multiple
+                className="sr-only"
+                onChange={(event) => {
+                  const selected = Array.from(event.target.files ?? []);
+                  const next = [...photos, ...selected].slice(0, MAX_PROPERTY_PHOTOS);
+
+                  setPhotos(next);
+                  event.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                disabled={photos.length >= MAX_PROPERTY_PHOTOS}
+                onClick={() => {
+                  photosInputRef.current?.click();
+                }}
+                className="btn h-11 min-h-0 w-fit rounded-full border border-line bg-mist px-5 font-sans text-sm font-semibold text-forest hover:bg-white disabled:opacity-50"
+              >
+                {photos.length === 0 ? "Agregar fotos" : "Agregar más fotos"}
+              </button>
+              <p className="font-sans text-xs text-muted">
+                {photos.length === 0
+                  ? `Puede agregar hasta ${MAX_PROPERTY_PHOTOS} fotos. El inquilino las verá en la invitación.`
+                  : `${photos.length} de ${MAX_PROPERTY_PHOTOS} fotos seleccionadas`}
+              </p>
+            </div>
+            <PropertyPhotoThumbnails
+              photos={photos}
+              onRemove={(index) => {
+                setPhotos(photos.filter((_, photoIndex) => photoIndex !== index));
+              }}
+            />
+          </div>
           <div className="flex flex-wrap gap-3">
             <button
               type="submit"

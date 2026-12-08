@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { AppShell } from "@/components/shell/app-shell";
 import type { AddPropertyDraft } from "@/components/host/add-property-screen";
+import { PropertyPhotoThumbnails } from "@/components/host/property-photo-thumbnails";
+import { AppShell } from "@/components/shell/app-shell";
 import { formatDollars } from "@/lib/money/format";
 
 type AddPropertyReviewScreenProps = {
   draft: AddPropertyDraft;
+  photos?: File[];
   onPublish: () => Promise<void>;
   busy?: boolean;
   error?: string | null;
@@ -14,6 +16,7 @@ type AddPropertyReviewScreenProps = {
 
 export function AddPropertyReviewScreen({
   draft,
+  photos = [],
   onPublish,
   busy = false,
   error = null,
@@ -43,7 +46,16 @@ export function AddPropertyReviewScreen({
             <Row label="Depósito" value={formatDollars(draft.depositDollars)} />
             <Row label="Habitaciones" value={String(draft.bedrooms)} />
             <Row label="Baños" value={String(draft.bathrooms)} />
+            <Row
+              label="Fotos"
+              value={photos.length === 0 ? "Sin fotos" : `${photos.length} foto${photos.length === 1 ? "" : "s"}`}
+            />
           </dl>
+          {photos.length > 0 ? (
+            <div className="mt-4">
+              <PropertyPhotoThumbnails photos={photos} />
+            </div>
+          ) : null}
           {draft.description ? (
             <p className="mt-5 font-sans text-sm leading-6 text-muted">{draft.description}</p>
           ) : null}

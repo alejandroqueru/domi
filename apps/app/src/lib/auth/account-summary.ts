@@ -14,6 +14,8 @@ type ProfileFields = {
   role: AccountRole | null;
 };
 
+const CACHE_KEY = "fidu_account_summary";
+
 export function profileToAccountSummary(profile: ProfileFields): AccountSummary {
   const displayName = [profile.firstName, profile.lastNames]
     .map((part) => part?.trim() ?? "")
@@ -27,20 +29,43 @@ export function profileToAccountSummary(profile: ProfileFields): AccountSummary 
   };
 }
 
-export async function fetchAccountSummary(api: DomiClient): Promise<AccountSummary | null> {
-  const session = await api.auth.me.$get();
+export function readCachedAccountSummary(): AccountSummary | null {
+  const raw = window.sessionStorage.getItem(CACHE_KEY);
 
-  if (session.status === 401) {
+  if (!raw) {
     return null;
   }
 
-  if (!session.ok) {
-    throw new Error("session_unavailable");
+  try {
+    const parsed = JSON.parse(raw) as AccountSummary;
+
+    if (
+      typeof parsed.displayName === "string" &&
+      (parsed.email === null || typeof parsed.email === "string") &&
+      (parsed.role === null || parsed.role === "host" || parsed.role === "tenant")
+    ) {
+      return parsed;
+    }
+  } catch {
+    return null;
   }
 
+  return null;
+}
+
+export function writeCachedAccountSummary(summary: AccountSummary): void {
+  window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(summary));
+}
+
+export function clearCachedAccountSummary(): void {
+  window.sessionStorage.removeItem(CACHE_KEY);
+}
+
+export async function fetchAccountSummary(api: DomiClient): Promise<AccountSummary | null> {
   const profileResponse = await api.users.me.$get();
 
   if (profileResponse.status === 401) {
+    clearCachedAccountSummary();
     return null;
   }
 
@@ -49,11 +74,14 @@ export async function fetchAccountSummary(api: DomiClient): Promise<AccountSumma
   }
 
   const profile = await profileResponse.json();
-
-  return profileToAccountSummary({
+  const summary = profileToAccountSummary({
     firstName: profile.firstName,
     lastNames: profile.lastNames,
     email: profile.email,
     role: profile.role === "host" || profile.role === "tenant" ? profile.role : null,
   });
+
+  writeCachedAccountSummary(summary);
+
+  return summary;
 }

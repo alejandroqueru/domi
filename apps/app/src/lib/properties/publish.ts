@@ -13,8 +13,24 @@ function defaultLeaseWindow(now: Date): { startDate: string; endDate: string } {
   return { startDate: isoDateUtc(start), endDate: isoDateUtc(end) };
 }
 
+async function uploadPropertyPhotos(propertyId: string, photos: File[]): Promise<void> {
+  for (const file of photos) {
+    const response = await api.properties[":id"].photos.$post({
+      param: { id: propertyId },
+      form: { file },
+    });
+
+    if (!response.ok) {
+      const body = await response.json();
+
+      throw new Error("error" in body ? String(body.error) : "property_photo_upload_failed");
+    }
+  }
+}
+
 export async function publishPropertyDraft(
   draft: AddPropertyDraft,
+  photos: File[] = [],
   now: Date = new Date(),
 ): Promise<{ propertyId: string; leaseId: string }> {
   const propertyResponse = await api.properties.$post({
@@ -29,10 +45,14 @@ export async function publishPropertyDraft(
 
   if (!propertyResponse.ok) {
     const body = await propertyResponse.json();
+
     throw new Error("error" in body ? String(body.error) : "property_create_failed");
   }
 
   const property = await propertyResponse.json();
+
+  await uploadPropertyPhotos(property.id, photos);
+
   const window = defaultLeaseWindow(now);
 
   const leaseResponse = await api.leases.$post({
@@ -49,6 +69,7 @@ export async function publishPropertyDraft(
 
   if (!leaseResponse.ok) {
     const body = await leaseResponse.json();
+
     throw new Error("error" in body ? String(body.error) : "lease_create_failed");
   }
 

@@ -24,6 +24,14 @@ describe("clearAuthClientState", () => {
         email: "ana@correo.com",
       }),
     );
+    window.sessionStorage.setItem(
+      "fidu_account_summary",
+      JSON.stringify({
+        displayName: "Ana Mora",
+        email: "ana@correo.com",
+        role: "host",
+      }),
+    );
     window.sessionStorage.setItem("domi.auth.walletMethod", "cavos");
 
     const { clearAuthClientState } = await import("@/lib/auth/clear-auth-client-state");
@@ -33,6 +41,7 @@ describe("clearAuthClientState", () => {
     expect(clearStoredIdentity).toHaveBeenCalledOnce();
     expect(window.sessionStorage.getItem("fidu_preferred_role")).toBeNull();
     expect(window.sessionStorage.getItem("fidu_profile_draft")).toBeNull();
+    expect(window.sessionStorage.getItem("fidu_account_summary")).toBeNull();
     expect(window.sessionStorage.getItem("domi.auth.walletMethod")).toBeNull();
   });
 });

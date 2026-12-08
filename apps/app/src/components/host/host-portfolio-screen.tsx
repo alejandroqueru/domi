@@ -65,7 +65,7 @@ export function HostPortfolioScreen({ listings }: HostPortfolioScreenProps) {
               ARRENDADOR / PORTAFOLIO
             </p>
             <h1 className="font-display text-[35px] font-semibold leading-[43px] tracking-[-1.3px] text-forest">
-              Su portafolio
+              Portafolio
             </h1>
             <p className="font-sans text-base leading-[22px] text-muted">
               {listings.length} viviendas · depósitos y rentas en un solo lugar

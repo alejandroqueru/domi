@@ -1,4 +1,5 @@
 import type { AddPropertyDraft } from "@/components/host/add-property-screen";
+import { clearPropertyDraftPhotos } from "@/lib/properties/draft-photos";
 
 const STORAGE_KEY = "fidu_property_draft";
 
@@ -35,4 +36,5 @@ export function readPropertyDraft(): AddPropertyDraft | null {
 
 export function clearPropertyDraft(): void {
   window.sessionStorage.removeItem(STORAGE_KEY);
+  clearPropertyDraftPhotos();
 }

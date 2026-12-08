@@ -3,10 +3,18 @@ import type { AddPropertyDraft } from "@/components/host/add-property-screen";
 
 const postProperty = vi.fn();
 const postLease = vi.fn();
+const postPhoto = vi.fn();
 
 vi.mock("@/lib/api", () => ({
   api: {
-    properties: { $post: (...args: unknown[]) => postProperty(...args) },
+    properties: {
+      $post: (...args: unknown[]) => postProperty(...args),
+      ":id": {
+        photos: {
+          $post: (...args: unknown[]) => postPhoto(...args),
+        },
+      },
+    },
     leases: { $post: (...args: unknown[]) => postLease(...args) },
   },
 }));
@@ -29,6 +37,7 @@ describe("publishPropertyDraft", () => {
   beforeEach(() => {
     postProperty.mockReset();
     postLease.mockReset();
+    postPhoto.mockReset();
   });
 
   test("creates the property and a one-year USDC lease", async () => {
@@ -43,7 +52,7 @@ describe("publishPropertyDraft", () => {
       json: async () => ({ id: "lease-1" }),
     });
 
-    const result = await publishPropertyDraft(draft, new Date("2026-03-01T12:00:00.000Z"));
+    const result = await publishPropertyDraft(draft, [], new Date("2026-03-01T12:00:00.000Z"));
 
     expect(postProperty).toHaveBeenCalledWith({
       json: {
@@ -54,6 +63,7 @@ describe("publishPropertyDraft", () => {
         addressLine: null,
       },
     });
+    expect(postPhoto).not.toHaveBeenCalled();
     expect(postLease).toHaveBeenCalledWith({
       json: {
         propertyId: "prop-1",
@@ -66,5 +76,33 @@ describe("publishPropertyDraft", () => {
       },
     });
     expect(result).toEqual({ propertyId: "prop-1", leaseId: "lease-1" });
+  });
+
+  test("uploads property photos before creating the lease", async () => {
+    const photo = new File(["fachada"], "fachada.jpg", { type: "image/jpeg" });
+
+    postProperty.mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: "prop-1" }),
+    });
+    postPhoto.mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: "photo-1" }),
+    });
+    postLease.mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: "lease-1" }),
+    });
+
+    await publishPropertyDraft(draft, [photo], new Date("2026-03-01T12:00:00.000Z"));
+
+    expect(postPhoto).toHaveBeenCalledWith({
+      param: { id: "prop-1" },
+      form: { file: photo },
+    });
+    expect(postLease).toHaveBeenCalled();
   });
 });

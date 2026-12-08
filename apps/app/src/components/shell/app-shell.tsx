@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { ThemedWordmark } from "@/components/brand/themed-wordmark";
 import { NavIcon } from "@/components/shell/nav-icon";
 import { navItemsForRole, type ShellNavId } from "@/components/shell/nav-items";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import type { AccountRole } from "@/lib/auth/create-account";
-import { fetchAccountSummary } from "@/lib/auth/account-summary";
+import { fetchAccountSummary, readCachedAccountSummary } from "@/lib/auth/account-summary";
 import { readPreferredRole, savePreferredRole } from "@/lib/auth/preferred-role";
 
 type AppShellProps = {
@@ -20,6 +20,22 @@ export function AppShell({ active, children }: AppShellProps) {
   const [role, setRole] = useState<AccountRole | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [profileLoading, setProfileLoading] = useState(true);
+
+  useLayoutEffect(() => {
+    const cached = readCachedAccountSummary();
+    const preferred = readPreferredRole();
+
+    if (cached) {
+      setDisplayName(cached.displayName);
+      setRole(cached.role ?? preferred);
+      setProfileLoading(false);
+      return;
+    }
+
+    if (preferred) {
+      setRole(preferred);
+    }
+  }, []);
 
   useEffect(() => {
     void fetchAccountSummary(api)

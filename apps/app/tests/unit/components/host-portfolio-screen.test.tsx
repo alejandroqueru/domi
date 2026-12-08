@@ -24,7 +24,7 @@ describe("HostPortfolioScreen", () => {
   test("lists host properties and the add-property action", () => {
     render(<HostPortfolioScreen listings={[sampleListing]} />);
 
-    expect(screen.getByRole("heading", { name: "Su portafolio" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Portafolio" })).toBeInTheDocument();
     expect(screen.getByText("Casa Los Laureles")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Agregar vivienda" })).toHaveAttribute(
       "href",

@@ -8,16 +8,19 @@ import type { AddPropertyDraft } from "@/components/host/add-property-screen";
 import { AppShell } from "@/components/shell/app-shell";
 import { authErrorMessage } from "@/lib/auth/messages";
 import { clearPropertyDraft, readPropertyDraft } from "@/lib/properties/draft";
+import { readPropertyDraftPhotos } from "@/lib/properties/draft-photos";
 import { publishPropertyDraft } from "@/lib/properties/publish";
 
 export function AddPropertyReviewPage() {
   const router = useRouter();
   const [draft, setDraft] = useState<AddPropertyDraft | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setDraft(readPropertyDraft());
+    setPhotos(readPropertyDraftPhotos());
   }, []);
 
   if (!draft) {
@@ -42,6 +45,7 @@ export function AddPropertyReviewPage() {
   return (
     <AddPropertyReviewScreen
       draft={draft}
+      photos={photos}
       busy={busy}
       error={error}
       onPublish={async () => {
@@ -49,7 +53,7 @@ export function AddPropertyReviewPage() {
         setError(null);
 
         try {
-          await publishPropertyDraft(draft);
+          await publishPropertyDraft(draft, photos);
           clearPropertyDraft();
           router.push("/arrendador");
           router.refresh();

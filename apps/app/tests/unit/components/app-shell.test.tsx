@@ -2,9 +2,11 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const fetchAccountSummary = vi.fn();
+const readCachedAccountSummary = vi.fn(() => null);
 
 vi.mock("@/lib/auth/account-summary", () => ({
   fetchAccountSummary,
+  readCachedAccountSummary,
 }));
 
 vi.mock("@/lib/api", () => ({
@@ -16,6 +18,8 @@ describe("AppShell", () => {
     window.sessionStorage.clear();
     fetchAccountSummary.mockReset();
     fetchAccountSummary.mockResolvedValue(null);
+    readCachedAccountSummary.mockReset();
+    readCachedAccountSummary.mockReturnValue(null);
   });
 
   test("exposes the same destinations in desktop and mobile navigation", async () => {
@@ -69,5 +73,22 @@ describe("AppShell", () => {
 
     expect(screen.getAllByText("Arrendador").length).toBeGreaterThan(0);
     expect(screen.queryByLabelText("Cargando su cuenta")).not.toBeInTheDocument();
+  });
+
+  test("shows host navigation from the preferred role before the profile loads", async () => {
+    window.sessionStorage.setItem("fidu_preferred_role", "host");
+    fetchAccountSummary.mockReturnValue(new Promise(() => undefined));
+
+    const { AppShell } = await import("@/components/shell/app-shell");
+
+    render(
+      <AppShell active="portfolio">
+        <p>Contenido</p>
+      </AppShell>,
+    );
+
+    const desktopNav = screen.getByRole("navigation", { name: "Principal" });
+
+    expect(within(desktopNav).getByRole("link", { name: "Arrendador" })).toBeInTheDocument();
   });
 });
