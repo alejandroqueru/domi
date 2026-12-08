@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Closing } from "@/components/closing";
 import { Faq } from "@/components/faq";
 import { Features } from "@/components/features";
 import { Hero } from "@/components/hero";
@@ -27,6 +28,7 @@ export function Landing() {
           <Protections />
           <LeaseFlow />
           <Faq />
+          <Closing />
         </main>
       </div>
     </div>
