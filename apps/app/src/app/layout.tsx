@@ -31,7 +31,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-CR" data-theme="fidu" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="es-CR"
+      data-theme="fidu"
+      suppressHydrationWarning
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>

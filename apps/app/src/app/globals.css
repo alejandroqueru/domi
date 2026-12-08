@@ -76,6 +76,19 @@
     @apply bg-mist font-sans text-forest antialiased;
   }
 
+  .input,
+  .textarea,
+  .select,
+  .input-bordered,
+  .textarea-bordered,
+  .select-bordered {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-line);
+    background-color: var(--color-mist);
+    color: var(--color-forest);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -159,7 +172,7 @@ html.dark .bg-\[\#e3f5eb\],
 html.dark .bg-\[\#d2f4e5\],
 html.dark .bg-\[\#e2ebe6\],
 html.dark .bg-\[\#d6e3dd\] {
-  background-color: #1c3228 !important;
+  background-color: rgb(136 212 152 / 0.14) !important;
 }
 
 html.dark .border-\[\#d6e3dd\],
@@ -174,15 +187,20 @@ html.dark .bg-\[\#124734\] {
 
 html.dark .input,
 html.dark .textarea,
+html.dark .select,
 html.dark .input-bordered,
-html.dark .textarea-bordered {
-  background-color: #152820 !important;
-  border-color: #2c4036 !important;
+html.dark .textarea-bordered,
+html.dark .select-bordered {
+  background-color: #0b1612 !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: #3d5248 !important;
   color: #e6f2eb !important;
 }
 
 html.dark .input::placeholder,
-html.dark .textarea::placeholder {
+html.dark .textarea::placeholder,
+html.dark .select::placeholder {
   color: #9db5aa !important;
 }
 

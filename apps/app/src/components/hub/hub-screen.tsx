@@ -84,7 +84,7 @@ export function HubScreen() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Busque Escazú, Santa Ana, Tamarindo, Heredia…"
-                className="input input-bordered h-[42px] w-full rounded-full border-line bg-white pl-11 pr-4 font-sans text-sm text-forest [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-cancel-button]:appearance-none"
+                className="input input-bordered h-[42px] w-full rounded-full border border-line bg-white pl-11 pr-4 font-sans text-sm text-forest [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-cancel-button]:appearance-none"
               />
             </label>
 

@@ -107,7 +107,7 @@ export function AddPropertyScreen({ initial, onContinue }: AddPropertyScreenProp
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={4}
-              className="textarea textarea-bordered rounded-xl border-line bg-white font-normal leading-6"
+              className="textarea textarea-bordered rounded-xl border border-line bg-white font-normal leading-6"
             />
           </label>
           <p className="font-sans text-xs text-muted">
@@ -153,7 +153,7 @@ function Field({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="input input-bordered h-11 rounded-xl border-line bg-white font-normal"
+        className="input input-bordered h-11 rounded-xl border border-line bg-white font-normal"
       />
     </label>
   );

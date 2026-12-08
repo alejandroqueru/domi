@@ -59,7 +59,7 @@ export function RepairRequestScreen({ lease, onSubmit }: RepairRequestScreenProp
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              className="input input-bordered h-11 rounded-xl border-line bg-white font-normal"
+              className="input input-bordered h-11 rounded-xl border border-line bg-white font-normal"
             />
           </label>
 
@@ -69,7 +69,7 @@ export function RepairRequestScreen({ lease, onSubmit }: RepairRequestScreenProp
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={5}
-              className="textarea textarea-bordered rounded-xl border-line bg-white font-normal leading-6"
+              className="textarea textarea-bordered rounded-xl border border-line bg-white font-normal leading-6"
               placeholder="Describa el daño, cuándo lo notó y si afecta el uso de la vivienda."
             />
           </label>
@@ -81,7 +81,7 @@ export function RepairRequestScreen({ lease, onSubmit }: RepairRequestScreenProp
               min={0}
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
-              className="input input-bordered h-11 rounded-xl border-line bg-white font-normal"
+              className="input input-bordered h-11 rounded-xl border border-line bg-white font-normal"
             />
           </label>
 
