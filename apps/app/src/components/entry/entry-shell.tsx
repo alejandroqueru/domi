@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { BrandHomeLink } from "@/components/brand/brand-home-link";
 import { KeyIcon } from "@/components/ui/stroke-icons";
 import type { EntryStepView } from "@/lib/entry/entry-steps";
@@ -24,10 +24,13 @@ export function EntryShell({ roleLabel, steps, children }: EntryShellProps) {
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center gap-4 border-b border-line bg-white px-5 py-4 sm:px-[72px]">
+      <nav
+        aria-label="Progreso del ingreso"
+        className="flex w-full items-center justify-between gap-4 border-b border-line bg-white px-5 py-4 sm:px-[72px]"
+      >
         {steps.map((step, index) => (
-          <div key={step.id} className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex items-center gap-2.5">
+          <Fragment key={step.id}>
+            <div data-step={step.id} className="flex shrink-0 items-center gap-2.5">
               <span
                 className={[
                   "flex size-8 shrink-0 items-center justify-center rounded-full font-mono text-[13px] font-medium",
@@ -45,14 +48,15 @@ export function EntryShell({ roleLabel, steps, children }: EntryShellProps) {
             {index < steps.length - 1 ? (
               <div
                 className={[
-                  "hidden h-px min-w-4 flex-1 sm:block",
+                  "hidden h-px min-w-8 flex-1 sm:block",
                   step.state === "complete" ? "bg-signature" : "bg-line",
                 ].join(" ")}
+                aria-hidden
               />
             ) : null}
-          </div>
+          </Fragment>
         ))}
-      </div>
+      </nav>
 
       <main className="flex flex-1 flex-col bg-mist">{children}</main>
 
