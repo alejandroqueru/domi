@@ -26,6 +26,7 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     networkNow: () => TEST_NOW,
     testClock: null,
     ramps: null,
+    fundMockRamp: null,
     rampOrders: unavailable("rampOrders"),
     rampCurrency: "xlm",
     timeScale: "days",

@@ -13,7 +13,7 @@ import { createPropertyStore } from "../../../src/db/property-store";
 import { createTestClockStore } from "../../../src/db/test-clock-store";
 import { createUserStore } from "../../../src/db/user-store";
 import { createAppClock } from "../../../src/lib/app-clock";
-import type { Blockchain, RampService, User } from "../../../src/deps";
+import type { AppDeps, Blockchain, RampService, User } from "../../../src/deps";
 import { issueSessionToken, SESSION_COOKIE } from "../../../src/lib/auth/session";
 import type { FileUploader } from "../../../src/lib/supabase/evidence-storage";
 import { TEST_NOW, TEST_SESSION_SECRET, testDeps } from "../../support/deps";
@@ -22,7 +22,13 @@ import type { Transaction } from "./database";
 
 export const TEST_APP_URL = "https://domi.test";
 
-type AppOptions = { now?: () => Date; chain?: Blockchain; testMode?: boolean; ramps?: RampService };
+type AppOptions = {
+  now?: () => Date;
+  chain?: Blockchain;
+  testMode?: boolean;
+  ramps?: RampService;
+  fundMockRamp?: AppDeps["fundMockRamp"];
+};
 
 export function appOn(tx: Transaction, options: AppOptions = {}) {
   const uploads: Parameters<FileUploader>[0][] = [];
@@ -49,6 +55,7 @@ export function appOn(tx: Transaction, options: AppOptions = {}) {
       rent: createRentStore(tx),
       rampOrders: createRampOrderStore(tx),
       ramps: options.ramps ?? null,
+      fundMockRamp: options.fundMockRamp ?? null,
       chain: options.chain ?? fakeChain().chain,
       files: {
         upload: async (file) => {

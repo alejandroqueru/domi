@@ -1,3 +1,4 @@
+import { Keypair, Networks } from "@stellar/stellar-sdk";
 import type { AppDeps, RampService } from "./deps";
 import { createDatabase } from "./db/client";
 import { createClaimStore } from "./db/claim-store";
@@ -18,8 +19,11 @@ import { type Env, parseEnv } from "./env";
 import { createMockRamp, createMoonpayRamp } from "./lib/moonpay/moonpay-ramp";
 import { createAppClock } from "./lib/app-clock";
 import { createAccountSignersReader } from "./lib/stellar/account-signers";
+import { createMockRampFunder } from "./lib/stellar/mock-ramp-funding";
 import { createSupabaseUploader } from "./lib/supabase/uploader";
 import { createSupabaseUrlSigner } from "./lib/supabase/url-signer";
+
+const NETWORK_PASSPHRASES = { testnet: Networks.TESTNET, public: Networks.PUBLIC } as const;
 
 function rampsFor(env: Env): RampService | null {
   if (env.RAMPS_MOCK) {
@@ -73,6 +77,13 @@ export function productionDeps(source: Record<string, string | undefined>): AppD
     },
     chain: createBlockchain(env),
     ramps: rampsFor(env),
+    fundMockRamp: env.RAMPS_MOCK
+      ? createMockRampFunder({
+          horizonUrl: env.STELLAR_HORIZON_URL,
+          sponsor: Keypair.fromSecret(env.SPONSOR_SECRET_KEY),
+          networkPassphrase: NETWORK_PASSPHRASES[env.NEXT_PUBLIC_STELLAR_NETWORK],
+        })
+      : null,
     rampOrders: createRampOrderStore(db),
     rampCurrency: env.MOONPAY_CURRENCY_CODE,
   };

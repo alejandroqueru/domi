@@ -146,7 +146,7 @@ Fotos, comprobantes y evidencia van como formulario (`form`). Fotos: JPEG, PNG, 
 
 ## 9. Rampas simuladas
 
-Sin llaves de MoonPay, el backend usa rampas simuladas (`RAMPS_MOCK=true`) y `widgetUrl` apunta a **`/rampas/simulada?orden=<id>`** de la app. Esa página debe existir: muestra la orden y un botón "Completar pago" que llama `POST /ramps/orders/:id/mock-complete`. Con MoonPay real, al terminar el usuario vuelve a `/rampas/listo`.
+Sin llaves de MoonPay, el backend usa rampas simuladas (`RAMPS_MOCK=true`) y `widgetUrl` apunta a **`/rampas/simulada?orden=<id>`** de la app. Esa página debe existir: muestra la orden y un botón "Completar pago" que llama `POST /ramps/orders/:id/mock-complete`. En mock, ese endpoint acredita XLM de prueba desde la cuenta patrocinadora a la billetera del usuario (como MoonPay sandbox). Si el depósito es en USDC, la pantalla de depósito ofrece convertir XLM→USDC antes de pagar. Con MoonPay real, al terminar el usuario vuelve a `/rampas/listo`.
 
 ## 10. Modo de pruebas (demo)
 

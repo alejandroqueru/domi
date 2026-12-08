@@ -99,7 +99,33 @@ export function createRampRoutes(deps: AppDeps) {
         return context.json({ error: "order_not_found" }, 404);
       }
 
-      await deps.rampOrders.apply({ orderId: order.id, externalId: null, status: "completed", cryptoAmount: null, cryptoTxHash: null });
+      if (order.status === "completed") {
+        return context.json(orderResponse(order));
+      }
+
+      if (!deps.fundMockRamp) {
+        return context.json({ error: "mock_funding_unavailable" }, 503);
+      }
+
+      try {
+        const funded = await deps.fundMockRamp({
+          walletAddress: order.walletAddress,
+          fiatCents: order.fiatCents ?? 0,
+        });
+
+        await deps.rampOrders.apply({
+          orderId: order.id,
+          externalId: null,
+          status: "completed",
+          cryptoAmount: funded.cryptoAmount,
+          cryptoTxHash: funded.cryptoTxHash,
+        });
+      } catch (error) {
+        console.error(`Mock ramp funding failed for order ${order.id}`, error);
+
+        return context.json({ error: "mock_funding_failed" }, 502);
+      }
+
       const fresh = (await deps.rampOrders.findById(order.id)) ?? order;
 
       return context.json(orderResponse(fresh));

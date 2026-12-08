@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
-import { describe, expect, test } from "vitest";
-import type { RampOrderUpdate, RampService } from "../../../src/deps";
+import { describe, expect, test, vi } from "vitest";
+import type { AppDeps, RampOrderUpdate, RampService } from "../../../src/deps";
 import { createMockRamp } from "../../../src/lib/moonpay/moonpay-ramp";
 import { insertUser } from "../support/fixtures";
 import { appOn, jsonRequest, sessionCookie, withSession } from "../support/app";
@@ -11,7 +11,14 @@ import { acceptedLease } from "./support";
 
 const VALID_SIGNATURE = "t=1,s=valid";
 
-type OrderBody = { id: string; status: string; fiatCents: number; currencyCode: string; cryptoAmount: number | null };
+type OrderBody = {
+  id: string;
+  status: string;
+  fiatCents: number;
+  currencyCode: string;
+  cryptoAmount: number | null;
+  cryptoTxHash: string | null;
+};
 type CreatedBody = { order: OrderBody; widgetUrl: string; mock: boolean };
 
 function webhookRamp(update: (body: string) => RampOrderUpdate): RampService {
@@ -23,8 +30,12 @@ function webhookRamp(update: (body: string) => RampOrderUpdate): RampService {
   };
 }
 
-async function buyer(tx: Transaction, ramps?: RampService) {
-  const { app } = appOn(tx, ramps ? { ramps } : {});
+async function buyer(
+  tx: Transaction,
+  ramps?: RampService,
+  extras: Pick<Partial<AppDeps>, "fundMockRamp"> = {},
+) {
+  const { app } = appOn(tx, ramps ? { ramps, ...extras } : extras);
   const user = await insertUser(tx);
   const cookie = await sessionCookie(user);
 
@@ -50,7 +61,11 @@ describe("buying crypto with MoonPay", () => {
 
   test("an order gets a widget URL for the user's own wallet and can be completed in mock mode", async () => {
     await inRolledBackTransaction(async (tx) => {
-      const { app, cookie } = await buyer(tx, createMockRamp("https://domi.test"));
+      const fundMockRamp = vi.fn().mockResolvedValue({
+        cryptoAmount: 500_000_000,
+        cryptoTxHash: "mock-tx-hash",
+      });
+      const { app, cookie, user } = await buyer(tx, createMockRamp("https://domi.test"), { fundMockRamp });
 
       const created = await createOrder(app, cookie);
       const completed = await app.request(`/ramps/orders/${created.body.order.id}/mock-complete`, withSession(cookie, { method: "POST" }));
@@ -60,9 +75,21 @@ describe("buying crypto with MoonPay", () => {
       expect(created.body).toMatchObject({ mock: true, order: { status: "created", fiatCents: 5000, currencyCode: "xlm" } });
       expect(created.body.widgetUrl).toBe(`https://domi.test/rampas/simulada?orden=${created.body.order.id}`);
       expect(completed.status).toBe(200);
-      expect(listed).toEqual([expect.objectContaining({ id: created.body.order.id, status: "completed" })]);
+      expect(fundMockRamp).toHaveBeenCalledWith({
+        walletAddress: user.walletAddress,
+        fiatCents: 5000,
+      });
+      expect(listed).toEqual([
+        expect.objectContaining({
+          id: created.body.order.id,
+          status: "completed",
+          cryptoAmount: 500_000_000,
+          cryptoTxHash: "mock-tx-hash",
+        }),
+      ]);
     });
   });
+
 
   test("amounts outside the allowed range are rejected", async () => {
     await inRolledBackTransaction(async (tx) => {

@@ -109,6 +109,11 @@ export type RampService = {
   readWebhook(header: string | undefined, rawBody: string, now: Date): RampOrderUpdate | null;
 };
 
+export type MockRampFunder = (request: {
+  walletAddress: string;
+  fiatCents: number;
+}) => Promise<{ cryptoAmount: number; cryptoTxHash: string }>;
+
 export type TestClock = {
   refresh(): Promise<void>;
   advance(milliseconds: number): Promise<Date>;
@@ -138,6 +143,7 @@ export type AppDeps = {
   files: FileStorage;
   chain: Blockchain;
   ramps: RampService | null;
+  fundMockRamp: MockRampFunder | null;
   rampOrders: RampOrderStore;
   rampCurrency: string;
 };
