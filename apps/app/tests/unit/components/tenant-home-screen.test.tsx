@@ -69,6 +69,11 @@ describe("TenantHomeScreen", () => {
     );
     expect(screen.getByRole("link", { name: "Enviar renta" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver reclamos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Conseguir saldo/i })).toHaveAttribute("href", "/fondos");
+    expect(screen.getByRole("link", { name: /Abrir reclamos del alquiler/i })).toHaveAttribute(
+      "href",
+      "/alquiler/lease-1/reclamos",
+    );
   });
 
   test("keeps rent unavailable until the deposit is secured and the lease is active", () => {

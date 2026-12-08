@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { RentShell } from "@/components/rent/rent-shell";
 import { StatusBadge } from "@/components/rent/status-badge";
+import { CalendarIcon } from "@/components/ui/stroke-icons";
 import {
   buildCalendarYear,
   pickInitialYear,
@@ -64,7 +65,9 @@ export function RentCalendarScreen({ lease, months, now }: RentCalendarScreenPro
           <section className="flex min-w-0 flex-1 flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span aria-hidden>📅</span>
+                <span className="text-signature" aria-hidden>
+                  <CalendarIcon className="size-5" />
+                </span>
                 <h2 className="font-display text-[25px] font-semibold text-forest">
                   Cuotas de {year}
                 </h2>

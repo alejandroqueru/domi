@@ -8,7 +8,12 @@ import { leaseStatusLabel } from "@/lib/leases/lease-labels";
 import type { TenantHomeView } from "@/lib/leases/types";
 import { formatDollars } from "@/lib/money/format";
 import { minorUnitsToDollars } from "@/lib/money/units";
-import { formatDueLong, formatLeaseDateRange, monthTitle } from "@/lib/rent/rent-format";
+import {
+  formatDueLong,
+  formatLeaseDateRange,
+  monthTitle,
+  rentMonthPath,
+} from "@/lib/rent/rent-format";
 import { rentStatusLabel } from "@/lib/rent/rent-labels";
 
 type TenantHomeScreenProps = {
@@ -240,19 +245,73 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
           </article>
         </div>
 
-        <section className="animate-rise-late rounded-[21px] border border-line bg-white p-6">
-          <h2 className="font-display text-lg font-semibold text-forest">Próximo pago</h2>
-          {nextRent ? (
-            <p className="mt-3 font-sans text-base leading-[22px] text-muted">
-              {monthTitle(nextRent.month)} · vence {formatDueLong(nextRent.dueDate)} ·{" "}
-              {formatDollars(rentDollars)} · {rentStatusLabel(nextRent.status)}
+        <div className="animate-rise-late grid gap-4 lg:grid-cols-3">
+          <section className="rounded-[21px] border border-line bg-white p-6 lg:col-span-2">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-forest">Próximo pago</h2>
+                {nextRent ? (
+                  <p className="mt-3 font-sans text-base leading-[22px] text-muted">
+                    {monthTitle(nextRent.month)} · vence {formatDueLong(nextRent.dueDate)} ·{" "}
+                    {formatDollars(rentDollars)} · {rentStatusLabel(nextRent.status)}
+                  </p>
+                ) : (
+                  <p className="mt-3 font-sans text-base leading-[22px] text-muted">
+                    No hay rentas pendientes por ahora.
+                  </p>
+                )}
+              </div>
+              {canUseRent && nextRent ? (
+                <Link
+                  href={rentMonthPath(lease.id, nextRent.month)}
+                  className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white hover:bg-signature"
+                >
+                  Ir a pagar
+                </Link>
+              ) : null}
+            </div>
+
+            {canUseRent ? (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <Link
+                  href="/fondos"
+                  className="rounded-2xl border border-line bg-mist px-4 py-3 transition-colors hover:bg-[#eaf2ed]"
+                >
+                  <p className="font-sans text-sm font-semibold text-forest">Conseguir saldo</p>
+                  <p className="mt-1 font-sans text-sm text-muted">
+                    Compre dólares digitales con tarjeta para pagar la renta desde Fidu.
+                  </p>
+                </Link>
+                <Link
+                  href={`/alquiler/${lease.id}/renta`}
+                  className="rounded-2xl border border-line bg-mist px-4 py-3 transition-colors hover:bg-[#eaf2ed]"
+                >
+                  <p className="font-sans text-sm font-semibold text-forest">Calendario de rentas</p>
+                  <p className="mt-1 font-sans text-sm text-muted">
+                    Vea cada mes, estados y comprobantes SINPE si pagó por fuera.
+                  </p>
+                </Link>
+              </div>
+            ) : null}
+          </section>
+
+          <section className="rounded-[21px] border border-line bg-white p-6">
+            <h2 className="font-display text-lg font-semibold text-forest">Reclamos</h2>
+            <p className="mt-3 font-sans text-sm leading-6 text-muted">
+              Durante el alquiler activo, la persona propietaria abre arreglos o multas. Usted los
+              revisa y responde en Reclamos. Si hubo un problema grave al entregar las llaves, eso se
+              reporta en la revisión de entrada.
             </p>
-          ) : (
-            <p className="mt-3 font-sans text-base leading-[22px] text-muted">
-              No hay rentas pendientes por ahora.
-            </p>
-          )}
-        </section>
+            {canUseRent ? (
+              <Link
+                href={`/alquiler/${lease.id}/reclamos`}
+                className="mt-4 inline-flex font-sans text-sm font-semibold text-signature underline-offset-2 hover:underline"
+              >
+                Abrir reclamos del alquiler
+              </Link>
+            ) : null}
+          </section>
+        </div>
       </div>
     </AppShell>
   );

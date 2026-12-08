@@ -113,9 +113,18 @@ export function TenantMonthScreen({
                     {busy ? "Firmando…" : "Pagar alquiler →"}
                   </button>
                   {availableBalance !== null && !balanceEnough ? (
-                    <p className="font-sans text-sm text-[#7d421d]">
-                      No tiene saldo suficiente. Compre dólares digitales y vuelva a esta cuota.
-                    </p>
+                    <div className="flex flex-col gap-2 rounded-xl bg-[#ffebd6] px-3.5 py-3">
+                      <p className="font-sans text-sm text-[#7d421d]">
+                        No tiene saldo suficiente. Compre dólares digitales con tarjeta y vuelva a
+                        esta cuota.
+                      </p>
+                      <Link
+                        href="/fondos"
+                        className="font-sans text-sm font-semibold text-forest underline-offset-2 hover:underline"
+                      >
+                        Conseguir saldo para pagar
+                      </Link>
+                    </div>
                   ) : null}
                 </>
               ) : null}

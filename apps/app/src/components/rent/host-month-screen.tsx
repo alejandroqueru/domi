@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { RentShell } from "@/components/rent/rent-shell";
 import { StatusBadge } from "@/components/rent/status-badge";
+import { DocumentIcon } from "@/components/ui/stroke-icons";
 import { formatDollars } from "@/lib/money/format";
 import { minorUnitsToDollars } from "@/lib/money/units";
 import {
@@ -94,7 +95,7 @@ export function HostMonthScreen({
               <section className="flex flex-col gap-3.5 rounded-[20px] border border-line bg-white p-5">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-9 items-center justify-center rounded-full bg-[#e6f1e8] text-signature">
-                    📄
+                    <DocumentIcon className="size-4" />
                   </span>
                   <h2 className="font-sans text-base font-semibold text-forest">
                     Comprobante SINPE

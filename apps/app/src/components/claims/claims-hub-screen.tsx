@@ -57,7 +57,7 @@ export function ClaimsHubScreen({
           <p className="font-sans text-base text-muted">
             {lease.role === "host"
               ? "Abra un arreglo o una multa, o revise los reclamos recientes."
-              : "Revise y responda los reclamos vinculados a este alquiler."}
+              : "Aquí responde arreglos o multas que abra la persona propietaria. Un problema grave al recibir la vivienda se reporta en la revisión de entrada, no desde esta lista."}
           </p>
           <p className="font-sans text-sm font-semibold text-signature">{location}</p>
         </header>
