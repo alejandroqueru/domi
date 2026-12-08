@@ -11,6 +11,7 @@ import { createLeaseStore } from "./db/lease-store";
 import { createPendingTransactionStore } from "./db/pending-transaction-store";
 import { createPropertyStore } from "./db/property-store";
 import { createTestClockStore } from "./db/test-clock-store";
+import { createProfileStore } from "./db/profile-store";
 import { createUserStore } from "./db/user-store";
 import { createBlockchain } from "./blockchain";
 import { type Env, parseEnv } from "./env";
@@ -56,6 +57,7 @@ export function productionDeps(source: Record<string, string | undefined>): AppD
     mediationAddress: env.MEDIATION_PUBLIC_KEY,
     readAccountSigners: createAccountSignersReader(env.STELLAR_HORIZON_URL),
     users: createUserStore(db),
+    profiles: createProfileStore(db),
     properties: createPropertyStore(db),
     leases: createLeaseStore(db),
     invitations: createInvitationStore(db),
