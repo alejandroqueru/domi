@@ -27,10 +27,6 @@ export async function publishPropertyDraft(
     },
   });
 
-  if (propertyResponse.status === 401) {
-    throw new Error("unauthorized");
-  }
-
   if (!propertyResponse.ok) {
     const body = await propertyResponse.json();
     throw new Error("error" in body ? String(body.error) : "property_create_failed");
@@ -50,10 +46,6 @@ export async function publishPropertyDraft(
       endDate: window.endDate,
     },
   });
-
-  if (leaseResponse.status === 401) {
-    throw new Error("unauthorized");
-  }
 
   if (!leaseResponse.ok) {
     const body = await leaseResponse.json();

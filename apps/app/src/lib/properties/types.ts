@@ -16,6 +16,7 @@ export type PropertyView = {
 
 export type HostListing = {
   property: PropertyView;
+  leaseId: string | null;
   status: "listed" | "occupied" | "draft";
   occupancyLabel: string;
   nextActionLabel: string;

@@ -13,9 +13,10 @@ const sampleListing: HostListing = {
     addressLine: null,
     photos: [],
   },
+  leaseId: "lease-1",
   status: "listed",
   occupancyLabel: "Lista para invitar",
-  nextActionLabel: "Continuar alquiler",
+  nextActionLabel: "Invitar inquilino",
   monthlyRentDollars: 1850,
 };
 
@@ -28,6 +29,10 @@ describe("HostPortfolioScreen", () => {
     expect(screen.getByRole("link", { name: "Agregar vivienda" })).toHaveAttribute(
       "href",
       "/arrendador/nueva",
+    );
+    expect(screen.getByRole("link", { name: "Invitar inquilino" })).toHaveAttribute(
+      "href",
+      "/arrendador/lease-1/invitacion",
     );
   });
 

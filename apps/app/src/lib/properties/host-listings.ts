@@ -15,6 +15,7 @@ function listingFromProperty(property: PropertyView, hostLeases: LeaseSummary[])
   if (!lease) {
     return {
       property,
+      leaseId: null,
       status: "draft",
       occupancyLabel: "Sin alquiler todavía",
       nextActionLabel: "Crear alquiler",
@@ -25,6 +26,7 @@ function listingFromProperty(property: PropertyView, hostLeases: LeaseSummary[])
   if (lease.status === "activo" || lease.status === "en_revision_entrada" || lease.status === "depositado") {
     return {
       property,
+      leaseId: lease.id,
       status: "occupied",
       occupancyLabel: "Con inquilino",
       nextActionLabel: "Ver depósito",
@@ -34,9 +36,10 @@ function listingFromProperty(property: PropertyView, hostLeases: LeaseSummary[])
 
   return {
     property,
+    leaseId: lease.id,
     status: "listed",
     occupancyLabel: "Lista para invitar",
-    nextActionLabel: "Continuar alquiler",
+    nextActionLabel: "Invitar inquilino",
     monthlyRentDollars: minorUnitsToDollars(lease.rentAmount),
   };
 }

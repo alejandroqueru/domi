@@ -61,9 +61,31 @@ describe("loadHostListings", () => {
 
     expect(listings).toEqual([
       expect.objectContaining({
+        leaseId: "lease-1",
         status: "occupied",
         monthlyRentDollars: 1850,
         nextActionLabel: "Ver depósito",
+      }),
+    ]);
+  });
+
+  test("points listed leases to the invite action", async () => {
+    const listings = await loadHostListings(
+      apiWith([property], [
+        {
+          id: "lease-2",
+          status: "invitado",
+          propertyName: "Casa Laureles",
+          rentAmount: 18_500_000_000,
+        },
+      ]) as never,
+    );
+
+    expect(listings).toEqual([
+      expect.objectContaining({
+        leaseId: "lease-2",
+        status: "listed",
+        nextActionLabel: "Invitar inquilino",
       }),
     ]);
   });
