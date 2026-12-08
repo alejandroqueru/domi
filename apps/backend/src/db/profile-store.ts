@@ -1,0 +1,69 @@
+import type { LeaseStatus } from "@domi/domain";
+import { eq, or } from "drizzle-orm";
+import type { Executor } from "./client";
+import { leases, users } from "./schema";
+
+export type ProfileChanges = { firstName?: string | null | undefined; lastNames?: string | null | undefined; email?: string | null | undefined };
+
+const profileColumns = {
+  id: users.id,
+  walletAddress: users.walletAddress,
+  firstName: users.firstName,
+  lastNames: users.lastNames,
+  email: users.email,
+  photoPath: users.photoPath,
+};
+
+export function createProfileStore(db: Executor) {
+  async function find(userId: string) {
+    const [profile] = await db.select(profileColumns).from(users).where(eq(users.id, userId));
+
+    if (!profile) {
+      throw new Error(`User ${userId} has no profile`);
+    }
+
+    return profile;
+  }
+
+  async function updated(userId: string, values: Partial<typeof users.$inferInsert>) {
+    const [profile] = await db.update(users).set(values).where(eq(users.id, userId)).returning(profileColumns);
+
+    if (!profile) {
+      throw new Error(`User ${userId} was not updated`);
+    }
+
+    return profile;
+  }
+
+  return {
+    find,
+
+    update(userId: string, changes: ProfileChanges) {
+      const values = Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined));
+
+      return Object.keys(values).length === 0 ? find(userId) : updated(userId, values);
+    },
+
+    setPhoto: (userId: string, photoPath: string | null) => updated(userId, { photoPath }),
+
+    async leaseStatuses(userId: string): Promise<LeaseStatus[]> {
+      const rows = await db
+        .select({ status: leases.status })
+        .from(leases)
+        .where(or(eq(leases.hostId, userId), eq(leases.tenantId, userId)));
+
+      return rows.map((row) => row.status);
+    },
+
+    async isWalletTaken(walletAddress: string): Promise<boolean> {
+      const [owner] = await db.select({ id: users.id }).from(users).where(eq(users.walletAddress, walletAddress));
+
+      return owner !== undefined;
+    },
+
+    changeWallet: (userId: string, walletAddress: string) => updated(userId, { walletAddress }),
+  };
+}
+
+export type ProfileStore = ReturnType<typeof createProfileStore>;
+export type Profile = Awaited<ReturnType<ProfileStore["find"]>>;

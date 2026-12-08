@@ -8,6 +8,7 @@ import { createInventoryStore } from "../../../src/db/inventory-store";
 import { createInvitationStore } from "../../../src/db/invitation-store";
 import { createLeaseStore } from "../../../src/db/lease-store";
 import { createPendingTransactionStore } from "../../../src/db/pending-transaction-store";
+import { createProfileStore } from "../../../src/db/profile-store";
 import { createPropertyStore } from "../../../src/db/property-store";
 import { createTestClockStore } from "../../../src/db/test-clock-store";
 import { createUserStore } from "../../../src/db/user-store";
@@ -36,6 +37,7 @@ export function appOn(tx: Transaction, options: AppOptions = {}) {
       testClock: clock.testClock,
       appUrl: TEST_APP_URL,
       users: createUserStore(tx),
+      profiles: createProfileStore(tx),
       properties: createPropertyStore(tx),
       leases: createLeaseStore(tx),
       invitations: createInvitationStore(tx),

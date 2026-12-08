@@ -5,6 +5,7 @@ import type { EscrowEventStore } from "./db/escrow-event-store";
 import type { InventoryStore } from "./db/inventory-store";
 import type { InvitationStore } from "./db/invitation-store";
 import type { Lease, LeaseStore } from "./db/lease-store";
+import type { ProfileStore } from "./db/profile-store";
 import type { PendingTransactionStore } from "./db/pending-transaction-store";
 import type { PropertyStore } from "./db/property-store";
 import type { RampOrderStore } from "./db/ramp-order-store";
@@ -124,6 +125,7 @@ export type AppDeps = {
   mediationAddress: string;
   readAccountSigners: ReadAccountSigners;
   users: UserStore;
+  profiles: ProfileStore;
   properties: PropertyStore;
   leases: LeaseStore;
   invitations: InvitationStore;

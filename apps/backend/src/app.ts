@@ -18,6 +18,7 @@ import { createPropertyRoutes } from "./routes/properties";
 import { createRampRoutes } from "./routes/ramps";
 import { createTestModeRoutes } from "./routes/test-mode";
 import { createTransactionRoutes } from "./routes/transactions";
+import { createUserRoutes } from "./routes/users";
 import { createWorkerRoutes } from "./routes/worker";
 
 export function createApp(deps: AppDeps) {
@@ -42,6 +43,7 @@ export function createApp(deps: AppDeps) {
     })
     .get("/health", (context) => context.json({ status: "ok" }))
     .route("/auth", createAuthRoutes(deps))
+    .route("/users", createUserRoutes(deps))
     .route("/properties", createPropertyRoutes(deps))
     .route("/leases", createLeaseRoutes(deps))
     .route("/leases", createLeaseInvitationRoutes(deps))
