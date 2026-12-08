@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { CreateAccountForm } from "@/components/auth/create-account-form";
 import { CreateAccountPreview } from "@/components/auth/create-account-preview";
 import { ThemedWordmark } from "@/components/brand/themed-wordmark";
-import { DEMO_UI_ONLY } from "@/lib/demo/flags";
 import { saveProfileDraft } from "@/lib/auth/preferred-role";
 import { sendCavosCode } from "@/lib/wallets/cavos";
 
@@ -46,11 +45,6 @@ export function CreateAccountScreen() {
                 documentNumber: input.documentNumber,
                 email: input.email,
               });
-
-              if (DEMO_UI_ONLY) {
-                router.push("/onboarding");
-                return;
-              }
 
               await sendCavosCode(input.email);
               router.push(`/iniciar-sesion?email=${encodeURIComponent(input.email)}`);
