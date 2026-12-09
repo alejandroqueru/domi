@@ -5,6 +5,7 @@ const fetchAccountSummary = vi.fn();
 const readCachedAccountSummary = vi.fn(() => null);
 
 vi.mock("@/lib/auth/account-summary", () => ({
+  ACCOUNT_SUMMARY_EVENT: "fidu-account-summary",
   fetchAccountSummary,
   readCachedAccountSummary,
 }));
@@ -65,14 +66,42 @@ describe("AppShell", () => {
       displayName: "Santiago Lobo Ulloa",
       email: "slobo.coding@gmail.com",
       role: "host",
+      photoUrl: null,
     });
 
     await waitFor(() => {
       expect(screen.getByText("Santiago Lobo Ulloa")).toBeInTheDocument();
     });
 
+    expect(screen.getByText("SL")).toBeInTheDocument();
     expect(screen.getAllByText("Arrendador").length).toBeGreaterThan(0);
     expect(screen.queryByLabelText("Cargando su cuenta")).not.toBeInTheDocument();
+  });
+
+  test("shows the profile photo in the sidebar instead of initials", async () => {
+    fetchAccountSummary.mockResolvedValue({
+      displayName: "Santiago Lobo Ulloa",
+      email: "slobo.coding@gmail.com",
+      role: "tenant",
+      photoUrl: "https://files.example/photo.jpg",
+    });
+
+    const { AppShell } = await import("@/components/shell/app-shell");
+
+    render(
+      <AppShell active="settings">
+        <p>Contenido</p>
+      </AppShell>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("img", { name: "Foto de Santiago Lobo Ulloa" })).toHaveAttribute(
+        "src",
+        "https://files.example/photo.jpg",
+      );
+    });
+
+    expect(screen.queryByText("SL")).not.toBeInTheDocument();
   });
 
   test("shows host navigation from the preferred role before the profile loads", async () => {

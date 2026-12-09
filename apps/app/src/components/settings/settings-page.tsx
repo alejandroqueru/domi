@@ -5,13 +5,23 @@ import { useRouter } from "next/navigation";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { api } from "@/lib/api";
 import type { AccountRole } from "@/lib/auth/create-account";
-import { fetchAccountSummary } from "@/lib/auth/account-summary";
 import { clearAuthClientState } from "@/lib/auth/clear-auth-client-state";
+import {
+  loadUserProfile,
+  removeProfilePhoto,
+  updateUserProfile,
+  uploadProfilePhoto,
+  type UserProfile,
+} from "@/lib/auth/profile-actions";
 import {
   readPreferredRole,
   savePreferredRole,
   saveProfileDraftForEmail,
 } from "@/lib/auth/preferred-role";
+import {
+  normalizeProfileFormInput,
+  type ProfileFormInput,
+} from "@/lib/auth/update-profile";
 import {
   applyThemePreference,
   readThemePreference,
@@ -22,8 +32,7 @@ import {
 export function SettingsPage() {
   const router = useRouter();
   const [preferredRole, setPreferredRole] = useState<AccountRole>("tenant");
-  const [displayName, setDisplayName] = useState("");
-  const [email, setEmail] = useState<string | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [theme, setTheme] = useState<ThemePreference>(() => {
     if (typeof window === "undefined") {
@@ -40,19 +49,18 @@ export function SettingsPage() {
     setTheme(nextTheme);
     applyThemePreference(nextTheme);
 
-    void fetchAccountSummary(api)
-      .then((summary) => {
-        if (!summary) {
+    void loadUserProfile(api)
+      .then((loaded) => {
+        if (loaded === "unauthorized") {
           router.replace("/iniciar-sesion?next=/ajustes");
           return;
         }
 
-        setDisplayName(summary.displayName);
-        setEmail(summary.email);
+        setProfile(loaded);
 
-        if (summary.role) {
-          savePreferredRole(summary.role);
-          setPreferredRole(summary.role);
+        if (loaded.role) {
+          savePreferredRole(loaded.role);
+          setPreferredRole(loaded.role);
         }
 
         setProfileLoading(false);
@@ -62,11 +70,59 @@ export function SettingsPage() {
       });
   }, [router]);
 
+  async function handleSaveProfile(input: ProfileFormInput) {
+    const result = await updateUserProfile(api, normalizeProfileFormInput(input));
+
+    if (result.status !== "ok") {
+      throw new Error(result.code);
+    }
+
+    setProfile(result.profile);
+
+    if (result.profile.role) {
+      savePreferredRole(result.profile.role);
+      setPreferredRole(result.profile.role);
+    }
+
+    if (result.profile.email) {
+      const fullName = [result.profile.firstName, result.profile.lastNames]
+        .map((part) => part?.trim() ?? "")
+        .filter(Boolean)
+        .join(" ");
+
+      saveProfileDraftForEmail({
+        role: result.profile.role ?? preferredRole,
+        fullName: fullName || "Su cuenta",
+        documentNumber: result.profile.documentNumber ?? "",
+        email: result.profile.email,
+      });
+    }
+  }
+
+  async function handleUploadPhoto(file: File) {
+    const result = await uploadProfilePhoto(api, file);
+
+    if (result.status !== "ok") {
+      throw new Error(result.code);
+    }
+
+    setProfile(result.profile);
+  }
+
+  async function handleRemovePhoto() {
+    const result = await removeProfilePhoto(api);
+
+    if (result.status !== "ok") {
+      throw new Error(result.code);
+    }
+
+    setProfile(result.profile);
+  }
+
   return (
     <SettingsScreen
       preferredRole={preferredRole}
-      displayName={displayName}
-      email={email}
+      profile={profile}
       profileLoading={profileLoading}
       theme={theme}
       onThemeChange={(nextTheme) => {
@@ -74,13 +130,21 @@ export function SettingsPage() {
         applyThemePreference(nextTheme);
         setTheme(nextTheme);
       }}
+      onSaveProfile={handleSaveProfile}
+      onUploadPhoto={handleUploadPhoto}
+      onRemovePhoto={handleRemovePhoto}
       onSignOut={async () => {
-        if (email && displayName) {
+        if (profile?.email) {
+          const fullName = [profile.firstName, profile.lastNames]
+            .map((part) => part?.trim() ?? "")
+            .filter(Boolean)
+            .join(" ");
+
           saveProfileDraftForEmail({
             role: preferredRole,
-            fullName: displayName,
-            documentNumber: "",
-            email,
+            fullName: fullName || "Su cuenta",
+            documentNumber: profile.documentNumber ?? "",
+            email: profile.email,
           });
         }
 

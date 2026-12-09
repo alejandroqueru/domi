@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { BrandHomeLink } from "@/components/brand/brand-home-link";
@@ -8,8 +9,30 @@ import { navItemsForRole, type ShellNavId } from "@/components/shell/nav-items";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import type { AccountRole } from "@/lib/auth/create-account";
-import { fetchAccountSummary, readCachedAccountSummary } from "@/lib/auth/account-summary";
+import {
+  ACCOUNT_SUMMARY_EVENT,
+  fetchAccountSummary,
+  readCachedAccountSummary,
+  type AccountSummary,
+} from "@/lib/auth/account-summary";
 import { readPreferredRole, savePreferredRole } from "@/lib/auth/preferred-role";
+
+function applyAccountSummary(
+  summary: AccountSummary,
+  setDisplayName: (value: string) => void,
+  setPhotoUrl: (value: string | null) => void,
+  setRole: (value: AccountRole | null) => void,
+): void {
+  setDisplayName(summary.displayName);
+  setPhotoUrl(summary.photoUrl);
+
+  if (summary.role) {
+    savePreferredRole(summary.role);
+    setRole(summary.role);
+  } else {
+    setRole(readPreferredRole());
+  }
+}
 
 type AppShellProps = {
   active: ShellNavId;
@@ -19,6 +42,7 @@ type AppShellProps = {
 export function AppShell({ active, children }: AppShellProps) {
   const [role, setRole] = useState<AccountRole | null>(null);
   const [displayName, setDisplayName] = useState("");
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
   useLayoutEffect(() => {
@@ -27,6 +51,7 @@ export function AppShell({ active, children }: AppShellProps) {
 
     if (cached) {
       setDisplayName(cached.displayName);
+      setPhotoUrl(cached.photoUrl);
       setRole(cached.role ?? preferred);
       setProfileLoading(false);
       return;
@@ -46,21 +71,32 @@ export function AppShell({ active, children }: AppShellProps) {
           return;
         }
 
-        setDisplayName(summary.displayName);
-
-        if (summary.role) {
-          savePreferredRole(summary.role);
-          setRole(summary.role);
-        } else {
-          setRole(readPreferredRole());
-        }
-
+        applyAccountSummary(summary, setDisplayName, setPhotoUrl, setRole);
         setProfileLoading(false);
       })
       .catch(() => {
         setRole(readPreferredRole());
         setProfileLoading(false);
       });
+  }, []);
+
+  useEffect(() => {
+    function onAccountSummary(event: Event) {
+      const detail = (event as CustomEvent<AccountSummary>).detail;
+
+      if (!detail) {
+        return;
+      }
+
+      applyAccountSummary(detail, setDisplayName, setPhotoUrl, setRole);
+      setProfileLoading(false);
+    }
+
+    window.addEventListener(ACCOUNT_SUMMARY_EVENT, onAccountSummary);
+
+    return () => {
+      window.removeEventListener(ACCOUNT_SUMMARY_EVENT, onAccountSummary);
+    };
   }, []);
 
   const items = navItemsForRole(role);
@@ -112,12 +148,24 @@ export function AppShell({ active, children }: AppShellProps) {
             </div>
           ) : (
             <>
-              <div
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e6f1e8] font-sans text-xs font-semibold text-forest"
-                aria-hidden
-              >
-                {initials || "F"}
-              </div>
+              {photoUrl ? (
+                <div className="relative size-9 shrink-0 overflow-hidden rounded-full border border-line bg-white">
+                  <Image
+                    src={photoUrl}
+                    alt={`Foto de ${displayName || "Su cuenta"}`}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e6f1e8] font-sans text-xs font-semibold text-forest"
+                  aria-hidden
+                >
+                  {initials || "F"}
+                </div>
+              )}
               <div className="min-w-0">
                 <p className="truncate font-sans text-xs font-semibold tracking-[0.25px] text-forest">
                   {displayName || "Su cuenta"}

@@ -5,6 +5,7 @@ export type AccountSummary = {
   displayName: string;
   email: string | null;
   role: AccountRole | null;
+  photoUrl: string | null;
 };
 
 type ProfileFields = {
@@ -12,9 +13,11 @@ type ProfileFields = {
   lastNames: string | null;
   email: string | null;
   role: AccountRole | null;
+  photoUrl?: string | null;
 };
 
 const CACHE_KEY = "fidu_account_summary";
+export const ACCOUNT_SUMMARY_EVENT = "fidu-account-summary";
 
 export function profileToAccountSummary(profile: ProfileFields): AccountSummary {
   const displayName = [profile.firstName, profile.lastNames]
@@ -26,6 +29,7 @@ export function profileToAccountSummary(profile: ProfileFields): AccountSummary 
     displayName: displayName || "Su cuenta",
     email: profile.email,
     role: profile.role,
+    photoUrl: profile.photoUrl ?? null,
   };
 }
 
@@ -42,9 +46,17 @@ export function readCachedAccountSummary(): AccountSummary | null {
     if (
       typeof parsed.displayName === "string" &&
       (parsed.email === null || typeof parsed.email === "string") &&
-      (parsed.role === null || parsed.role === "host" || parsed.role === "tenant")
+      (parsed.role === null || parsed.role === "host" || parsed.role === "tenant") &&
+      (parsed.photoUrl === null ||
+        parsed.photoUrl === undefined ||
+        typeof parsed.photoUrl === "string")
     ) {
-      return parsed;
+      return {
+        displayName: parsed.displayName,
+        email: parsed.email,
+        role: parsed.role,
+        photoUrl: parsed.photoUrl ?? null,
+      };
     }
   } catch {
     return null;
@@ -55,6 +67,7 @@ export function readCachedAccountSummary(): AccountSummary | null {
 
 export function writeCachedAccountSummary(summary: AccountSummary): void {
   window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(summary));
+  window.dispatchEvent(new CustomEvent(ACCOUNT_SUMMARY_EVENT, { detail: summary }));
 }
 
 export function clearCachedAccountSummary(): void {
@@ -79,6 +92,7 @@ export async function fetchAccountSummary(api: DomiClient): Promise<AccountSumma
     lastNames: profile.lastNames,
     email: profile.email,
     role: profile.role === "host" || profile.role === "tenant" ? profile.role : null,
+    photoUrl: typeof profile.photoUrl === "string" ? profile.photoUrl : null,
   });
 
   writeCachedAccountSummary(summary);

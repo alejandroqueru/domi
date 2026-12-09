@@ -15,11 +15,13 @@ describe("profileToAccountSummary", () => {
         lastNames: "Lobo Ulloa",
         email: "slobo.coding@gmail.com",
         role: "host",
+        photoUrl: "https://files.example/photo.jpg",
       }),
     ).toEqual({
       displayName: "Santiago Lobo Ulloa",
       email: "slobo.coding@gmail.com",
       role: "host",
+      photoUrl: "https://files.example/photo.jpg",
     });
   });
 
@@ -30,11 +32,13 @@ describe("profileToAccountSummary", () => {
         lastNames: null,
         email: null,
         role: null,
+        photoUrl: null,
       }),
     ).toEqual({
       displayName: "Su cuenta",
       email: null,
       role: null,
+      photoUrl: null,
     });
   });
 });
@@ -49,12 +53,14 @@ describe("account summary cache", () => {
       displayName: "Santiago Lobo Ulloa",
       email: "slobo.coding@gmail.com",
       role: "host",
+      photoUrl: "https://files.example/photo.jpg",
     });
 
     expect(readCachedAccountSummary()).toEqual({
       displayName: "Santiago Lobo Ulloa",
       email: "slobo.coding@gmail.com",
       role: "host",
+      photoUrl: "https://files.example/photo.jpg",
     });
 
     clearCachedAccountSummary();
@@ -81,6 +87,7 @@ describe("fetchAccountSummary", () => {
               lastNames: "Lobo Ulloa",
               email: "slobo.coding@gmail.com",
               role: "host",
+              photoUrl: "https://files.example/photo.jpg",
             }),
           }),
         },
@@ -94,6 +101,7 @@ describe("fetchAccountSummary", () => {
       displayName: "Santiago Lobo Ulloa",
       email: "slobo.coding@gmail.com",
       role: "host",
+      photoUrl: "https://files.example/photo.jpg",
     });
     expect(readCachedAccountSummary()).toEqual(summary);
   });
