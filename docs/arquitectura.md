@@ -228,6 +228,7 @@ Reglas para todos los tipos salvo las fotos del apartamento:
 
 - Fecha y hora del servidor al subirlos, y SHA-256 guardado en ese momento.
 - No se editan. Mientras el inventario de entrada esté abierto (antes de registrar las llaves), el anfitrión puede **quitar** un elemento cargado por error; al cerrarlo queda inmutable. El inventario de entrada solo admite **anexos** del inquilino durante la revisión de entrada.
+- Durante el alquiler `activo`, anfitrión e inquilino pueden abrir un **reporte** (problema en la vivienda, con fotos). No mueve dinero: la otra parte lo confirma o lo disputa. El cobro por daño (`arreglo`) y la multa siguen siendo del anfitrión.
 - Los archivos y datos personales van en Supabase Storage; en la cadena solo el hash.
 
 ### Reclamos durante el contrato
