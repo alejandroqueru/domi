@@ -27,6 +27,7 @@ const mono = Source_Code_Pro({
 export const metadata: Metadata = {
   title: APP_NAME,
   description: "Alquileres en Costa Rica con protección del depósito.",
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
