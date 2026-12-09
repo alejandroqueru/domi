@@ -8,11 +8,16 @@
     "scripts"
   ],
   "scripts": {
+    "dev": "concurrently -k -n backend,app,landing -c blue,green,magenta \"npm run dev -w @domi/backend\" \"npm run dev -w @domi/app\" \"npm run dev -w @domi/landing\"",
+    "dev:backend": "npm run dev -w @domi/backend",
+    "dev:app": "npm run dev -w @domi/app",
+    "dev:landing": "npm run dev -w @domi/landing",
     "test": "npm run test --workspaces --if-present && npm run test:contracts",
     "test:contracts": "cargo test --manifest-path contracts/Cargo.toml",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
+    "concurrently": "^9.2.5",
     "supabase": "^3.5.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
