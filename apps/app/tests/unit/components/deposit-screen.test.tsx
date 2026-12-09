@@ -98,5 +98,11 @@ describe("DepositScreen", () => {
 
     expect(screen.getByRole("heading", { name: "Depósito confirmado" })).toBeInTheDocument();
     expect(screen.getByText("Domi ya protege su depósito")).toBeInTheDocument();
+
+    const nextStep = screen.getByRole("link", { name: /Consultar entrega de llaves/ });
+
+    expect(nextStep.className).toContain("bg-[#0a3324]");
+    expect(nextStep.className).toContain("text-white");
+    expect(nextStep.className).not.toContain("bg-[#a8e9ad]");
   });
 });

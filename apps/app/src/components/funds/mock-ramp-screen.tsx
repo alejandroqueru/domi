@@ -32,9 +32,7 @@ export function MockRampScreen({ order }: MockRampScreenProps) {
       return;
     }
 
-    const next = order.leaseId
-      ? `${depositPath(order.leaseId)}`
-      : "/rampas/listo";
+    const next = order.leaseId ? `${depositPath(order.leaseId)}` : "/rampas/listo";
 
     router.push(next);
   }
@@ -43,13 +41,13 @@ export function MockRampScreen({ order }: MockRampScreenProps) {
     <div className="flex min-h-screen flex-col bg-mist">
       <header className="flex items-center justify-between border-b border-line bg-white px-5 py-5 sm:px-[72px]">
         <BrandHomeLink />
-        <span className="rounded-full bg-[#e6f1e8] px-2.5 py-1.5 font-sans text-xs font-semibold text-forest">
+        <span className="rounded-full border border-line bg-mist px-2.5 py-1.5 font-sans text-xs font-semibold text-muted">
           Compra simulada
         </span>
       </header>
 
       <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center gap-6 px-5 py-10">
-        <section className="animate-rise flex w-full flex-col items-center gap-4 rounded-[24px] border border-line bg-white p-8 text-center">
+        <section className="animate-rise flex w-full flex-col items-center gap-4 rounded-[24px] border border-line bg-white p-8 text-center dark:bg-[#152820]">
           <AnimatedDomi className="origin-center scale-[1.25]" />
           <h1 className="font-display text-[32px] font-semibold text-forest">
             Simulación de compra
@@ -61,13 +59,16 @@ export function MockRampScreen({ order }: MockRampScreenProps) {
           <button
             type="button"
             disabled={busy}
-            onClick={handleComplete}
-            className="btn h-12 min-h-0 w-full rounded-full border-none bg-[#a8e9ad] font-sans text-sm font-semibold text-forest hover:bg-lime"
+            onClick={() => void handleComplete()}
+            className="btn h-12 min-h-0 w-full cursor-pointer rounded-full border-none bg-[#0a3324] font-sans text-sm font-semibold text-white hover:bg-[#124734] disabled:cursor-not-allowed disabled:opacity-55"
           >
             {busy ? "Confirmando…" : "Completar pago"}
           </button>
           {error ? (
-            <p className="rounded-xl bg-[#fde8e8] px-3 py-2 font-sans text-sm text-[#8b1e1e]" role="alert">
+            <p
+              className="rounded-xl bg-[#fde8e8] px-3 py-2 font-sans text-sm text-[#8b1e1e] dark:bg-[rgb(240_113_120/0.18)] dark:text-[#f07178]"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}

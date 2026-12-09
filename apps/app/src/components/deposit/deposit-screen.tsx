@@ -220,7 +220,7 @@ export function DepositScreen({
                       type="button"
                       disabled={busy}
                       onClick={onStartPay}
-                      className="btn h-12 min-h-0 flex-1 rounded-full border-none bg-[#a8e9ad] font-sans text-sm font-semibold text-forest hover:bg-lime"
+                      className="btn h-12 min-h-0 flex-1 cursor-pointer rounded-full border-none bg-[#0a3324] font-sans text-sm font-semibold text-white hover:bg-[#124734]"
                     >
                       Pagar depósito →
                     </button>
@@ -247,7 +247,7 @@ export function DepositScreen({
                     type="button"
                     disabled={busy}
                     onClick={onConfirmPay}
-                    className="btn h-12 min-h-0 w-full rounded-full border-none bg-[#a8e9ad] font-sans text-sm font-semibold text-forest hover:bg-lime"
+                    className="btn h-12 min-h-0 w-full cursor-pointer rounded-full border-none bg-[#0a3324] font-sans text-sm font-semibold text-white hover:bg-[#124734]"
                   >
                     {busy ? "Firmando…" : "Firmar y pagar"}
                   </button>
@@ -276,7 +276,7 @@ export function DepositScreen({
                   </div>
                   <Link
                     href={`/alquiler/${lease.id}/entrada`}
-                    className="btn h-12 min-h-0 w-full rounded-full border-none bg-[#a8e9ad] font-sans text-sm font-semibold text-forest hover:bg-lime"
+                    className="btn h-12 min-h-0 w-full cursor-pointer rounded-full border-none bg-[#0a3324] font-sans text-sm font-semibold text-white hover:bg-[#124734]"
                   >
                     Consultar entrega de llaves →
                   </Link>

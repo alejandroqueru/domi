@@ -35,7 +35,7 @@ export function DepositEmptyScreen() {
             </p>
             <Link
               href="/mi-hogar"
-              className="btn h-auto min-h-0 w-fit rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold text-forest hover:bg-lime"
+              className="btn h-auto min-h-0 w-fit cursor-pointer rounded-full border-none bg-[#0a3324] px-6 py-3 font-sans text-sm font-semibold text-white hover:bg-[#124734]"
             >
               Ir a Mi hogar
             </Link>
