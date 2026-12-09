@@ -229,7 +229,7 @@ export function InvitationScreen({
                   type="button"
                   disabled={busy}
                   onClick={handleAccept}
-                  className="btn h-12 min-h-0 w-full rounded-full border-none bg-[#a8e9ad] font-sans text-[15px] font-semibold text-forest hover:bg-lime disabled:opacity-70"
+                  className="btn h-12 min-h-0 w-full rounded-full border-none bg-lime font-sans text-[15px] font-semibold text-[#0a3324] hover:bg-[#c5f57a] disabled:opacity-70"
                 >
                   {busy ? "Aceptando…" : "Aceptar invitación"}
                   <span aria-hidden className="ml-2">
@@ -239,7 +239,7 @@ export function InvitationScreen({
               ) : (
                 <Link
                   href={signInHref}
-                  className="btn h-12 min-h-0 w-full rounded-full border-none bg-[#a8e9ad] font-sans text-[15px] font-semibold text-forest hover:bg-lime"
+                  className="btn h-12 min-h-0 w-full rounded-full border-none bg-lime font-sans text-[15px] font-semibold text-[#0a3324] hover:bg-[#c5f57a]"
                 >
                   Inicie sesión para aceptar
                   <span aria-hidden className="ml-2">

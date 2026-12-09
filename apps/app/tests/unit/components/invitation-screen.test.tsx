@@ -52,10 +52,13 @@ describe("InvitationScreen", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Casa Los Laureles" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Inicie sesión para aceptar/ })).toHaveAttribute(
+    const signInLink = screen.getByRole("link", { name: /Inicie sesión para aceptar/ });
+
+    expect(signInLink).toHaveAttribute(
       "href",
       "/iniciar-sesion?next=%2Finvitacion%2Ftoken-1",
     );
+    expect(signInLink).toHaveClass("bg-lime", "text-[#0a3324]");
     expect(screen.getByText("Domi protege su depósito")).toBeInTheDocument();
   });
 
@@ -69,7 +72,10 @@ describe("InvitationScreen", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: /Aceptar invitación/ })).toBeInTheDocument();
+    const acceptButton = screen.getByRole("button", { name: /Aceptar invitación/ });
+
+    expect(acceptButton).toBeInTheDocument();
+    expect(acceptButton).toHaveClass("bg-lime", "text-[#0a3324]");
     expect(screen.getByText("Aceptar no realiza ningún cobro.")).toBeInTheDocument();
   });
 
