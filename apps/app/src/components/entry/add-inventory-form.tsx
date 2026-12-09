@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 type AddInventoryFormProps = {
   title?: string;
@@ -22,15 +22,22 @@ export function AddInventoryForm({
   const [space, setSpace] = useState("");
   const [note, setNote] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
-  const previewUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!photo) {
+      setPreviewUrl(null);
+      return;
+    }
+
+    const nextUrl = URL.createObjectURL(photo);
+
+    setPreviewUrl(nextUrl);
+
     return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
+      URL.revokeObjectURL(nextUrl);
     };
-  }, [previewUrl]);
+  }, [photo]);
 
   return (
     <form

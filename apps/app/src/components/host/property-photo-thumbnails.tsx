@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useState } from "react";
 
 type PropertyPhotoThumbnailsProps = {
   photos: File[];
@@ -8,15 +8,19 @@ type PropertyPhotoThumbnailsProps = {
 };
 
 export function PropertyPhotoThumbnails({ photos, onRemove }: PropertyPhotoThumbnailsProps) {
-  const urls = useMemo(() => photos.map((photo) => URL.createObjectURL(photo)), [photos]);
+  const [urls, setUrls] = useState<string[]>([]);
 
   useEffect(() => {
+    const nextUrls = photos.map((photo) => URL.createObjectURL(photo));
+
+    setUrls(nextUrls);
+
     return () => {
-      for (const url of urls) {
+      for (const url of nextUrls) {
         URL.revokeObjectURL(url);
       }
     };
-  }, [urls]);
+  }, [photos]);
 
   if (photos.length === 0) {
     return null;
