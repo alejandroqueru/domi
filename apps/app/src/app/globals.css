@@ -142,6 +142,14 @@ html.dark .text-white {
   color: #ffffff !important;
 }
 
+html.dark .text-forest {
+  color: #e6f2eb !important;
+}
+
+html.dark .text-muted {
+  color: #9db5aa !important;
+}
+
 html.dark .bg-forest,
 html.dark .btn.bg-forest,
 html.dark a.btn.bg-forest,
@@ -200,9 +208,19 @@ html.dark .text-\[\#7a5a00\] {
 html.dark .bg-\[\#d2f4e5\] .text-forest,
 html.dark .bg-\[\#e6f1e8\] .text-forest,
 html.dark .bg-\[\#eaf2ed\] .text-forest,
+html.dark .bg-\[\#d2f4e5\].text-forest,
+html.dark .bg-\[\#e6f1e8\].text-forest,
+html.dark .bg-\[\#eaf2ed\].text-forest,
 html.dark span.bg-\[\#d2f4e5\].text-forest,
 html.dark span.bg-\[\#e6f1e8\].text-forest {
   color: #b8f25b !important;
+}
+
+html.dark .bg-mist.text-forest,
+html.dark .bg-\[\#ebf2ee\].text-forest,
+html.dark .btn.bg-mist.text-forest,
+html.dark a.btn.bg-mist.text-forest {
+  color: #e6f2eb !important;
 }
 
 html.dark .border-\[\#d6e3dd\],
