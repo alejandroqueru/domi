@@ -32,5 +32,6 @@ export type ClaimView = {
   openedAt: string;
   respondedAt: string | null;
   resolvedAt: string | null;
+  openedByRole?: "host" | "tenant";
   evidence: ClaimEvidence[];
 };

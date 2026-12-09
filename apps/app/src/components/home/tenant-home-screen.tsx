@@ -3,21 +3,31 @@
 import { canPayRent, type LeaseStatus } from "@domi/domain";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { FundsDrawer } from "@/components/funds/funds-drawer";
+import { StatusBadge } from "@/components/rent/status-badge";
 import { AppShell } from "@/components/shell/app-shell";
+import { claimPath, claimsPath } from "@/lib/claims/claim-paths";
+import { claimStatusLabel, claimTypeLabel } from "@/lib/claims/claim-labels";
+import { dollarsToColones } from "@/lib/demo/properties";
 import { leaseStatusLabel } from "@/lib/leases/lease-labels";
-import type { TenantHomeView } from "@/lib/leases/types";
-import { formatDollars } from "@/lib/money/format";
+import { shortenReference } from "@/lib/leases/tenant-ledger";
+import type { TenantHomeView, TenantLedgerEntry } from "@/lib/leases/types";
+import { formatColones, formatDollars } from "@/lib/money/format";
 import { minorUnitsToDollars } from "@/lib/money/units";
 import {
-  formatDueLong,
+  formatDueShort,
   formatLeaseDateRange,
   monthTitle,
   rentMonthPath,
+  rentPath,
 } from "@/lib/rent/rent-format";
 import { rentStatusLabel } from "@/lib/rent/rent-labels";
+import { loadWalletBalance } from "@/lib/wallets/balance";
 
 type TenantHomeScreenProps = {
   home: TenantHomeView | null;
+  walletAddress: string | null;
 };
 
 function coverUrl(photos: TenantHomeView["lease"]["property"]["photos"]): string | null {
@@ -38,7 +48,52 @@ function rentActionsAvailable(status: string): boolean {
   return canPayRent(status as LeaseStatus);
 }
 
-export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
+function formatUsdc(amountDollars: number): string {
+  return `${formatDollars(amountDollars)} USDC`;
+}
+
+function formatLedgerAmount(entry: TenantLedgerEntry): string {
+  const absolute = Math.abs(entry.amountDollars);
+  const sign = entry.amountDollars < 0 ? "-" : "+";
+
+  return `${sign}${formatUsdc(absolute)} (${formatColones(dollarsToColones(absolute))})`;
+}
+
+export function TenantHomeScreen({ home, walletAddress }: TenantHomeScreenProps) {
+  const [fundsOpen, setFundsOpen] = useState(false);
+  const [availableBalance, setAvailableBalance] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!home || !walletAddress) {
+      setAvailableBalance(null);
+      return;
+    }
+
+    const currency = home.lease.currency;
+    const address = walletAddress;
+    let cancelled = false;
+
+    async function loadBalance() {
+      try {
+        const balance = await loadWalletBalance(address, currency);
+
+        if (!cancelled) {
+          setAvailableBalance(balance);
+        }
+      } catch {
+        if (!cancelled) {
+          setAvailableBalance(0);
+        }
+      }
+    }
+
+    void loadBalance();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [home, walletAddress]);
+
   if (!home) {
     return (
       <AppShell active="home">
@@ -113,13 +168,14 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
     );
   }
 
-  const { lease, nextRent } = home;
+  const { lease, nextRent, rentPreview, ledger, pendingClaims } = home;
   const { property } = lease;
   const formalized = isFormalized(lease);
   const awaitingSignature = awaitsTenantSignature(lease);
   const canUseRent = rentActionsAvailable(lease.status);
   const rentDollars = minorUnitsToDollars(nextRent?.amount ?? lease.rentAmount);
   const depositDollars = minorUnitsToDollars(lease.depositAmount);
+  const balanceDollars = availableBalance === null ? null : minorUnitsToDollars(availableBalance);
   const imageUrl = coverUrl(property.photos);
   const nextMonth = nextRent ? monthTitle(nextRent.month) : null;
   const payRentLabel = nextMonth
@@ -127,6 +183,8 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
     : `Renta mensual (${formatDollars(rentDollars)})`;
   const showFormalization =
     lease.status === "invitado" || (lease.status === "aceptado" && !lease.chainAgreedAt);
+  const previewMonths = rentPreview.length > 0 ? rentPreview : nextRent ? [nextRent] : [];
+  const currencyLabel = lease.currency === "USDC" ? "USDC" : "XLM";
 
   return (
     <AppShell active="home">
@@ -154,19 +212,25 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
         <div className="animate-rise-delayed grid gap-6 lg:grid-cols-3">
           <section className="flex flex-col gap-8 rounded-[28px] bg-forest p-6 text-white lg:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-sans text-sm text-sage">Depósito protegido</p>
-              <span className="rounded-full border border-white/15 bg-[#124734] px-3 py-1 font-mono text-[11px] text-white">
-                Domi
-              </span>
+              <p className="font-sans text-sm text-sage">Saldo disponible · {currencyLabel}</p>
+              {walletAddress ? (
+                <span className="rounded-full border border-white/15 bg-[#124734] px-3 py-1 font-mono text-[11px] text-white">
+                  {shortenReference(walletAddress)}
+                </span>
+              ) : null}
             </div>
 
             <div>
               <p className="font-display text-[44px] font-bold leading-[50px] tracking-[-0.75px]">
-                {formatDollars(depositDollars)}
+                {balanceDollars === null ? "…" : formatUsdc(balanceDollars)}
               </p>
-              <p className="mt-1 font-mono text-[13px] text-sage">
-                Renta mensual {formatDollars(minorUnitsToDollars(lease.rentAmount))} · día {lease.paymentDay}
-              </p>
+              {balanceDollars !== null ? (
+                <p className="mt-1 font-mono text-[13px] text-sage">
+                  ≈ {formatColones(dollarsToColones(balanceDollars))}
+                </p>
+              ) : (
+                <p className="mt-1 font-mono text-[13px] text-sage">Cargando saldo…</p>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -189,13 +253,20 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
                         Enviar renta
                       </Link>
                       <Link
-                        href={`/alquiler/${lease.id}/reclamos`}
+                        href={`${claimsPath(lease.id)}?nuevo=reporte`}
                         className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
                       >
-                        Ver reclamos
+                        Reportar problema
                       </Link>
                     </>
                   ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setFundsOpen(true)}
+                    className="btn h-auto min-h-0 cursor-pointer rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
+                  >
+                    Conseguir saldo
+                  </button>
                   <Link
                     href={`/alquiler/${lease.id}/deposito`}
                     className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
@@ -210,12 +281,20 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
                 >
                   Firme para ver el depósito
                 </Link>
-              ) : null}
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setFundsOpen(true)}
+                  className="btn h-auto min-h-0 cursor-pointer rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
+                >
+                  Conseguir saldo
+                </button>
+              )}
             </div>
           </section>
 
-          <article className="flex flex-col gap-2 rounded-[28px] border border-line bg-white p-[17px]">
-            <div className="relative h-36 overflow-hidden rounded-2xl bg-[#e2ebe6]">
+          <article className="flex flex-col gap-3 rounded-[24px] border border-line bg-mist p-4">
+            <div className="relative h-28 overflow-hidden rounded-xl bg-[#e2ebe6]">
               {imageUrl ? (
                 <Image
                   src={imageUrl}
@@ -230,89 +309,180 @@ export function TenantHomeScreen({ home }: TenantHomeScreenProps) {
             </div>
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-semibold text-forest">{property.name}</h2>
-                <span className="rounded-full bg-[#d2f4e5] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
+                <h2 className="font-display text-base font-semibold text-forest">{property.name}</h2>
+                <span className="rounded-full bg-[#d2f4e5] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-[#0e6b4e] dark:text-[#b8f25b]">
                   {leaseStatusLabel(lease.status, { awaitingTenantSignature: awaitingSignature })}
                 </span>
               </div>
               <p className="font-sans text-xs tracking-[0.1px] text-muted">
                 {property.district}, {property.canton}
               </p>
-              <p className="pt-1 font-mono text-[13px] text-signature">
+              <p className="font-sans text-xs text-muted">
                 {formatLeaseDateRange(lease.startDate, lease.endDate)}
+              </p>
+              <p className="pt-1 font-mono text-[12px] text-signature">
+                Depósito: {formatUsdc(depositDollars)} ({formatColones(dollarsToColones(depositDollars))})
               </p>
             </div>
           </article>
         </div>
 
-        <div className="animate-rise-late grid gap-4 lg:grid-cols-3">
-          <section className="rounded-[21px] border border-line bg-white p-6 lg:col-span-2">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="font-display text-lg font-semibold text-forest">Próximo pago</h2>
-                {nextRent ? (
-                  <p className="mt-3 font-sans text-base leading-[22px] text-muted">
-                    {monthTitle(nextRent.month)} · vence {formatDueLong(nextRent.dueDate)} ·{" "}
-                    {formatDollars(rentDollars)} · {rentStatusLabel(nextRent.status)}
-                  </p>
-                ) : (
-                  <p className="mt-3 font-sans text-base leading-[22px] text-muted">
-                    No hay rentas pendientes por ahora.
-                  </p>
-                )}
-              </div>
-              {canUseRent && nextRent ? (
-                <Link
-                  href={rentMonthPath(lease.id, nextRent.month)}
-                  className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white hover:bg-signature"
-                >
-                  Ir a pagar
-                </Link>
-              ) : null}
-            </div>
-
-            {canUseRent ? (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <Link
-                  href="/fondos"
-                  className="rounded-2xl border border-line bg-mist px-4 py-3 transition-colors hover:bg-[#eaf2ed]"
-                >
-                  <p className="font-sans text-sm font-semibold text-forest">Conseguir saldo</p>
-                  <p className="mt-1 font-sans text-sm text-muted">
-                    Compre dólares digitales con tarjeta para pagar la renta desde Fidu.
-                  </p>
-                </Link>
-                <Link
-                  href={`/alquiler/${lease.id}/renta`}
-                  className="rounded-2xl border border-line bg-mist px-4 py-3 transition-colors hover:bg-[#eaf2ed]"
-                >
-                  <p className="font-sans text-sm font-semibold text-forest">Calendario de rentas</p>
-                  <p className="mt-1 font-sans text-sm text-muted">
-                    Vea cada mes, estados y comprobantes SINPE si pagó por fuera.
-                  </p>
-                </Link>
-              </div>
-            ) : null}
-          </section>
-
-          <section className="rounded-[21px] border border-line bg-white p-6">
-            <h2 className="font-display text-lg font-semibold text-forest">Reclamos</h2>
-            <p className="mt-3 font-sans text-sm leading-6 text-muted">
-              Durante el alquiler activo, la persona propietaria abre arreglos o multas. Usted los
-              revisa y responde en Reclamos. Si hubo un problema grave al entregar las llaves, eso se
-              reporta en la revisión de entrada.
-            </p>
+        <section className="animate-rise-late rounded-[18px] border border-line bg-white px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-semibold text-forest">Próximas rentas</h2>
             {canUseRent ? (
               <Link
-                href={`/alquiler/${lease.id}/reclamos`}
-                className="mt-4 inline-flex font-sans text-sm font-semibold text-signature underline-offset-2 hover:underline"
+                href={rentPath(lease.id)}
+                className="font-sans text-xs font-semibold text-signature underline-offset-2 hover:underline"
               >
-                Abrir reclamos del alquiler
+                Ver calendario
               </Link>
             ) : null}
+          </div>
+
+          {previewMonths.length > 0 ? (
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {previewMonths.map((month) => {
+                const isNext = nextRent?.month === month.month;
+                const label = rentStatusLabel(month.status);
+                const href = canUseRent ? rentMonthPath(lease.id, month.month) : undefined;
+                const content = (
+                  <>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <p className="font-sans text-xs font-semibold text-forest">
+                        {monthTitle(month.month)}
+                      </p>
+                      {isNext ? <StatusBadge badge={label} /> : null}
+                    </div>
+                    <p className="mt-1.5 font-display text-base font-semibold text-forest">
+                      {formatDollars(minorUnitsToDollars(month.amount))}
+                    </p>
+                    <p className="mt-0.5 font-sans text-[11px] text-muted">
+                      Vence {formatDueShort(month.dueDate)}
+                    </p>
+                  </>
+                );
+
+                if (!href) {
+                  return (
+                    <div key={month.month} className="rounded-xl border border-line bg-mist px-2.5 py-2">
+                      {content}
+                    </div>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={month.month}
+                    href={href}
+                    className="rounded-xl border border-line bg-mist px-2.5 py-2 transition-colors hover:border-signature/40 hover:bg-[#eaf2ed]"
+                  >
+                    {content}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="mt-3 font-sans text-sm text-muted">Todavía no hay cuotas para mostrar.</p>
+          )}
+        </section>
+
+        {pendingClaims.length > 0 ? (
+          <section className="rounded-[18px] border border-line bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base font-semibold text-forest">Reclamos pendientes</h2>
+              <Link
+                href={claimsPath(lease.id)}
+                className="font-sans text-xs font-semibold text-signature underline-offset-2 hover:underline"
+              >
+                Ver todos
+              </Link>
+            </div>
+            <ul className="mt-2 divide-y divide-line">
+              {pendingClaims.map((claim) => (
+                <li key={claim.id}>
+                  <Link
+                    href={claimPath(claim.id)}
+                    className="flex flex-wrap items-center justify-between gap-3 py-2.5 transition-colors hover:bg-mist/60"
+                  >
+                    <div>
+                      <p className="font-sans text-sm font-semibold text-forest">
+                        {claimTypeLabel(claim.type)}
+                      </p>
+                      <p className="mt-0.5 font-sans text-xs text-muted">
+                        {claimStatusLabel(claim.status)}
+                      </p>
+                    </div>
+                    {claim.amount > 0 ? (
+                      <p className="font-display text-sm font-semibold text-forest">
+                        {formatUsdc(minorUnitsToDollars(claim.amount))}
+                      </p>
+                    ) : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
-        </div>
+        ) : null}
+
+        <section className="animate-rise-late flex flex-col gap-2">
+          <h2 className="font-display text-lg font-semibold text-forest">
+            Historial de renta y depósito
+          </h2>
+          <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
+            <table className="w-full min-w-[720px] border-collapse text-left">
+              <thead className="bg-[#ebf2ee] dark:bg-[rgb(136_212_152/0.08)]">
+                <tr className="border-b border-line">
+                  <th className="px-4 py-3.5 font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Fecha
+                  </th>
+                  <th className="px-4 py-3.5 font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Concepto
+                  </th>
+                  <th className="px-4 py-3.5 font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Referencia
+                  </th>
+                  <th className="px-4 py-3.5 text-right font-sans text-xs font-semibold tracking-[0.25px] text-muted">
+                    Monto ({currencyLabel} / ₡)
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ledger.length > 0 ? (
+                  ledger.map((entry) => (
+                    <tr key={entry.id} className="border-t border-line">
+                      <td className="px-4 py-3.5 font-sans text-sm text-forest">{entry.dateLabel}</td>
+                      <td className="px-4 py-3.5 font-sans text-sm text-forest">{entry.concept}</td>
+                      <td className="px-4 py-3.5 font-mono text-[11px] text-muted">{entry.reference}</td>
+                      <td
+                        className={[
+                          "px-4 py-3.5 text-right font-mono text-[13px]",
+                          entry.isDeduction ? "text-[#ba1a1a] dark:text-[#f07178]" : "text-forest",
+                        ].join(" ")}
+                      >
+                        {formatLedgerAmount(entry)}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6 font-sans text-sm text-muted">
+                      Aún no hay movimientos para mostrar.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
+
+      <FundsDrawer
+        open={fundsOpen}
+        leaseId={lease.id}
+        initialDollars={rentDollars}
+        onClose={() => setFundsOpen(false)}
+      />
     </AppShell>
   );
 }

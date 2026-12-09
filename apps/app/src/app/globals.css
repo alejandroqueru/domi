@@ -172,8 +172,36 @@ html.dark .bg-\[\#e3f3e9\],
 html.dark .bg-\[\#e3f5eb\],
 html.dark .bg-\[\#d2f4e5\],
 html.dark .bg-\[\#e2ebe6\],
-html.dark .bg-\[\#d6e3dd\] {
+html.dark .bg-\[\#d6e3dd\],
+html.dark .bg-\[\#e6f1e8\],
+html.dark .hover\:bg-\[\#eaf2ed\]:hover {
   background-color: rgb(136 212 152 / 0.14) !important;
+}
+
+html.dark .bg-\[\#fde8e8\] {
+  background-color: rgb(240 113 120 / 0.18) !important;
+}
+
+html.dark .bg-\[\#ffebd6\],
+html.dark .bg-\[\#fff4cc\] {
+  background-color: rgb(242 193 78 / 0.18) !important;
+}
+
+html.dark .text-\[\#8b1e1e\] {
+  color: #f07178 !important;
+}
+
+html.dark .text-\[\#7d421d\],
+html.dark .text-\[\#7a5a00\] {
+  color: #f2c14e !important;
+}
+
+html.dark .bg-\[\#d2f4e5\] .text-forest,
+html.dark .bg-\[\#e6f1e8\] .text-forest,
+html.dark .bg-\[\#eaf2ed\] .text-forest,
+html.dark span.bg-\[\#d2f4e5\].text-forest,
+html.dark span.bg-\[\#e6f1e8\].text-forest {
+  color: #b8f25b !important;
 }
 
 html.dark .border-\[\#d6e3dd\],

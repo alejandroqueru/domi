@@ -1,7 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { TenantHomeScreen } from "@/components/home/tenant-home-screen";
 import type { TenantHomeView } from "@/lib/leases/types";
+
+vi.mock("@/lib/wallets/balance", () => ({
+  loadWalletBalance: vi.fn().mockResolvedValue(42_805_000_000),
+}));
 
 const activeHome: TenantHomeView = {
   lease: {
@@ -32,6 +36,41 @@ const activeHome: TenantHomeView = {
     status: "pendiente",
     lateFee: null,
   },
+  rentPreview: [
+    {
+      month: "2026-05",
+      dueDate: "2026-05-05T00:00:00.000Z",
+      amount: 18_500_000_000,
+      status: "pendiente",
+      lateFee: null,
+    },
+    {
+      month: "2026-06",
+      dueDate: "2026-06-05T00:00:00.000Z",
+      amount: 18_500_000_000,
+      status: "pendiente",
+      lateFee: null,
+    },
+  ],
+  ledger: [
+    {
+      id: "rent-2026-04",
+      dateLabel: "1 abr 2026",
+      concept: "Renta mensual · Casa Los Laureles",
+      reference: "0x91d2…4e10",
+      amountDollars: -1450,
+      isDeduction: false,
+    },
+    {
+      id: "deposit-lease-1",
+      dateLabel: "5 feb 2026",
+      concept: "Depósito inicial",
+      reference: "lease-1",
+      amountDollars: 1850,
+      isDeduction: false,
+    },
+  ],
+  pendingClaims: [],
 };
 
 const awaitingSignatureHome: TenantHomeView = {
@@ -48,32 +87,65 @@ const awaitingSignatureHome: TenantHomeView = {
     status: "vencida",
     lateFee: null,
   },
+  rentPreview: [
+    {
+      month: "2026-12",
+      dueDate: "2026-12-05T00:00:00.000Z",
+      amount: 200_000_000,
+      status: "vencida",
+      lateFee: null,
+    },
+  ],
+  ledger: [],
+  pendingClaims: [],
 };
 
 describe("TenantHomeScreen", () => {
   test("shows the empty first-run state without a lease", () => {
-    render(<TenantHomeScreen home={null} />);
+    render(<TenantHomeScreen home={null} walletAddress={null} />);
 
     expect(screen.getByRole("heading", { name: "Mi hogar y saldo" })).toBeInTheDocument();
     expect(screen.getByText(/enlace de invitación/i)).toBeInTheDocument();
   });
 
-  test("shows the active lease summary from the backend", () => {
-    render(<TenantHomeScreen home={activeHome} />);
+  test("shows wallet balance actions, compact rent preview and ledger without a funds card", async () => {
+    render(
+      <TenantHomeScreen home={activeHome} walletAddress="GABCDEFGHIJKLMNOPQRSTUVWXYZ123456" />,
+    );
 
     expect(screen.getByText("Casa Los Laureles")).toBeInTheDocument();
     expect(screen.getByText(/Pagar renta de Mayo/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ver depósito" })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "Próximas rentas" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Historial de renta y depósito" })).toBeInTheDocument();
+    expect(screen.getByText("Renta mensual · Casa Los Laureles")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Mayo/i })).toHaveAttribute(
       "href",
-      "/alquiler/lease-1/deposito",
+      "/alquiler/lease-1/renta/2026-05",
     );
-    expect(screen.getByRole("link", { name: "Enviar renta" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ver reclamos" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Conseguir saldo/i })).toHaveAttribute("href", "/fondos");
-    expect(screen.getByRole("link", { name: /Abrir reclamos del alquiler/i })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Conseguir saldo" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Conseguir saldo" })).not.toBeInTheDocument();
+    expect(screen.queryByText("No hay pendientes.")).not.toBeInTheDocument();
+    expect(await screen.findByText(/\$4,281 USDC/)).toBeInTheDocument();
+  });
+
+  test("lists pending claims without explanatory copy", () => {
+    render(
+      <TenantHomeScreen
+        home={{
+          ...activeHome,
+          pendingClaims: [
+            { id: "claim-1", type: "arreglo", status: "abierto", amount: 5_000_000_000 },
+          ],
+        }}
+        walletAddress={null}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: /Arreglo/i })).toHaveAttribute(
       "href",
-      "/alquiler/lease-1/reclamos",
+      "/reclamos/claim-1",
     );
+    expect(screen.queryByText(/persona propietaria abre/i)).not.toBeInTheDocument();
   });
 
   test("keeps rent unavailable until the deposit is secured and the lease is active", () => {
@@ -88,6 +160,7 @@ describe("TenantHomeScreen", () => {
             chainProposedAt: "2026-01-31T12:00:00.000Z",
           },
         }}
+        walletAddress={null}
       />,
     );
 
@@ -99,18 +172,17 @@ describe("TenantHomeScreen", () => {
     expect(screen.queryByRole("link", { name: /Pagar renta/i })).not.toBeInTheDocument();
   });
 
-
   test("formats dates and status labels without raw ISO or snake_case", () => {
-    render(<TenantHomeScreen home={awaitingSignatureHome} />);
+    render(<TenantHomeScreen home={awaitingSignatureHome} walletAddress={null} />);
 
     expect(screen.getByText(/5 de febrero de 2026 — 4 de febrero de 2029/i)).toBeInTheDocument();
     expect(screen.queryByText(/T00:00:00/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Diciembre · vence 5 de diciembre de 2026 · \$20 · Vencido/i)).toBeInTheDocument();
     expect(screen.getByText("Pendiente de firma")).toBeInTheDocument();
+    expect(screen.getByText("Vencido")).toBeInTheDocument();
   });
 
   test("keeps rent and claims unavailable until the tenant signs formalization", () => {
-    render(<TenantHomeScreen home={awaitingSignatureHome} />);
+    render(<TenantHomeScreen home={awaitingSignatureHome} walletAddress={null} />);
 
     expect(screen.getByRole("link", { name: "Continuar formalización" })).toHaveAttribute(
       "href",

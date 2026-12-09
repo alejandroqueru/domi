@@ -104,6 +104,26 @@ export async function openRepairClaim(
   return finishAnchored(api, (await response.json()) as { claim: ClaimView; signature: PendingBody });
 }
 
+export async function openReportClaim(
+  api: DomiClient,
+  leaseId: string,
+  input: { description: string; files: File[] },
+): Promise<ClaimResult> {
+  const response = await api.leases[":id"].claims.report.$post({
+    param: { id: leaseId },
+    form: {
+      description: input.description,
+      files: input.files,
+    },
+  });
+
+  if (!response.ok) {
+    return { status: "error", code: await readError(response) };
+  }
+
+  return finishAnchored(api, (await response.json()) as { claim: ClaimView; signature: PendingBody });
+}
+
 export async function openLateFeeClaim(
   api: DomiClient,
   leaseId: string,

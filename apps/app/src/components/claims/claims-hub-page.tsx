@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ClaimsHubScreen } from "@/components/claims/claims-hub-screen";
 import { api } from "@/lib/api";
@@ -8,6 +8,7 @@ import {
   loadClaim,
   openLateFeeClaim,
   openRepairClaim,
+  openReportClaim,
   readRememberedClaims,
   rememberLeaseClaim,
 } from "@/lib/claims/claim-actions";
@@ -24,18 +25,34 @@ type ClaimsHubPageProps = {
   lateMonths: RentMonthSummary[];
 };
 
+type ClaimSummary = Omit<ClaimView, "evidence"> & { evidence?: ClaimView["evidence"] };
+
 export function ClaimsHubPage({ lease, inventory, lateMonths }: ClaimsHubPageProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [claims, setClaims] = useState<ClaimView[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const initialMode = searchParams.get("nuevo") === "reporte" ? "report" : "list";
 
   useEffect(() => {
     let cancelled = false;
-    const remembered = readRememberedClaims(lease.id);
 
     async function refresh() {
-      const next: ClaimView[] = [];
+      const listedResponse = await api.leases[":id"].claims.$get({ param: { id: lease.id } });
+      const remembered = readRememberedClaims(lease.id);
+      const fromApi: ClaimView[] = listedResponse.ok
+        ? ((await listedResponse.json()) as ClaimSummary[]).map((claim) => ({
+            ...claim,
+            evidence: claim.evidence ?? [],
+          }))
+        : [];
+
+      const next = new Map<string, ClaimView>();
+
+      for (const claim of fromApi) {
+        next.set(claim.id, claim);
+      }
 
       for (const entry of remembered) {
         const fresh = await loadClaim(api, entry.id);
@@ -45,11 +62,11 @@ export function ClaimsHubPage({ lease, inventory, lateMonths }: ClaimsHubPagePro
         }
 
         rememberLeaseClaim(lease.id, fresh);
-        next.push(fresh);
+        next.set(fresh.id, fresh);
       }
 
       if (!cancelled) {
-        setClaims(next);
+        setClaims([...next.values()]);
       }
     }
 
@@ -110,6 +127,28 @@ export function ClaimsHubPage({ lease, inventory, lateMonths }: ClaimsHubPagePro
     }
   }
 
+  async function handleOpenReport(input: { description: string; files: File[] }) {
+    setBusy(true);
+    setError(null);
+
+    try {
+      const result = await openReportClaim(api, lease.id, input);
+
+      if (result.status !== "ok") {
+        setError(claimErrorMessage(result.code));
+        setBusy(false);
+        return;
+      }
+
+      rememberLeaseClaim(lease.id, result.claim);
+      setClaims((current) => [result.claim, ...current.filter((entry) => entry.id !== result.claim.id)]);
+      router.push(claimPath(result.claim.id));
+    } catch (caught) {
+      setError(claimErrorMessage(caught instanceof Error ? caught.message : "action_failed"));
+      setBusy(false);
+    }
+  }
+
   return (
     <ClaimsHubScreen
       lease={lease}
@@ -118,8 +157,10 @@ export function ClaimsHubPage({ lease, inventory, lateMonths }: ClaimsHubPagePro
       claims={claims}
       busy={busy}
       error={error}
+      initialMode={initialMode}
       onOpenRepair={handleOpenRepair}
       onOpenLateFee={handleOpenLateFee}
+      onOpenReport={handleOpenReport}
     />
   );
 }

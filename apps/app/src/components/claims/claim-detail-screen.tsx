@@ -39,6 +39,7 @@ export function ClaimDetailScreen({
     role: lease.role,
     type: claim.type,
     status: claim.status,
+    ...(claim.openedByRole ? { openedByRole: claim.openedByRole } : {}),
   });
   const roleLabel = lease.role === "host" ? "Persona propietaria" : "Persona inquilina";
   const location = `${lease.property.name} · ${lease.property.district}, ${lease.property.canton}`;
@@ -69,12 +70,14 @@ export function ClaimDetailScreen({
         </header>
 
         <section className="animate-rise-delayed flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
-          <div>
-            <p className="font-mono text-[11px] font-medium text-signature">MONTO</p>
-            <p className="font-display text-[40px] font-semibold tracking-[-1.2px] text-forest">
-              {formatDollars(minorUnitsToDollars(claim.amount))}
-            </p>
-          </div>
+          {claim.type !== "reporte" ? (
+            <div>
+              <p className="font-mono text-[11px] font-medium text-signature">MONTO</p>
+              <p className="font-display text-[40px] font-semibold tracking-[-1.2px] text-forest">
+                {formatDollars(minorUnitsToDollars(claim.amount))}
+              </p>
+            </div>
+          ) : null}
 
           {claim.description ? (
             <div>
@@ -140,6 +143,17 @@ export function ClaimDetailScreen({
                 className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white"
               >
                 Aceptar y devolver el depósito
+              </button>
+            ) : null}
+
+            {actions.includes("acknowledge") ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void onAcceptDelivery()}
+                className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white"
+              >
+                Confirmar que revisará el reporte
               </button>
             ) : null}
 

@@ -20,6 +20,7 @@ type ClaimsHubScreenProps = {
   claims: ClaimView[];
   busy: boolean;
   error: string | null;
+  initialMode?: "list" | "repair" | "late" | "report";
   onOpenRepair: (input: {
     description: string;
     amount: number;
@@ -28,6 +29,7 @@ type ClaimsHubScreenProps = {
     invoice: File;
   }) => Promise<void>;
   onOpenLateFee: (month: string) => Promise<void>;
+  onOpenReport: (input: { description: string; files: File[] }) => Promise<void>;
 };
 
 export function ClaimsHubScreen({
@@ -37,10 +39,12 @@ export function ClaimsHubScreen({
   claims,
   busy,
   error,
+  initialMode = "list",
   onOpenRepair,
   onOpenLateFee,
+  onOpenReport,
 }: ClaimsHubScreenProps) {
-  const [mode, setMode] = useState<"list" | "repair" | "late">("list");
+  const [mode, setMode] = useState<"list" | "repair" | "late" | "report">(initialMode);
   const [files, setFiles] = useState<File[]>([]);
   const [invoice, setInvoice] = useState<File | null>(null);
   const location = `${lease.property.name} · ${lease.property.district}, ${lease.property.canton}`;
@@ -55,30 +59,93 @@ export function ClaimsHubScreen({
             Reclamos del alquiler
           </h1>
           <p className="font-sans text-base text-muted">
-            {lease.role === "host"
-              ? "Abra un arreglo o una multa, o revise los reclamos recientes."
-              : "Aquí responde arreglos o multas que abra la persona propietaria. Un problema grave al recibir la vivienda se reporta en la revisión de entrada, no desde esta lista."}
+            Ambas partes pueden reportar un problema. El arreglo con cobro y la multa los abre la
+            persona propietaria.
           </p>
           <p className="font-sans text-sm font-semibold text-signature">{location}</p>
         </header>
 
-        {lease.role === "host" && mode === "list" ? (
+        {mode === "list" ? (
           <div className="animate-rise-delayed flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setMode("repair")}
+              onClick={() => setMode("report")}
               className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white"
             >
-              Abrir arreglo
+              Reportar problema
+            </button>
+            {lease.role === "host" ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMode("repair")}
+                  className="btn h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest"
+                >
+                  Abrir arreglo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("late")}
+                  className="btn h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest"
+                >
+                  Cobrar multa por atraso
+                </button>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
+        {mode === "report" ? (
+          <form
+            className="animate-rise-delayed flex max-w-2xl flex-col gap-3 rounded-[20px] border border-line bg-white p-6"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              const description = String(form.get("description") ?? "").trim();
+
+              if (files.length === 0) {
+                return;
+              }
+
+              void onOpenReport({ description, files });
+            }}
+          >
+            <h2 className="font-display text-2xl font-semibold text-forest">Reportar problema</h2>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-sans text-sm font-semibold text-forest">Qué ocurrió</span>
+              <textarea
+                name="description"
+                required
+                minLength={10}
+                rows={4}
+                className="textarea rounded-xl border-line bg-mist font-sans text-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-sans text-sm font-semibold text-forest">Fotos (1 a 5)</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 5))}
+                className="font-sans text-sm"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={busy || files.length === 0}
+              className="btn h-11 min-h-0 rounded-full border-none bg-forest px-5 font-sans text-sm font-semibold text-white disabled:opacity-70"
+            >
+              {busy ? "Enviando…" : "Enviar reporte"}
             </button>
             <button
               type="button"
-              onClick={() => setMode("late")}
-              className="btn h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest"
+              onClick={() => setMode("list")}
+              className="font-sans text-sm font-semibold text-signature"
             >
-              Cobrar multa por atraso
+              Volver
             </button>
-          </div>
+          </form>
         ) : null}
 
         {mode === "repair" ? (
@@ -223,9 +290,7 @@ export function ClaimsHubScreen({
         <section className="animate-rise-late flex flex-col gap-3 rounded-[20px] border border-line bg-white p-6">
           <h2 className="font-display text-[25px] font-semibold text-forest">Reclamos recientes</h2>
           {claims.length === 0 ? (
-            <p className="font-sans text-sm text-muted">
-              Todavía no hay reclamos guardados en este dispositivo para este alquiler.
-            </p>
+            <p className="font-sans text-sm text-muted">Todavía no hay reclamos en este alquiler.</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {claims.map((claim) => (

@@ -11,6 +11,10 @@ export function claimTypeLabel(type: string): string {
     return "Entrega";
   }
 
+  if (type === "reporte") {
+    return "Reporte";
+  }
+
   return type;
 }
 

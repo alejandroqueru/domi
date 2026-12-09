@@ -32,9 +32,30 @@ export type RentMonthView = {
   amount: number;
   status: string;
   lateFee: number | null;
+  paidAt?: string | null;
+  txHash?: string | null;
+};
+
+export type TenantHomeClaim = {
+  id: string;
+  type: string;
+  status: string;
+  amount: number;
+};
+
+export type TenantLedgerEntry = {
+  id: string;
+  dateLabel: string;
+  concept: string;
+  reference: string;
+  amountDollars: number;
+  isDeduction: boolean;
 };
 
 export type TenantHomeView = {
   lease: LeaseView;
   nextRent: RentMonthView | null;
+  rentPreview: RentMonthView[];
+  ledger: TenantLedgerEntry[];
+  pendingClaims: TenantHomeClaim[];
 };

@@ -11,5 +11,15 @@ export default async function MiHogarPage() {
     redirect("/iniciar-sesion");
   }
 
-  return <TenantHomeScreen home={home} />;
+  const me = await api.users.me.$get();
+
+  if (me.status === 401) {
+    redirect("/iniciar-sesion");
+  }
+
+  const walletAddress = me.ok
+    ? ((await me.json()) as { walletAddress: string }).walletAddress
+    : null;
+
+  return <TenantHomeScreen home={home} walletAddress={walletAddress} />;
 }
