@@ -188,7 +188,7 @@ export function SettingsScreen({
           </p>
         </header>
 
-        <section className="animate-rise-delayed flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-line bg-white p-[25px] dark:bg-[#152820]">
+        <section className="animate-rise-delayed flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-line bg-white p-[25px]">
           {profileLoading ? (
             <div
               className="flex w-full items-center gap-4"
@@ -240,7 +240,7 @@ export function SettingsScreen({
         </p>
 
         {!profileLoading ? (
-          <section className="animate-rise-delayed rounded-[20px] border border-line bg-white p-6 dark:bg-[#152820]">
+          <section className="animate-rise-delayed rounded-[20px] border border-line bg-white p-6">
             <h2 className="font-display text-lg font-semibold text-forest">Su perfil</h2>
             <p className="mt-1 font-sans text-sm text-muted">
               Actualice su nombre, correo, documento y foto.
@@ -292,7 +292,7 @@ export function SettingsScreen({
                     type="button"
                     disabled={photoBusy}
                     onClick={() => void handleRemovePhoto()}
-                    className="btn h-10 min-h-0 cursor-pointer rounded-full border border-line bg-white px-4 font-sans text-sm font-semibold text-forest disabled:cursor-not-allowed disabled:opacity-55 dark:bg-[#152820]"
+                    className="btn h-10 min-h-0 cursor-pointer rounded-full border border-line bg-white px-4 font-sans text-sm font-semibold text-forest disabled:cursor-not-allowed disabled:opacity-55"
                   >
                     Quitar foto
                   </button>
@@ -424,7 +424,7 @@ export function SettingsScreen({
         ) : null}
 
         <div className="animate-rise-delayed grid gap-6 lg:grid-cols-2">
-          <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6 dark:bg-[#152820]">
+          <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-lg font-semibold text-forest">Cuentas de pago</h2>
               <span className="rounded-full bg-[#88d498] px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-[0.3px] text-forest">
@@ -453,7 +453,7 @@ export function SettingsScreen({
             </label>
           </section>
 
-          <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-[25px] dark:bg-[#152820]">
+          <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-[25px]">
             <h2 className="font-display text-lg font-semibold text-forest">Moneda</h2>
 
             <label className="flex flex-col gap-1 font-sans text-xs font-semibold tracking-[0.25px] text-forest">
@@ -469,7 +469,7 @@ export function SettingsScreen({
           </section>
         </div>
 
-        <section className="rounded-[24px] border border-line bg-white p-6 dark:bg-[#152820]">
+        <section className="rounded-[24px] border border-line bg-white p-6">
           <h2 className="font-display text-lg font-semibold text-forest">Apariencia</h2>
           <p className="mt-2 font-sans text-sm text-muted">
             Elija el tema de la interfaz. Se guarda en este navegador.
@@ -488,7 +488,7 @@ export function SettingsScreen({
           </div>
         </section>
 
-        <section className="rounded-[24px] border border-line bg-white p-6 dark:bg-[#152820]">
+        <section className="rounded-[24px] border border-line bg-white p-6">
           <h2 className="font-display text-lg font-semibold text-forest">Preferencias de pago</h2>
           <p className="mt-2 font-sans text-sm text-muted">
             Revise cómo prefiere cargar fondos y pagar la renta.
@@ -501,14 +501,14 @@ export function SettingsScreen({
           </Link>
         </section>
 
-        <section className="rounded-[24px] border border-line bg-white p-6 dark:bg-[#152820]">
+        <section className="rounded-[24px] border border-line bg-white p-6">
           <h2 className="font-display text-lg font-semibold text-forest">Sesión</h2>
           <p className="mt-2 font-sans text-sm text-muted">
             Cierre su sesión en este navegador cuando termine.
           </p>
           <button
             type="button"
-            className="btn mt-4 h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest disabled:border-line disabled:bg-mist disabled:text-muted dark:bg-[#152820]"
+            className="btn mt-4 h-11 min-h-0 rounded-full border border-line bg-white px-5 font-sans text-sm font-semibold text-forest disabled:border-line disabled:bg-mist disabled:text-muted"
             disabled={!onSignOut}
             onClick={() => {
               if (!onSignOut) {
@@ -543,7 +543,7 @@ function ChoiceButton({
         "btn h-11 min-h-0 rounded-full px-5 font-sans text-sm font-semibold",
         active
           ? "border-none bg-forest text-white"
-          : "border border-line bg-white text-forest hover:bg-mist dark:bg-[#152820]",
+          : "border border-line bg-white text-forest hover:bg-mist",
       ].join(" ")}
     >
       {label}
