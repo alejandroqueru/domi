@@ -28,7 +28,7 @@ describe("PropertyDetailScreen", () => {
     expect(screen.getByText("Comodidades y servicios")).toBeInTheDocument();
     expect(screen.getByText("Ubicación y cercanías")).toBeInTheDocument();
     expect(screen.getByTitle("Mapa de la vivienda")).toBeInTheDocument();
-    expect(screen.getByText("© OpenStreetMap")).toBeInTheDocument();
+    expect(screen.queryByText("© OpenStreetMap")).not.toBeInTheDocument();
     expect(screen.getByText("Cómo protege Domi el depósito")).toBeInTheDocument();
   });
 

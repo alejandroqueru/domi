@@ -19,7 +19,6 @@ export function PropertyLocation({ location }: PropertyLocationProps) {
           referrerPolicy="no-referrer-when-downgrade"
         />
       </div>
-      <p className="mt-2 font-mono text-[11px] text-muted">© OpenStreetMap</p>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <ul className="flex flex-wrap gap-2">
