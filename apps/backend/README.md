@@ -111,6 +111,7 @@ El anfitrión los abre con el alquiler `activo`, o `finalizado` / `en_reclamo` d
 | `GET /leases/:id/claims` | Anfitrión o inquilino | Todos los reclamos del alquiler (entrega, multa y arreglo), del más viejo al más nuevo, sin evidencia. Para el detalle, `GET /claims/:id`. |
 | `POST /leases/:id/claims/late-fee` | Anfitrión | Con `{ month }`, cobra la multa pactada de un mes pagado con atraso o vencido. El monto sale del registro de rentas, no se escribe. 409 con `no_clause`, `rent_not_late` o `claim_already_open` (una por mes). |
 | `POST /leases/:id/claims/repair` | Anfitrión | `multipart`: `description`, `amount`, `itemId` (espacio del inventario de entrada), de 1 a 5 fotos en `files` y la factura de Hacienda o cotización en `invoice`. 422 con `no_entry_reference`, `preexisting_damage` (el daño está en un anexo de entrada) o `missing_invoice`. |
+| `POST /leases/:id/claims/report` | Anfitrión o inquilino | Con el alquiler `activo`, reporta un problema (`multipart`: `description` y 1 a 5 fotos en `files`). Sin cobro; la otra parte confirma o disputa. |
 | `POST /claims/:id/discount` | Inquilino | Acepta y lo descuenta del depósito al final. |
 | `POST /claims/:id/payment` | Inquilino | Acepta y lo paga ya fuera de la app: `multipart` con el comprobante en `file`. |
 | `POST /claims/:id/payment/confirm` | Anfitrión | Confirma que recibió el pago: el reclamo queda resuelto. |

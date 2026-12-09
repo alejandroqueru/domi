@@ -5,12 +5,13 @@ import { requireUser, type UserVariables } from "../../middleware/require-user";
 import { storeFile } from "../../lib/supabase/evidence-storage";
 import { MAX_PHOTO_BYTES, RECEIPT_TYPES } from "../uploads";
 import { claimForParty, responderOf } from "./claim-access";
-import { claimResponse } from "./claim-response";
+import { claimResponse, openedByRoleFor } from "./claim-response";
 import { refundDepositToTenant } from "./refund";
 import { receiptForm } from "../form-fields";
 import { formBody } from "../validated";
 
 const LEASE_CLAIM_TYPES: readonly string[] = ["multa_atraso", "arreglo"];
+const REPORT_CLAIM_TYPE = "reporte";
 
 export function createClaimRoutes(deps: AppDeps) {
   async function leaseClaimForTenant(claimId: string, userId: string) {
@@ -35,7 +36,10 @@ export function createClaimRoutes(deps: AppDeps) {
       throw new Error(`Claim ${claimId} disappeared after its answer`);
     }
 
-    return { claim: await claimResponse(claim, deps.files.signUrls), leaseStatus: lease.status };
+    return {
+      claim: await claimResponse(claim, deps.files.signUrls, openedByRoleFor(claim, lease)),
+      leaseStatus: lease.status,
+    };
   }
 
   return new Hono<{ Variables: UserVariables }>()
@@ -47,7 +51,9 @@ export function createClaimRoutes(deps: AppDeps) {
         return context.json({ error: "claim_not_found" }, 404);
       }
 
-      return context.json(await claimResponse(view.claim, deps.files.signUrls));
+      return context.json(
+        await claimResponse(view.claim, deps.files.signUrls, openedByRoleFor(view.claim, view.lease)),
+      );
     })
     .post("/:id/accept", async (context) => {
       const view = await claimForParty(deps, context.req.param("id"), context.get("user").id);
@@ -56,11 +62,24 @@ export function createClaimRoutes(deps: AppDeps) {
         return context.json({ error: "claim_not_found" }, 404);
       }
 
+      const { claim } = view;
+
+      if (claim.type === REPORT_CLAIM_TYPE) {
+        if (view.role !== responderOf(view)) {
+          return context.json({ error: "only_other_party_answers" }, 403);
+        }
+
+        if (!(await deps.claims.markAccepted(claim.id, deps.now()))) {
+          return context.json({ error: "claim_not_open" }, 409);
+        }
+
+        return context.json(await answered(claim.id));
+      }
+
       if (view.role !== "host") {
         return context.json({ error: "only_host_answers" }, 403);
       }
 
-      const { claim } = view;
       const isRetry = claim.status === "aceptado";
 
       if (claim.type !== "entrega" || (!isRetry && !(await deps.claims.markAccepted(claim.id, deps.now())))) {

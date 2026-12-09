@@ -84,7 +84,10 @@ export function createDeliveryClaimRoutes(deps: AppDeps) {
       const transaction = await deps.chain.lease.buildEvidence({ leaseId: lease.id, by: user.walletAddress, kind: "Claim", hash });
       const pending = await deps.pendingTransactions.replace({ leaseId: lease.id, signerId: user.id, kind: "anchor_claim", transaction });
 
-      return context.json({ claim: await claimResponse(claim, deps.files.signUrls), signature: pendingResponse(pending) }, 201);
+      return context.json({
+        claim: await claimResponse(claim, deps.files.signUrls, "tenant"),
+        signature: pendingResponse(pending),
+      }, 201);
     },
   );
 }

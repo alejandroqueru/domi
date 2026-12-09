@@ -14,3 +14,4 @@ export const inventoryPhotoForm = z.object({ file, space: z.string(), note: z.st
 export const deliveryClaimForm = z.object({ description: z.string(), files: fileList });
 
 export const repairClaimForm = z.object({ description: z.string(), amount: z.string(), itemId: z.string(), files: fileList, invoice: file.optional() });
+export const reportClaimForm = z.object({ description: z.string(), files: fileList });

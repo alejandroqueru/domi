@@ -51,7 +51,11 @@ export function createMediationRoutes(deps: AppDeps) {
       const [entry, annexes] = await Promise.all([deps.inventory.listEntry(view.lease.id), deps.inventory.listAnnexes(view.lease.id)]);
 
       return context.json({
-        claim: await claimResponse(view.claim, deps.files.signUrls),
+        claim: await claimResponse(
+          view.claim,
+          deps.files.signUrls,
+          view.claim.openedBy === view.lease.hostId ? "host" : "tenant",
+        ),
         lease: { id: view.lease.id, status: view.lease.status, depositAmount: view.lease.depositAmount, currency: view.lease.currency },
         inventory: { entry: entry.length, annexes: annexes.length },
       });

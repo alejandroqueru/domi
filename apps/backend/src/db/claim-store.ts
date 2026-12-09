@@ -22,7 +22,7 @@ export type NewDeliveryClaim = {
   evidence: { storagePath: string; sha256: string }[];
 };
 
-export type LeaseClaimType = "multa_atraso" | "arreglo";
+export type LeaseClaimType = "multa_atraso" | "arreglo" | "reporte";
 
 export type NewLeaseClaim = {
   leaseId: string;
@@ -148,7 +148,7 @@ export function createClaimStore(db: Executor) {
           .filter((row) => row.status !== "resuelto" || row.resolution === "descuento_deposito" || (row.resolution === "plataforma" && row.decidedFor === "landlord"))
           .map((row) => row.amount);
 
-        if (!checkDiscount(input.deposit, committed, input.amount).ok) {
+        if (input.amount > 0 && !checkDiscount(input.deposit, committed, input.amount).ok) {
           return null;
         }
 
