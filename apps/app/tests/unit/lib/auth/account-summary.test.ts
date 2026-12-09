@@ -70,6 +70,11 @@ describe("account summary cache", () => {
 });
 
 describe("fetchAccountSummary", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    clearCachedAccountSummary();
+  });
+
   test("loads the profile from /users/me without a separate session check", async () => {
     const api = {
       auth: {
@@ -104,5 +109,31 @@ describe("fetchAccountSummary", () => {
       photoUrl: "https://files.example/photo.jpg",
     });
     expect(readCachedAccountSummary()).toEqual(summary);
+  });
+
+  test("reuses a fresh cached summary instead of calling the network again", async () => {
+    const meGet = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        firstName: "Santiago",
+        lastNames: "Lobo Ulloa",
+        email: "slobo.coding@gmail.com",
+        role: "host",
+        photoUrl: null,
+      }),
+    });
+    const api = {
+      users: {
+        me: {
+          $get: meGet,
+        },
+      },
+    };
+
+    await fetchAccountSummary(api as never);
+    await fetchAccountSummary(api as never);
+
+    expect(meGet).toHaveBeenCalledTimes(1);
   });
 });

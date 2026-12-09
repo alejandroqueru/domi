@@ -18,6 +18,10 @@ type ProfileFields = {
 
 const CACHE_KEY = "fidu_account_summary";
 export const ACCOUNT_SUMMARY_EVENT = "fidu-account-summary";
+const ACCOUNT_SUMMARY_TTL_MS = 60_000;
+
+let lastFetchedAt = 0;
+let inFlight: Promise<AccountSummary | null> | null = null;
 
 export function profileToAccountSummary(profile: ProfileFields): AccountSummary {
   const displayName = [profile.firstName, profile.lastNames]
@@ -67,14 +71,17 @@ export function readCachedAccountSummary(): AccountSummary | null {
 
 export function writeCachedAccountSummary(summary: AccountSummary): void {
   window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(summary));
+  lastFetchedAt = Date.now();
   window.dispatchEvent(new CustomEvent(ACCOUNT_SUMMARY_EVENT, { detail: summary }));
 }
 
 export function clearCachedAccountSummary(): void {
   window.sessionStorage.removeItem(CACHE_KEY);
+  lastFetchedAt = 0;
+  inFlight = null;
 }
 
-export async function fetchAccountSummary(api: DomiClient): Promise<AccountSummary | null> {
+async function loadAccountSummary(api: DomiClient): Promise<AccountSummary | null> {
   const profileResponse = await api.users.me.$get();
 
   if (profileResponse.status === 401) {
@@ -98,4 +105,22 @@ export async function fetchAccountSummary(api: DomiClient): Promise<AccountSumma
   writeCachedAccountSummary(summary);
 
   return summary;
+}
+
+export async function fetchAccountSummary(api: DomiClient): Promise<AccountSummary | null> {
+  const cached = readCachedAccountSummary();
+
+  if (cached && Date.now() - lastFetchedAt < ACCOUNT_SUMMARY_TTL_MS) {
+    return cached;
+  }
+
+  if (inFlight) {
+    return inFlight;
+  }
+
+  inFlight = loadAccountSummary(api).finally(() => {
+    inFlight = null;
+  });
+
+  return inFlight;
 }

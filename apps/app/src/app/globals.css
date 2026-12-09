@@ -236,15 +236,23 @@ html.dark .select::placeholder {
 
 @layer utilities {
   .animate-rise {
-    animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-rise-delayed {
-    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
   }
 
   .animate-rise-late {
-    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+    animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-rise,
+    .animate-rise-delayed,
+    .animate-rise-late {
+      animation: none;
+    }
   }
 
   .animate-pulse-soft {
