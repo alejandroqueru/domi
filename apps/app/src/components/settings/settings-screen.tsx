@@ -50,6 +50,15 @@ function displayNameFrom(profile: UserProfile | null): string {
   return name || "Su cuenta";
 }
 
+function initialsFrom(displayName: string): string {
+  return displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 export function SettingsScreen({
   preferredRole,
   profile,
@@ -88,6 +97,7 @@ export function SettingsScreen({
   }, [profile]);
 
   const displayName = displayNameFrom(profile);
+  const initials = initialsFrom(displayName) || "F";
   const photoPreview = useMemo(() => profile?.photoUrl ?? null, [profile?.photoUrl]);
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
@@ -206,9 +216,11 @@ export function SettingsScreen({
                 </div>
               ) : (
                 <div
-                  className="size-16 shrink-0 rounded-full border border-line bg-mist"
+                  className="flex size-16 shrink-0 items-center justify-center rounded-full border border-line bg-[#e6f1e8] font-sans text-base font-semibold text-forest"
                   aria-hidden
-                />
+                >
+                  {initials}
+                </div>
               )}
               <div className="flex flex-col gap-1">
                 <h2 className="font-display text-lg font-semibold text-forest">{displayName}</h2>
@@ -246,7 +258,12 @@ export function SettingsScreen({
                   />
                 </div>
               ) : (
-                <div className="size-20 rounded-full border border-dashed border-line bg-mist" aria-hidden />
+                <div
+                  className="flex size-20 items-center justify-center rounded-full border border-dashed border-line bg-[#e6f1e8] font-sans text-lg font-semibold text-forest"
+                  aria-hidden
+                >
+                  {initials}
+                </div>
               )}
 
               <div className="flex flex-wrap gap-2">

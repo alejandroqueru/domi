@@ -34,13 +34,7 @@ export function SettingsPage() {
   const [preferredRole, setPreferredRole] = useState<AccountRole>("tenant");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
-  const [theme, setTheme] = useState<ThemePreference>(() => {
-    if (typeof window === "undefined") {
-      return "light";
-    }
-
-    return readThemePreference();
-  });
+  const [theme, setTheme] = useState<ThemePreference>("light");
 
   useEffect(() => {
     setPreferredRole(readPreferredRole() ?? "tenant");

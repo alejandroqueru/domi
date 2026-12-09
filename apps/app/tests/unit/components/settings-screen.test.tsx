@@ -61,6 +61,7 @@ describe("SettingsScreen", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Su perfil" })).toBeInTheDocument();
+    expect(screen.getAllByText("SL").length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Nombre")).toHaveValue("Santiago");
     expect(screen.getByLabelText("Apellidos")).toHaveValue("Lobo Ulloa");
     expect(screen.getByLabelText("Correo electrónico")).toHaveValue("slobo.coding@gmail.com");
