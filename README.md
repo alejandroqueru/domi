@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/domi-mark.svg" alt="Domi" width="88" />
+  <img src="docs/assets/domi-mark.svg" alt="Fidu" width="88" />
 </p>
 
-<h1 align="center">Domi</h1>
+<h1 align="center">Fidu</h1>
 
 <p align="center">
   <strong>Depósito protegido para alquileres de vivienda en Costa Rica</strong><br/>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/domi-banner.svg" alt="Domi — depósito protegido" width="920" />
+  <img src="docs/assets/domi-banner.svg" alt="Fidu — depósito protegido" width="920" />
 </p>
 
 <p align="center">
@@ -25,9 +25,11 @@
 
 ## Qué es
 
-**Domi** es una app web para alquileres de vivienda en Costa Rica. El depósito de garantía queda en un **escrow neutral** en Stellar: ni el propietario ni la plataforma pueden moverlo fuera de las reglas que ambas partes aceptaron.
+**Fidu** es la plataforma web para alquileres de vivienda en Costa Rica. El depósito de garantía queda en un **escrow neutral** en Stellar: ni el propietario ni la plataforma pueden moverlo fuera de las reglas que ambas partes aceptaron.
 
-Con Domi usted puede:
+**Domi** es el muñeco de la casita: la mascota que acompaña el recorrido, del ingreso a la devolución.
+
+Con Fidu usted puede:
 
 - proteger el depósito desde el día uno  
 - pagar la renta en la app (dólares digitales / USDC) o con comprobante SINPE  
@@ -43,14 +45,14 @@ No hay marketplace. El inquilino llega por la **invitación** del propietario (e
 
 En Costa Rica alquilan cientos de miles de hogares. El depósito (art. 59, Ley 7527) suele ser un mes de renta… y es de los conflictos más comunes:
 
-| Hoy | Con Domi |
+| Hoy | Con Fidu |
 | --- | --- |
 | Retenciones y descuentos sin pruebas | Evidencia fechada y reglas fijas |
 | Devoluciones tarde o incompletas | Liberación automática si no hay reclamos |
 | Acuerdos verbales difíciles de probar | Historial en cadena (montos, estados, hashes) |
 | La plataforma o una de las partes decide sola | Escrow: solo con firmas, evidencia o la regla pactada |
 
-El dinero del depósito no lo custodia Domi “a mano”. Vive en un escrow de **Trustless Work**; la app solo arma las transacciones. **Toda firma ocurre en la billetera del usuario.**
+El dinero del depósito no lo custodia Fidu “a mano”. Vive en un escrow de **Trustless Work**; la app solo arma las transacciones. **Toda firma ocurre en la billetera del usuario.**
 
 ---
 
@@ -121,7 +123,7 @@ Documento de alcance para Instawards / Pura Vida Hackathon:
 ## Repositorio
 
 ```text
-domi/
+fidu/
 ├── apps/
 │   ├── app/          # Next.js · producto con sesión
 │   ├── backend/      # Hono · API y worker
@@ -150,6 +152,6 @@ npm run typecheck
 ---
 
 <p align="center">
-  <img src="docs/assets/domi-character.svg" alt="" width="96" /><br/>
-  <em>Safe and sound — de la entrega a la devolución.</em>
+  <img src="docs/assets/domi-character.svg" alt="Domi, la casita de Fidu" width="96" /><br/>
+  <em>Domi — safe and sound, de la entrega a la devolución.</em>
 </p>
