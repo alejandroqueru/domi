@@ -81,7 +81,7 @@ flowchart TB
   SB[(Supabase)]
   TW[Trustless Work · depósito]
   DL[Domi Lease · Soroban]
-  EXT[Rampas · BCCR]
+  EXT[Rampas]
 
   Clientes --> APP
   Clientes --> LD
@@ -107,8 +107,6 @@ flowchart TB
 | **`packages/domain`** | Reglas puras: tope del depósito, plazos, multas, quién puede liberar |
 
 **Principio:** la plataforma es mediadora, pero **nunca mueve el depósito por iniciativa propia**. Solo con firmas de ambas partes, una solicitud con evidencia, o la devolución automática al inquilino que ambas aceptaron en las reglas.
-
-Detalle técnico: [`docs/arquitectura.md`](docs/arquitectura.md) · producto: [`docs/contexto.md`](docs/contexto.md).
 
 ---
 
