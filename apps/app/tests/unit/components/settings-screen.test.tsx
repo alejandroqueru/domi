@@ -27,9 +27,11 @@ describe("SettingsScreen", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Cuentas de pago" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Moneda y avisos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Moneda" })).toBeInTheDocument();
     expect(screen.getByText("Apariencia")).toBeInTheDocument();
-    expect(screen.getByText("Notificaciones")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Notificaciones" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Avisos de descuentos/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Recordatorios de renta/i)).not.toBeInTheDocument();
   });
 
   test("shows the account role as read-only without a switcher", () => {

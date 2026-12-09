@@ -35,7 +35,7 @@ export function SettingsScreen({
             Cuenta y pagos
           </h1>
           <p className="font-sans text-sm leading-5 text-muted">
-            Administre su perfil, cuentas de pago y avisos del alquiler.
+            Administre su perfil, cuentas de pago y apariencia.
           </p>
         </header>
 
@@ -107,7 +107,7 @@ export function SettingsScreen({
           </section>
 
           <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-[25px]">
-            <h2 className="font-display text-lg font-semibold text-forest">Moneda y avisos</h2>
+            <h2 className="font-display text-lg font-semibold text-forest">Moneda</h2>
 
             <label className="flex flex-col gap-1 font-sans text-xs font-semibold tracking-[0.25px] text-forest">
               Moneda a mostrar
@@ -119,40 +119,6 @@ export function SettingsScreen({
                 <option value="usdc">Solo dólares digitales</option>
               </select>
             </label>
-
-            <div className="border-t border-line pt-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-sans text-xs font-semibold tracking-[0.25px] text-forest">
-                    Avisos de descuentos del depósito
-                  </p>
-                  <p className="mt-1 font-sans text-xs text-muted">Avisar antes de pagos por arreglos</p>
-                </div>
-                <span
-                  className="flex size-[22px] items-center justify-center rounded-[12px] bg-signature text-white"
-                  aria-hidden
-                >
-                  <CheckIcon />
-                </span>
-              </div>
-            </div>
-
-            <div className="border-t border-line pt-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-sans text-xs font-semibold tracking-[0.25px] text-forest">
-                    Recordatorios de renta
-                  </p>
-                  <p className="mt-1 font-sans text-xs text-muted">3 días antes del vencimiento</p>
-                </div>
-                <span
-                  className="flex size-[22px] items-center justify-center rounded-[12px] bg-signature text-white"
-                  aria-hidden
-                >
-                  <CheckIcon />
-                </span>
-              </div>
-            </div>
           </section>
         </div>
 
@@ -186,15 +152,6 @@ export function SettingsScreen({
           >
             Revisar preferencias
           </Link>
-        </section>
-
-        <section className="rounded-[24px] border border-line bg-white p-6">
-          <h2 className="font-display text-lg font-semibold text-forest">Notificaciones</h2>
-          <ul className="mt-3 space-y-2 font-sans text-sm text-muted">
-            <li>Recordatorio de renta · activado</li>
-            <li>Actualizaciones del depósito Domi · activado</li>
-            <li>Respuestas a arreglos · activado</li>
-          </ul>
         </section>
 
         <section className="rounded-[24px] border border-line bg-white p-6">
@@ -247,16 +204,3 @@ function ChoiceButton({
   );
 }
 
-function CheckIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path
-        d="M2.5 6.2 4.8 8.5 9.5 3.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
