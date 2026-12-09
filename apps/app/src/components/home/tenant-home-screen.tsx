@@ -62,6 +62,7 @@ function formatLedgerAmount(entry: TenantLedgerEntry): string {
 export function TenantHomeScreen({ home, walletAddress }: TenantHomeScreenProps) {
   const [fundsOpen, setFundsOpen] = useState(false);
   const [availableBalance, setAvailableBalance] = useState<number | null>(null);
+  const [balanceTick, setBalanceTick] = useState(0);
 
   useEffect(() => {
     if (!home || !walletAddress) {
@@ -92,7 +93,7 @@ export function TenantHomeScreen({ home, walletAddress }: TenantHomeScreenProps)
     return () => {
       cancelled = true;
     };
-  }, [home, walletAddress]);
+  }, [home, walletAddress, balanceTick]);
 
   if (!home) {
     return (
@@ -480,8 +481,10 @@ export function TenantHomeScreen({ home, walletAddress }: TenantHomeScreenProps)
       <FundsDrawer
         open={fundsOpen}
         leaseId={lease.id}
+        currency={lease.currency}
         initialDollars={rentDollars}
         onClose={() => setFundsOpen(false)}
+        onFundsCredited={() => setBalanceTick((tick) => tick + 1)}
       />
     </AppShell>
   );

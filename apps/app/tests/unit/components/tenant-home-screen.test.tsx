@@ -7,6 +7,15 @@ vi.mock("@/lib/wallets/balance", () => ({
   loadWalletBalance: vi.fn().mockResolvedValue(42_805_000_000),
 }));
 
+vi.mock("@/lib/deposit/deposit-actions", () => ({
+  convertXlmToUsdc: vi.fn(),
+}));
+
+vi.mock("@/lib/funds/ramp-actions", () => ({
+  createRampOrder: vi.fn(),
+  completeMockRampOrder: vi.fn(),
+}));
+
 const activeHome: TenantHomeView = {
   lease: {
     id: "lease-1",
