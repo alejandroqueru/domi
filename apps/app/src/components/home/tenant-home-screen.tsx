@@ -246,20 +246,12 @@ export function TenantHomeScreen({ home, walletAddress }: TenantHomeScreenProps)
               {formalized ? (
                 <>
                   {canUseRent ? (
-                    <>
-                      <Link
-                        href={`/alquiler/${lease.id}/renta`}
-                        className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
-                      >
-                        Enviar renta
-                      </Link>
-                      <Link
-                        href={`${claimsPath(lease.id)}?nuevo=reporte`}
-                        className="btn h-auto min-h-0 rounded-full border border-white/20 bg-[#124734] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-white hover:bg-[#0f3d2c]"
-                      >
-                        Reportar problema
-                      </Link>
-                    </>
+                    <Link
+                      href={`/alquiler/${lease.id}/renta`}
+                      className="btn h-auto min-h-0 rounded-full border-none bg-[#88d498] px-6 py-3 font-sans text-sm font-semibold tracking-[0.1px] text-forest hover:bg-lime"
+                    >
+                      Enviar renta
+                    </Link>
                   ) : null}
                   <button
                     type="button"
@@ -388,41 +380,59 @@ export function TenantHomeScreen({ home, walletAddress }: TenantHomeScreenProps)
           )}
         </section>
 
-        {pendingClaims.length > 0 ? (
+        {canUseRent ? (
           <section className="rounded-[18px] border border-line bg-white px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-base font-semibold text-forest">Reclamos pendientes</h2>
-              <Link
-                href={claimsPath(lease.id)}
-                className="font-sans text-xs font-semibold text-signature underline-offset-2 hover:underline"
-              >
-                Ver todos
-              </Link>
-            </div>
-            <ul className="mt-2 divide-y divide-line">
-              {pendingClaims.map((claim) => (
-                <li key={claim.id}>
+              <h2 className="font-display text-base font-semibold text-forest">
+                {pendingClaims.length > 0 ? "Reclamos pendientes" : "Reclamos"}
+              </h2>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href={`${claimsPath(lease.id)}?nuevo=reporte`}
+                  className="font-sans text-xs font-semibold text-muted underline-offset-2 hover:text-signature hover:underline"
+                >
+                  Reportar un problema
+                </Link>
+                {pendingClaims.length > 0 ? (
                   <Link
-                    href={claimPath(claim.id)}
-                    className="flex flex-wrap items-center justify-between gap-3 py-2.5 transition-colors hover:bg-mist/60"
+                    href={claimsPath(lease.id)}
+                    className="font-sans text-xs font-semibold text-signature underline-offset-2 hover:underline"
                   >
-                    <div>
-                      <p className="font-sans text-sm font-semibold text-forest">
-                        {claimTypeLabel(claim.type)}
-                      </p>
-                      <p className="mt-0.5 font-sans text-xs text-muted">
-                        {claimStatusLabel(claim.status)}
-                      </p>
-                    </div>
-                    {claim.amount > 0 ? (
-                      <p className="font-display text-sm font-semibold text-forest">
-                        {formatUsdc(minorUnitsToDollars(claim.amount))}
-                      </p>
-                    ) : null}
+                    Ver todos
                   </Link>
-                </li>
-              ))}
-            </ul>
+                ) : null}
+              </div>
+            </div>
+            {pendingClaims.length > 0 ? (
+              <ul className="mt-2 divide-y divide-line">
+                {pendingClaims.map((claim) => (
+                  <li key={claim.id}>
+                    <Link
+                      href={claimPath(claim.id)}
+                      className="flex flex-wrap items-center justify-between gap-3 py-2.5 transition-colors hover:bg-mist/60"
+                    >
+                      <div>
+                        <p className="font-sans text-sm font-semibold text-forest">
+                          {claimTypeLabel(claim.type)}
+                        </p>
+                        <p className="mt-0.5 font-sans text-xs text-muted">
+                          {claimStatusLabel(claim.status)}
+                        </p>
+                      </div>
+                      {claim.amount > 0 ? (
+                        <p className="font-display text-sm font-semibold text-forest">
+                          {formatUsdc(minorUnitsToDollars(claim.amount))}
+                        </p>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 font-sans text-sm text-muted">
+                Si algo no está bien en la vivienda, puede reportarlo con evidencia.
+              </p>
+            )}
           </section>
         ) : null}
 

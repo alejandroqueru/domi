@@ -24,6 +24,14 @@ describe("AppShell", () => {
   });
 
   test("exposes the same destinations in desktop and mobile navigation", async () => {
+    window.sessionStorage.setItem("fidu_preferred_role", "tenant");
+    fetchAccountSummary.mockResolvedValue({
+      displayName: "Santiago Lobo Ulloa",
+      email: "slobo.coding@gmail.com",
+      role: "tenant",
+      photoUrl: null,
+    });
+
     const { AppShell } = await import("@/components/shell/app-shell");
 
     render(
@@ -42,6 +50,7 @@ describe("AppShell", () => {
     expect(within(mobileNav).getByRole("link", { name: "Depósito" })).toBeInTheDocument();
     expect(screen.queryByText("Demo")).not.toBeInTheDocument();
   });
+
 
   test("shows a profile skeleton until the account summary loads", async () => {
     let resolveSummary: (value: unknown) => void = () => undefined;

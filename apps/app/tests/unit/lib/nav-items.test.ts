@@ -16,4 +16,10 @@ describe("SHELL_NAV_ITEMS", () => {
     expect(navItemsForRole("tenant").map((item) => item.id)).not.toContain("portfolio");
     expect(navItemsForRole("host").map((item) => item.id)).toContain("portfolio");
   });
+
+  test("hides Mi hogar for hosts", () => {
+    expect(navItemsForRole("host").map((item) => item.id)).not.toContain("home");
+    expect(navItemsForRole("tenant").map((item) => item.id)).toContain("home");
+  });
 });
+

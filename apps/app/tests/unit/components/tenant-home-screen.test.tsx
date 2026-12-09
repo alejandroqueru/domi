@@ -133,6 +133,11 @@ describe("TenantHomeScreen", () => {
     );
     expect(screen.getByRole("button", { name: "Conseguir saldo" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Conseguir saldo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Reportar problema" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Reportar un problema" })).toHaveAttribute(
+      "href",
+      "/alquiler/lease-1/reclamos?nuevo=reporte",
+    );
     expect(screen.queryByText("No hay pendientes.")).not.toBeInTheDocument();
     expect(await screen.findByText(/\$4,281 USDC/)).toBeInTheDocument();
   });
