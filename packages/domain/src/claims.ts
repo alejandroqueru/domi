@@ -6,7 +6,7 @@ import type { LeaseRole } from "./roles";
 
 export const CLAIM_RESPONSE_PERIOD = 7;
 
-export const CLAIM_TYPES = ["multa_atraso", "arreglo", "entrega"] as const;
+export const CLAIM_TYPES = ["multa_atraso", "arreglo", "entrega", "reporte"] as const;
 
 export type ClaimType = (typeof CLAIM_TYPES)[number];
 
@@ -71,6 +71,14 @@ export function checkDamageCharge(charge: DamageCharge): Check<DamageChargeRejec
 
   if (!charge.hasInvoiceOrQuote) {
     return failed("missing_invoice");
+  }
+
+  return passed;
+}
+
+export function checkMaintenanceReport(status: LeaseStatus): Check<"lease_not_active"> {
+  if (status !== "activo") {
+    return failed("lease_not_active");
   }
 
   return passed;

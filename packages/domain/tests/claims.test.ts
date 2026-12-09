@@ -4,6 +4,7 @@ import {
   checkDeliveryClaim,
   checkExitClaimWindow,
   checkLeaseClaimWindow,
+  checkMaintenanceReport,
   claimResponder,
   isEscalatedToPlatform,
 } from "../src/claims";
@@ -144,5 +145,18 @@ describe("claimResponder", () => {
   test("the other party answers the claim", () => {
     expect(claimResponder("host")).toBe("tenant");
     expect(claimResponder("tenant")).toBe("host");
+  });
+});
+
+describe("checkMaintenanceReport", () => {
+  test("allows reports while the lease is active", () => {
+    expect(checkMaintenanceReport("activo")).toEqual({ ok: true });
+  });
+
+  test("rejects reports when the lease is not active", () => {
+    expect(checkMaintenanceReport("depositado")).toEqual({
+      ok: false,
+      reason: "lease_not_active",
+    });
   });
 });
