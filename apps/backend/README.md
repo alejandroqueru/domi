@@ -14,7 +14,7 @@ Servicio **Hono** (TypeScript) desplegado en Vercel. Base de datos con **Drizzle
 | `src/routes/leases/chain.ts` | Acuerdo en Domi Lease (propone el anfitrión, acepta el inquilino) y depósito al escrow de Trustless Work. |
 | `src/routes/transactions` | Recibe cualquier transacción firmada por el usuario, comprueba que sea la que armó el backend y la envía con la comisión patrocinada. |
 | `src/routes/ramps` | Órdenes de compra con MoonPay y su webhook. |
-| `src/routes/worker` | Lo llama Vercel Cron cada hora: rentas vencidas, revisión de entrada, reclamos sin respuesta, cierre. |
+| `src/routes/worker` | Lo llama Vercel Cron una vez al día: rentas vencidas, revisión de entrada, reclamos sin respuesta, cierre. |
 | `src/lib/trustless-work` | Cliente de la API de Trustless Work V2. |
 | `src/lib/stellar` | RPC/Horizon, cuenta de liquidación multifirma, patrocinio, verificación de transacciones. |
 | `src/lib/lease-contract` | Uso del cliente generado de Domi Lease (`packages/lease-client`). |
@@ -163,7 +163,7 @@ Solo la cuenta de `MEDIATION_PUBLIC_KEY` entra a estas rutas (inicia sesión con
 
 ## Worker
 
-Vercel Cron llama `GET /worker/run` cada hora (`vercel.json`) con `Authorization: Bearer CRON_SECRET`. Responde lo que hizo:
+Vercel Cron llama `GET /worker/run` una vez al día a las 06:00 UTC (`vercel.json`; el plan Hobby no permite más seguido) con `Authorization: Bearer CRON_SECRET`. Responde lo que hizo:
 
 | Campo | Qué hizo |
 |---|---|
