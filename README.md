@@ -115,7 +115,7 @@ flowchart TB
 
 Scope document for Instawards / Pura Vida Hackathon:
 
-**[Fidu — Instaward (SOW)](./Fidu%20-%20Instaward%20SOW.pdf)**
+**[Fidu — Instaward (SOW)](./Fidu%20-%20Instawards%20SOW.pdf)**
 
 ---
 
